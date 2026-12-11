@@ -4,11 +4,14 @@
 	- phase out quickanimate
 	
 	
+	-- priority order updaters
 	
 	
-	
-	
-	
+	- tracking other stuff?
+		- stamina tracking? perhaps...
+		- drills? prob not
+		- enemies? prob not 
+		- loot? prob not
 	- hud edit mode
 	- tcd/resto buff tracking
 	- aced param on add buff, to add the aced symbol (eg second wind)
@@ -353,6 +356,13 @@ KineticTrackerCore.settings = table.deep_map_copy(KineticTrackerCore.default_set
 -- buff-specific settings (may vary by overhaul)
 KineticTrackerCore.default_buff_settings = {}
 KineticTrackerCore.buff_settings = {}
+
+
+KineticTrackerCore._updaters = {
+	unpaused = {},
+	paused = {},
+	menu = {}
+}
 
 -- since buff behavior can theoretically be entirely different between overhauls
 -- (particularly buffs with the same name but different effects)
@@ -999,6 +1009,7 @@ function KineticTrackerCore:Setup(_managers)
 	local KineticTrackerHolder = self:require("classes/KineticTrackerHolder")
 	local holder = KineticTrackerHolder:new(self.settings,self.buff_settings,self.tweak_data)
 	self._holder = holder
+	self:AddUpdater("kinetictracker_update_holder",callback(holder,holder,"Update"),true,false,false)
 	
 	local KineticTrackerHandler = self:require("classes/KineticTrackerHandler")
 	_managers.kinetictrackers = KineticTrackerHandler:new(self.settings,self.tweak_data,holder)
@@ -1008,12 +1019,9 @@ function KineticTrackerCore:Setup(_managers)
 end
 
 function KineticTrackerCore:OnAddUpdaters()
-	if self._animator then
-		self:AddUpdater("kinetictracker_update_animate",callback(self._animator,self._animator,"UpdateAnimate"),true,false,false)
-	end
-	if self._holder then
-		self:AddUpdater("kinetictracker_update_holder",callback(self._holder,self._holder,"Update"),true,false,false)
-	end
+--	if self._animator then
+--		self:AddUpdater("kinetictracker_update_animate",callback(self._animator,self._animator,"UpdateAnimate"),true,false,false)
+--	end
 end
 
 --aced/basic/cooldown text is applied later, on MenuManagerSetupCustomMenus
@@ -4264,29 +4272,56 @@ function KineticTrackerCore:callback_show_dialogue_missing_colorpicker()
 	)
 end
 
+
 function KineticTrackerCore:AddUpdater(id,cb,unpaused,paused,menu)
 	if unpaused then
-		Hooks:Add("GameSetupUpdate",id,cb)
+		KineticTrackerCore._updaters.unpaused[id] = cb
+--		Hooks:Add("GameSetupUpdate",id,cb)
 	end
 	if paused then
-		Hooks:Add("GameSetupPausedUpdate",id,cb)
+		KineticTrackerCore._updaters.paused[id] = cb
+--		Hooks:Add("GameSetupPausedUpdate",id,cb)
 	end
 	if menu then
-		Hooks:Add("MenuUpdate",id,cb)
+		KineticTrackerCore._updaters.menu[id] = cb
+--		Hooks:Add("MenuUpdate",id,cb)
 	end
 end
 
 function KineticTrackerCore:RemoveUpdater(id,unpaused,paused,menu)
 	if unpaused then
-		Hooks:Remove("GameSetupUpdate",id)
+		KineticTrackerCore._updaters.unpaused[id] = nil
+--		Hooks:Remove("GameSetupUpdate",id)
 	end
 	if paused then
-		Hooks:Remove("GameSetupPausedUpdate",id)
+		KineticTrackerCore._updaters.paused[id] = nil
+--		Hooks:Remove("GameSetupPausedUpdate",id)
 	end
 	if menu then
-		Hooks:Remove("MenuUpdate",id)
+		KineticTrackerCore._updaters.menu[id] = nil
+--		Hooks:Remove("MenuUpdate",id)
 	end
 end
+
+
+function KineticTrackerCore:UpdateUnpaused(t,dt)
+	for id,cb in pairs(self._updaters.unpaused) do 
+		cb(t,dt)
+	end
+end
+
+function KineticTrackerCore:UpdatePaused(t,dt)
+	for id,cb in pairs(self._updaters.paused) do 
+		cb(t,dt)
+	end
+end
+
+function KineticTrackerCore:UpdateMenu(t,dt)
+	for id,cb in pairs(self._updaters.menu) do 
+		cb(t,dt)
+	end
+end
+
 
 function KineticTrackerCore:GetPaletteColors()
 	local result = {}
@@ -4319,3 +4354,8 @@ function KineticTrackerCore:UpdBuffPreviewColor(color)
 		item:set_secondary_text_color(color)
 	end
 end
+
+
+Hooks:Add("GameSetupUpdate","kinetictrackers_updateunpaused",callback(KineticTrackerCore,KineticTrackerCore,"UpdateUnpaused"))
+Hooks:Add("GameSetupPausedUpdate","kinetictrackers_updatepaused",callback(KineticTrackerCore,KineticTrackerCore,"UpdatePaused"))
+Hooks:Add("MenuUpdate","kinetictrackers_updatemenu",callback(KineticTrackerCore,KineticTrackerCore,"UpdateMenu"))
