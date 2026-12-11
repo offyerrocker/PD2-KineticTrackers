@@ -27,7 +27,12 @@ KineticTrackerHolder._format_timer_funcs = {
 
 -- default value function; should be replaced in favor of specific value validation checks per buff as needed
 function KineticTrackerHolder.is_value_above_threshold(value,display_settings)
-	return value and (type(value) ~= "number" or (value > display_settings.value_threshold_lower and value <= display_settings.value_threshold_upper))
+	return
+		value and type(value) ~= "number"
+		or
+			(not display_settings.value_threshold_lower or value > display_settings.value_threshold_lower)
+		and
+			(not display_settings.value_threshold_upper or value <= display_settings.value_threshold_upper)
 end
 
 -- check if buff is expired or should be hidden
@@ -66,6 +71,10 @@ function KineticTrackerHolder:CheckBuff(buff_id,peer_id)
 		
 		
 	end
+end
+
+function KineticTrackerHolder:RecalculateTimerFormat(id)
+	self._format_timer_funcs[id] = self.get_format_time_func(self._buff_settings[id],self._settings)
 end
 
 function KineticTrackerHolder:init(_settings,_buff_settings,_tweak_data,panel)
@@ -121,6 +130,7 @@ function KineticTrackerHolder:AddBuff(id,params,skip_sort,peer_id)
 end
 
 function KineticTrackerHolder:_AddBuff(id,params,skip_sort,peer_id)
+--	assert(params,"No params!")
 	--Print("KineticTrackerHolder:AddBuff()",id,params.value)
 	
 	--if not Utils:IsInHeist() then
@@ -154,9 +164,8 @@ function KineticTrackerHolder:_AddBuff(id,params,skip_sort,peer_id)
 	if params.hidden or params.visible == false or not buff_display_setting.enabled then
 		visible = false
 	else
-		visible = true
+		visible = self.is_value_above_threshold(params.value or 0,buff_display_setting)
 	end
-	
 	
 	local icon_data = buff_tweakdata.icon_data
 	
@@ -539,6 +548,7 @@ function KineticTrackerHolder:Update(t,dt)
 		data.callback(t,dt)
 	end
 	local do_sort = false
+	local timer_flashing_speed = self._settings.timer_flashing_speed
 	for i=#self._buffs,1,-1 do 
 		local buff = self._buffs[i]
 		if buff._end_t then
@@ -554,7 +564,7 @@ function KineticTrackerHolder:Update(t,dt)
 					local flash_mode = buff_setting.timer_flashing_mode
 					local timer_flashing_threshold = buff_setting.timer_flashing_threshold or 0
 					if flash_mode == 2 or flash_mode == 1 and timer_flashing_threshold < time_rem then
-						buff._gui_item:set_primary_text_flash(buff_setting.timer_flashing_speed)
+						buff._gui_item:set_primary_text_flash(timer_flashing_speed)
 					end
 					
 					if buff._total_t then

@@ -23,8 +23,8 @@ Hooks:PostHook(PlayerManager,"check_skills","kt_pm_checkskills",function(self,..
 		ktholder:AddBuff("damage_resistance",{value=self:damage_reduction_skill_multiplier("bullet")})
 		ktholder:AddBuff("fixed_health_regen",{value=self:fixed_health_regen(false)})
 		ktholder:AddBuff("health_regen",{value=self:health_regen()})
-		ktholder:AddBuff("weapon_reload_speed",{visible=false})
-		ktholder:AddBuff("weapon_damage_bonus",{visible=false})
+		ktholder:AddBuff("weapon_reload_speed",{})
+		ktholder:AddBuff("weapon_damage_bonus",{})
 		
 		-- add general buffs (and hide them for now)
 	end

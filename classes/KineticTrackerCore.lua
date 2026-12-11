@@ -1,12 +1,21 @@
 --[[
 	todo:
 	
-	- phase out quickanimate
 	
+	- "show timer" buff setting not being respected in preview
+	
+	-- global settings are a mess. unintuitive to have to navigate to a different menu to preview timer flashing speed changes etc, inherit global settings etc.
+	
+	- steal my own click+drag customization from closed captions (which stole it from console)
+	
+	
+	
+	-- spawn position, linger time on screen slider
+	- phase out quickanimate
+		- previews rely on diesel Gui animate(), but coroutines update with dt of 0 in offline paused
 	
 	- disable buff on menu change (menumanager:193)
 	-- priority order updaters
-	
 	
 	- tracking other stuff?
 		- stamina tracking? perhaps...
@@ -268,6 +277,7 @@ KineticTrackerCore.tweak_data = {
 	buffs = {}
 }
 KineticTrackerCore._require_libs = {} -- cached lua chunks from this mod's implementation of require via loadfile, keyed by path
+KineticTrackerCore._overhaul_mode = nil -- string id of the overhaul currently installed: "crackdown", "resmod", or "vanilla"
 
 KineticTrackerCore.TIMER_SETTING_PRECISION_PLACES_LOOKUP = { 0,1,2 }
 KineticTrackerCore.TIMER_SETTING_PRECISION_THRESHOLD_LOOKUP = { 0,3,5,10,math.huge }
@@ -345,8 +355,8 @@ KineticTrackerCore.default_settings = {
 			timer_precision_places = 2,
 			timer_precision_threshold = 5,
 			timer_flashing_mode = 1,
-			timer_flashing_threshold = 3,
-			timer_flashing_speed = 1
+			timer_flashing_threshold = 3
+--			timer_flashing_speed = 1
 		}
 	}
 }
@@ -955,8 +965,8 @@ function KineticTrackerCore:LoadSettings()
 	end
 end
 
-function KineticTrackerCore:SaveBuffSettings(mode)
-	local save_path = self._save_path_base .. string.gsub(KineticTrackerCore._save_path_buff_template,"$mode",mode)
+function KineticTrackerCore:SaveBuffSettings()
+	local save_path = self._save_path_base .. string.gsub(KineticTrackerCore._save_path_buff_template,"$mode",self:GetOverhaulMode())
 	local file = io.open(save_path,"w+")
 	if file then
 		file:write(json.encode(self.buff_settings))
@@ -1023,6 +1033,13 @@ function KineticTrackerCore:OnAddUpdaters()
 --	if self._animator then
 --		self:AddUpdater("kinetictracker_update_animate",callback(self._animator,self._animator,"UpdateAnimate"),true,false,false)
 --	end
+end
+
+function KineticTrackerCore:SetOverhaulMode(mode)
+	self._overhaul_mode = mode
+end
+function KineticTrackerCore:GetOverhaulMode(mode)
+	return self._overhaul_mode
 end
 
 --aced/basic/cooldown text is applied later, on MenuManagerSetupCustomMenus
@@ -4035,6 +4052,7 @@ function KineticTrackerCore:CreatePreviewPanel()
 				alpha = 1,
 				layer = 2
 			})
+			
 			preview_text:animate(function(o)
 				local t = 0
 				while true do 
@@ -4042,6 +4060,7 @@ function KineticTrackerCore:CreatePreviewPanel()
 					o:set_alpha((3+math.cos(t * 180))/4)
 				end
 			end)
+			
 			local preview_bg = self._preview_panel:rect({
 				name = "preview_bg",
 				color = Color.black,
@@ -4173,6 +4192,7 @@ function KineticTrackerCore:CreateBuffPreview(buff_id,buff_preview_panel)
 	local item = gui_class:new(buff_id,params,buff_preview_panel)
 	item._panel:set_position(500,360)
 	
+	local timer_flashing_speed = self.settings.timer_flashing_speed
 	--local format_time_func = self._holder.get_format_time_func(buff_display_setting,settings)
 	if buff_tweakdata.show_timer then
 		
@@ -4180,19 +4200,34 @@ function KineticTrackerCore:CreateBuffPreview(buff_id,buff_preview_panel)
 		if duration then
 			local updater_id = "kinetictracker_updater_buff_preview_" .. buff_id
 			item._updater_id = updater_id
+			
+			
+			local t1 = 0
+			local function upd_flash(t,dt,o,a1,a2,frequency)
+				local da = a2-a1
+				local a = a1 + da * (math.cos(t1*frequency)^2)
+				o:set_alpha(a)
+				t1 = t1 + dt
+			end
 			self:AddUpdater(updater_id,function(t,dt)
 				if alive(item._panel) then
 					duration = duration - dt
 					if duration < 0 then
 						duration = preview_timer
 						item:stop_animate(item._secondary_label,"secondary_flash")
+						item._secondary_label:set_alpha(1)
 					end
 					-- bad practice for perf optimization but easier for updating preview with settings
 					
 					local flash_mode = buff_display_setting.timer_flashing_mode
 					local timer_flashing_threshold = buff_display_setting.timer_flashing_threshold or 0
 					if flash_mode == 2 or flash_mode == 1 and timer_flashing_threshold > duration then
-						item:set_secondary_text_flash(buff_display_setting.timer_flashing_speed * 90)
+						if Global.game_settings.single_player and Global.game_settings.is_playing then
+							-- manually simulate alpha flashing
+							upd_flash(t,dt,item._secondary_label,1,0,timer_flashing_speed * 90)
+						else
+							item:set_secondary_text_flash(timer_flashing_speed)
+						end
 					end
 					
 					local format_time_func = self._holder.get_format_time_func(buff_display_setting,settings)

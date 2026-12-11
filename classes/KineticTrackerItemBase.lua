@@ -246,8 +246,14 @@ end
 
 function KineticTrackerItemBase:animate(o,name,anim_func,...)
 	--self.stop_animate(o,name)
-	if not self._anim_threads[name] then
-		self._anim_threads[name] = o:animate(anim_func,callback(self,self,"stop_animate"),...)
+	if not self._anim_threads[name] then -- or not coroutine.running(self._anim_threads[name])then
+--		log("Animating",self._panel:name(),"name",name,"anim_func",anim_func)
+		local clbk_done = function() self:stop_animate(o,name) -- callback(self,self,"stop_animate")
+			-- log("Thread stopped",self._panel:name(),name)
+		end
+		self._anim_threads[name] = o:animate(anim_func,clbk_done,...)
+	else
+--		log("Thread already exists",self._panel:name(),name)
 	end
 end
 
@@ -258,20 +264,18 @@ function KineticTrackerItemBase:remove_anim_thread(id)
 end
 
 function KineticTrackerItemBase:stop_animate(o,id)
-	if self._anim_threads[id] then
+	if id and self._anim_threads[id] then
 		o:stop(self._anim_threads[id])
 		self._anim_threads[id] = nil
 	end
 end
 
 function KineticTrackerItemBase:set_primary_text_flash(frequency)
-	if not self._anim_threads.primary_flash then
-		self:animate(self._primary_label,"primary_flash",self._animate_flash,0.5,1,frequency,math.huge)
-	end
+	self:animate(self._primary_label,"primary_flash",self._animate_flash,0.5,1,(frequency or 1) * 90,math.huge)
 end
 
 function KineticTrackerItemBase:set_secondary_text_flash(frequency)
-	self:animate(self._secondary_label,"secondary_flash",self._animate_flash,0.5,1,frequency,math.huge)
+	self:animate(self._secondary_label,"secondary_flash",self._animate_flash,0.5,1,(frequency or 1) * 90,math.huge)
 end
 
 function KineticTrackerItemBase._animate_fade(o,done_cb,a1,a2,duration)
@@ -294,10 +298,10 @@ function KineticTrackerItemBase._animate_flash(o,done_cb,a1,a2,frequency,duratio
 	a2 = a2 or 1
 	local da = a2-a1
 	while t < duration do
+		local dt = coroutine.yield()
 		local a = a1 + da * (math.cos(t*frequency)^2)
-		
 		o:set_alpha(a)
-		t = t - coroutine.yield()
+		t = t + dt
 	end
 	o:set_alpha(a2)
 	if done_cb then
@@ -347,6 +351,8 @@ function KineticTrackerItemBase:destroy()
 		self._panel:parent():remove(self._panel)
 	end
 end
+
+
 
 do return KineticTrackerItemBase end
 
