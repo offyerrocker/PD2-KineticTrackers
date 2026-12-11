@@ -4,6 +4,7 @@
 	- phase out quickanimate
 	
 	
+	- disable buff on menu change (menumanager:193)
 	-- priority order updaters
 	
 	
@@ -4177,7 +4178,8 @@ function KineticTrackerCore:CreateBuffPreview(buff_id,buff_preview_panel)
 		
 		local duration = preview_timer
 		if duration then
-			item._updater_id = "kinetictracker_updater_buff_preview_" .. buff_id
+			local updater_id = "kinetictracker_updater_buff_preview_" .. buff_id
+			item._updater_id = updater_id
 			self:AddUpdater(updater_id,function(t,dt)
 				if alive(item._panel) then
 					duration = duration - dt
