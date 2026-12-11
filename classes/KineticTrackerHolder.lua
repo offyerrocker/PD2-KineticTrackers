@@ -478,7 +478,7 @@ function KineticTrackerHolder:_SetBuff(buff,params,skip_sort)
 	end
 	buff.user_data = params.user_data or buff.user_data
 	
-	local buff_tweakdata = self._tweak_data.buffs[buff.id]
+	local buff_tweakdata = self._tweak_data.buffs[buff._id]
 	
 	local gui_item = buff:gui_item()
 	if gui_item then
