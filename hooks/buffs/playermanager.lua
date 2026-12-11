@@ -1,6 +1,6 @@
 Hooks:PostHook(PlayerManager,"check_skills","kt_pm_checkskills",function(self,...)
 	Hooks:Call("PlayerManager_OnCheckSkills",self,...)
-	KineticTrackerCore:OnAddUpdaters()
+--	KineticTrackerCore:OnAddUpdaters() -- temp
 	
 	-- only copycat uses these but for some reason the property for these is added unconditionally
 	-- so they always show up on the kt hud even if you don't have the buff
@@ -11,6 +11,21 @@ Hooks:PostHook(PlayerManager,"check_skills","kt_pm_checkskills",function(self,..
 	if self._has_secondary_reload_swap_primary or self:has_category_upgrade("weapon", "secondary_reload_swap_primary") then
 	else
 		self:remove_property("secondary_reload_primary_kills")
+	end
+	
+	local ktholder = managers.kinetictrackers and managers.kinetictrackers._holder
+	if ktholder then
+		ktholder:AddBuff("absorption",{value=0}) -- too early to check self:damage_absorption()
+		local detection_risk = math.round(managers.blackmarket:get_suspicion_offset_from_custom_data({ armors = managers.blackmarket:equipped_armor(true,true) }, tweak_data.player.SUSPICION_OFFSET_LERP or 0.75) * 100)
+		ktholder:AddBuff("dodge_chance",{value=self:skill_dodge_chance(false,false,false,nil,detection_risk)})
+		ktholder:AddBuff("crit_chance",{value=self:critical_hit_chance(detection_risk)})
+		ktholder:AddBuff("damage_resistance",{value=self:damage_reduction_skill_multiplier("bullet")})
+		ktholder:AddBuff("fixed_health_regen",{value=self:fixed_health_regen(false)})
+		ktholder:AddBuff("health_regen",{value=self:health_regen()})
+		ktholder:AddBuff("weapon_reload_speed",{hidden=true})
+		ktholder:AddBuff("weapon_damage_bonus",{hidden=true})
+		
+		-- add general buffs (and hide them for now)
 	end
 	
 end)
@@ -119,11 +134,29 @@ Hooks:PostHook(PlayerManager,"set_damage_absorption","kt_pm_on_set_damage_absorp
 	managers.kinetictrackers:on_set_damage_absorption(absorption)
 end)
 
-
 Hooks:PostHook(PlayerManager,"set_synced_cocaine_stacks","kt_pm_on_set_synced_cocaine_stacks",function(self,peer_id, amount, in_use, upgrade_level, power_level)
 	-- set own cocaine
 	-- set best cocaine
 end)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 do return end
 

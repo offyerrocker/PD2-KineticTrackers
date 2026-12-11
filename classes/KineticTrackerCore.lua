@@ -1,6 +1,14 @@
 --[[
 	todo:
 	
+	- phase out quickanimate
+	
+	
+	
+	
+	
+	
+	
 	- hud edit mode
 	- tcd/resto buff tracking
 	- aced param on add buff, to add the aced symbol (eg second wind)
@@ -25,6 +33,11 @@
 		(see below)
 	- progress radial
 	
+	
+	-- buff abstraction class (deserialized/expanded buff data) with methods for setting instance/variant data
+	
+	-- optimize potentially repeated calls within one frame (eg set_damage_absorption) to queue a sum calculation at the end of the frame;
+		-- could result in one-frame stale data
 	--]]
 	
 	
@@ -1071,7 +1084,9 @@ function KineticTrackerCore:LoadBuffData(mode)
 						skill_id = "sadfasdf", --skill name, or hud_icon name
 						tree = 1 --skilltree (to sort in menu options)
 					},
+					callback_check_value = function(value)
 					
+					end,
 					get_display_string = function(buff,value) -- buff_value is this table (whose key is "example_skill"); value may be any type, timer may be float or nil (depending on what's passed to the buff)
 						return tostring(value)
 					end,
@@ -1179,8 +1194,6 @@ function KineticTrackerCore:LoadBuffData(mode)
 					source = "general",
 					text_id = "menu_kitr_buff_damage_absorption_title",
 					desc_id = "menu_kitr_buff_damage_absorption_desc",
-					show_timer = false,
-					show_value = true,
 					upd_func = function(buff,t,dt)
 						return managers.player:damage_absorption()
 					end,
@@ -4306,20 +4319,3 @@ function KineticTrackerCore:UpdBuffPreviewColor(color)
 		item:set_secondary_text_color(color)
 	end
 end
-
---[[
-function KineticTrackerCore:AddGeneralBuffs()
-	-- [ [
-	if self._holder then 
-		self._holder:AddBuff("absorption",{})
-		self._holder:AddBuff("dodge_chance",{})
-		self._holder:AddBuff("crit_chance",{})
-		self._holder:AddBuff("damage_resistance",{})
-		self._holder:AddBuff("fixed_health_regen",{})
-		self._holder:AddBuff("health_regen",{})
-		self._holder:AddBuff("weapon_reload_speed",{})
-		self._holder:AddBuff("weapon_damage_bonus",{})
-	end
-	-- ] ]
-end
---]]

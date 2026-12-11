@@ -1,5 +1,6 @@
 -- ui element for each item
-local KineticTrackerItemBase = blt_class()
+--local
+KineticTrackerItemBase = blt_class()
 
 KineticTrackerItemBase.STYLE = {
 	panel_width = 256,
@@ -65,6 +66,8 @@ function KineticTrackerItemBase:recreate_panel(id,params,parent_panel)
 	local primary_text = params.primary_text
 	local secondary_text = params.secondary_text
 	
+	local aced = params.aced
+	
 	local panel = parent_panel:panel({
 		name = id,
 		w = style.panel_width,
@@ -84,6 +87,21 @@ function KineticTrackerItemBase:recreate_panel(id,params,parent_panel)
 		h = style.icon_max_height,
 		layer = nil
 	})
+	
+	local aced_icon = panel:bitmap({
+		name = "aced_icon",
+		texture = "guis/textures/pd2/skilltree_2/ace_symbol",
+		blend_mode = "add",
+		w = style.icon_max_width,
+		h = style.icon_max_height,
+		valign = "grow",
+		halign = "grow",
+		color = tweak_data.screen_colors.button_stage_2,
+		visible = aced,
+		layer = 0
+	})
+	self._aced_icon = aced_icon
+	
 	icon_frame:set_center_y(panel:h()/2)
 	self._icon_frame = icon_frame
 	local icon = icon_frame:bitmap({
@@ -179,7 +197,9 @@ function KineticTrackerItemBase:recreate_panel(id,params,parent_panel)
 	
 end
 
-
+function KineticTrackerItemBase:set_aced(state)
+	self._aced_icon:set_visible(state)
+end
 
 function KineticTrackerItemBase:set_icon_color(color)
 	self._icon:set_color(color)
@@ -294,11 +314,28 @@ function KineticTrackerItemBase:is_hidden()
 	return self._hidden
 end
 
-function KineticTrackerItemBase:set_hidden(state)
+function KineticTrackerItemBase:set_hidden(state,instant)
 	self._hidden = state
 	
+	if instant == nil then
+		instant = true
+	end
+	
 	if alive(self._panel) then
-		self._panel:set_visible(not state)
+		if instant then
+			self._panel:set_visible(not state)
+		else
+			self:stop_animate(self._panel,"panel_fadein")
+			local to_a,duration
+			if state then
+				to_a = 1
+				duration = 0.25
+			else
+				to_a = 0
+				duration = 0.5
+			end
+			self:animate(self._panel,"panel_fadein",self._animate_fade,self._panel:alpha(),to_a,duration)
+		end
 	end
 end
 

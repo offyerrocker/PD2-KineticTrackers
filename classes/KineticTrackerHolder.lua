@@ -1,7 +1,10 @@
 -- holds a record of all current buffs
 
 
-local KineticTrackerHolder = blt_class()
+--local
+KineticTrackerHolder = blt_class()
+
+local KineticTrackerItem
 
 KineticTrackerHolder.ALIGNMENT = {
 	TOP_LEFT = 1, -- anchored top, left aligned (fill left to right)
@@ -21,6 +24,49 @@ KineticTrackerHolder.ALIGNMENT = {
 KineticTrackerHolder._format_timer_funcs = {
 	-- flashbang = function
 }
+
+-- default value function; should be replaced in favor of specific value validation checks per buff as needed
+function KineticTrackerHolder.is_value_above_threshold(value,display_settings)
+	return value and (type(value) ~= "number" or (value > display_settings.value_threshold_lower and value <= display_settings.value_threshold_upper))
+end
+
+-- check if buff is expired or should be hidden
+function KineticTrackerHolder:CheckBuff(buff_id,peer_id)
+
+	local buff,buff_index = self:GetBuff(buff_id,peer_id)
+	
+	if buff then
+		
+		local buff_tweakdata = self._tweak_data.buffs[buff_id]
+		local buff_display_setting = self._buff_settings[id]
+		--if buff_tweakdata.disabled then
+		--	-- assume this has already been prevented by _AddBuff()
+		--end
+		
+		-- assume that timer is handled in update func
+		-- (esp since the source of the timer isn't explicit)
+		--[[
+		if buff.end_t then
+			local expire_on_timer_end = true
+			if buff.end_t <= Application:time() and expire_on_timer_end then
+				self:_RemoveBuff(buff)
+				table.remove(self._buffs,buff_index)
+				return
+			end
+		end
+		--]]
+		
+		local check_value_func = buff_tweakdata.callback_check_value or self.is_value_above_threshold
+		if buff.value then
+			if not check_value_func(buff.value,buff_display_setting) then
+				buff.hidden = true -- hide
+			end
+		end
+		
+		
+		
+	end
+end
 
 function KineticTrackerHolder:init(_settings,_buff_settings,_tweak_data,panel)
 	self._settings = _settings
@@ -153,6 +199,7 @@ function KineticTrackerHolder:_AddBuff(id,params,skip_sort,peer_id)
 		primary_text = value_str,
 		secondary_text = "", -- timer text
 		buff_data = buff_tweakdata,
+		aced = params.aced or buff_tweakdata.is_aced,
 		name_color = nil,
 		primary_color = value_color,
 		secondary_color = Color(buff_display_setting.buff_color_timer_normal),
@@ -172,7 +219,7 @@ function KineticTrackerHolder:_AddBuff(id,params,skip_sort,peer_id)
 	-- fadein
 	gui_item:animate(gui_item._panel,"panel_fadein",gui_item._animate_fade,0,1,0.15)
 	
-	local new_buff = {
+	local new_buff = KineticTrackerItem:new({
 		id = id,
 		value = params.value, -- O/nil, standard. whatever value represents the buff
 		end_t = params.end_t, -- float/nil, standard. remaining duration of the timer
@@ -180,7 +227,7 @@ function KineticTrackerHolder:_AddBuff(id,params,skip_sort,peer_id)
 		peer_id = peer_id,
 		user_data = params.user_data, -- table/nil, nonstandard
 		gui_item = gui_item
-	}
+	})
 	
 	
 	return new_buff,priority
@@ -372,8 +419,8 @@ function KineticTrackerHolder:SortBuffs()
 	local num_buffs = #self._buffs
 	local j = 1
 	for i,buff in ipairs(self._buffs) do 
-		local gui_item = buff.gui_item
-		if gui_item then
+		local gui_item = buff:gui_item()
+		if gui_item and not gui_item:is_hidden() then
 			local panel = gui_item._panel
 			
 			local w,h = panel:size()
@@ -421,11 +468,12 @@ function KineticTrackerHolder:_SetBuff(buff,params,skip_sort)
 	
 	local buff_tweakdata = self._tweak_data.buffs[buff.id]
 	
-	if buff.gui_item then
+	local gui_item = buff:gui_item()
+	if gui_item then
 		if buff_tweakdata.get_display_string and params.value then
 			local value_str = buff_tweakdata.get_display_string(buff_tweakdata,params.value) or ""
 			if value_str then
-				buff.gui_item:set_primary_text(value_str)
+				gui_item:set_primary_text(value_str)
 			end
 		end
 		-- timer text (assuming it's a normal timer) will be handled in the update func
@@ -450,7 +498,7 @@ end
 function KineticTrackerHolder:GetBuff(id,peer_id)
 	local check_peer_id = peer_id ~= nil
 	for i,buff_data in pairs(self._buffs) do 
-		if buff_data.id == id and (not check_peer_id or peer_id == buff_data.peer_id) then 
+		if buff_data._id == id and (not check_peer_id or peer_id == buff_data._peer_id) then 
 			return buff_data,i
 		end
 	end
@@ -459,7 +507,7 @@ end
 function KineticTrackerHolder:RemoveBuff(id,peer_id,skip_sort)
 	local check_peer_id = peer_id ~= nil
 	for i,buff_data in pairs(self._buffs) do 
-		if buff_data.id == id and (not check_peer_id or peer_id == buff_data.peer_id) then 
+		if buff_data._id == id and (not check_peer_id or peer_id == buff_data._peer_id) then 
 			self:_RemoveBuff(buff_data)
 			table.remove(self._buffs,i)
 			if not skip_sort then
@@ -470,10 +518,8 @@ function KineticTrackerHolder:RemoveBuff(id,peer_id,skip_sort)
 	end
 end
 
-function KineticTrackerHolder:_RemoveBuff(buff_data)
-	if buff_data.gui_item then
-		buff_data.gui_item:destroy()
-	end
+function KineticTrackerHolder:_RemoveBuff(buff)
+	buff:pre_destroy()
 end
 
 function KineticTrackerHolder:Update(t,dt)
@@ -483,28 +529,28 @@ function KineticTrackerHolder:Update(t,dt)
 	local do_sort = false
 	for i=#self._buffs,1,-1 do 
 		local buff = self._buffs[i]
-		if buff.end_t then
-			local buff_setting = self._buff_settings[buff.id]
-			if buff.end_t <= t then
+		if buff._end_t then
+			local buff_setting = self._buff_settings[buff._id]
+			if buff._end_t <= t then
 				table.remove(self._buffs,i)
 				self:_RemoveBuff(buff)
 				do_sort = true
 			else
-				if buff.gui_item then
-					local time_rem = math.max(buff.end_t - t,0)
+				if buff._gui_item then
+					local time_rem = math.max(buff._end_t - t,0)
 
 					local flash_mode = buff_setting.timer_flashing_mode
 					local timer_flashing_threshold = buff_setting.timer_flashing_threshold or 0
 					if flash_mode == 2 or flash_mode == 1 and timer_flashing_threshold < time_rem then
-						buff.gui_item:set_primary_text_flash(buff_setting.timer_flashing_speed)
+						buff._gui_item:set_primary_text_flash(buff_setting.timer_flashing_speed)
 					end
 					
-					if buff.total_t then
+					if buff._total_t then
 						-- feed visual progress
-						buff.gui_item:set_progress(time_rem / buff.total_t)
+						buff._gui_item:set_progress(time_rem / buff._total_t)
 					end
-					local time_format_func = self._format_timer_funcs[buff.id] or self.get_format_time_func(buff_setting,self._settings)
-					buff.gui_item:set_secondary_text(time_format_func(time_rem))
+					local time_format_func = self._format_timer_funcs[buff._id] or self.get_format_time_func(buff_setting,self._settings)
+					buff._gui_item:set_secondary_text(time_format_func(time_rem))
 				end
 			end
 		end
@@ -531,6 +577,101 @@ function KineticTrackerHolder:RemoveUpdater(id)
 		if updater.id == id then
 			return table.remove(self._updaters,i)
 		end
+	end
+end
+
+
+
+
+
+
+
+
+
+
+-- this holds the buff's data in a neutral format,
+-- so that it can recreate the gui buff in any style necessary if the user changes styles
+KineticTrackerItem = blt_class()
+
+function KineticTrackerItem:init(data)
+	self._id = data.id -- buff tweakdata id lookup
+	self._value = data.value
+	self._end_t = data.end_t
+	self._total_t = data.total_t
+	self._peer_id = data.peer_id
+	self._user_data = data.user_data
+	self._gui_item = data.gui_item
+	self._visible = data.visible or false
+	
+	self._name_text = data.name_text or ""
+	self._primary_text = data.primary_text or ""
+	self._secondary_text = data.secondary_text or ""
+end
+
+function KineticTrackerItem:visible()
+	return self._visible
+end
+
+function KineticTrackerItem:set_name_text(s,...) -- buff name text
+	self._name_text = s
+	if self._gui_item then
+		self._gui_item:set_name_text(s,...)
+	end
+end
+
+function KineticTrackerItem:set_primary_text(s,...) -- stack text
+	self._primary_text = s
+	if self._gui_item then
+		self._gui_item:set_primary_text(s,...)
+	end
+end
+
+function KineticTrackerItem:set_secondary_text(s,...) -- timer text
+	self._secondary_text = s
+	if self._gui_item then
+		self._gui_item:set_secondary_text(s,...)
+	end
+end
+
+-- called on change in value, or when timer reaches 0;
+-- check whether this item should be hidden
+function KineticTrackerItem:check_state(display_settings)
+	
+end
+
+function KineticTrackerItem:set_visible(state)
+	self._visible = state and true or false
+	if self._gui_item then
+		self._gui_item:set_visible(self._visible)
+	end
+end
+
+function KineticTrackerItem:id()
+	return self._id
+end
+function KineticTrackerItem:value()
+	return self._value
+end
+function KineticTrackerItem:end_t()
+	return self._end_t
+end
+function KineticTrackerItem:total_t()
+	return self._total_t
+end
+function KineticTrackerItem:peer_id()
+	return self._peer_id
+end
+function KineticTrackerItem:_user_data()
+	return self._user_data
+end
+function KineticTrackerItem:gui_item()
+	return self._gui_item
+end
+
+function KineticTrackerItem:pre_destroy()
+	if self._gui_item then
+		self._gui_item:destroy()
+		self._gui_item = nil
 	end
 end
 
@@ -751,7 +892,7 @@ end
 
 function KineticTrackerHolder:_RemoveBuff(id)
 	for i,buff_data in pairs(self._buffs) do 
-		if buff_data.id == id then 
+		if buff_data._id == id then 
 			return table.remove(self._buffs,i)
 		end
 	end
@@ -767,7 +908,7 @@ end
 
 function KineticTrackerHolder:GetBuff(id)
 	for i,buff_data in pairs(self._buffs) do 
-		if buff_data.id == id then 
+		if buff_data._id == id then 
 			return buff_data,i
 		end
 	end

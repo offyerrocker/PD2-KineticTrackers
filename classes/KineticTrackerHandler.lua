@@ -1,7 +1,8 @@
-local KineticTrackerHandler = blt_class()
+--local
+KineticTrackerHandler = blt_class()
 
 -- event handler/listener for various buff procs;
--- receives buff data, parses it, and gives the processed buff data to the buff holder
+-- receives buff data, parses it, and gives the processed buff data to the buff holder (which represents buff instance)
 
 
 function KineticTrackerHandler:init(_settings,_tweakdata,_holder)
@@ -407,7 +408,17 @@ function KineticTrackerHandler:on_use_messiah_charge(pm)
 end
 
 function KineticTrackerHandler:on_set_damage_absorption(absorption)
+	-- only three sources of absorption in the base game:
+	-- 1) and 2): tag team and forced friendship use the key-value pairs,
+	-- 3): ...while maniac uses the best damage absorption out of the team
+	-- it's too difficult to show all individual sources in one buff, so they're all aggregated here instead
+	-- (hostage taker will show number of hostages anyway)
 	
+	if absorption > 0 then
+		self._holder:AddBuff("absorption",{value = absorption})
+	else
+		self._holder:RemoveBuff("absorption")
+	end
 end
 
 -- need to rethink how to measure biker stacks
