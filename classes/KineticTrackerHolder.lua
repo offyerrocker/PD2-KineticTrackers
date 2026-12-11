@@ -148,6 +148,16 @@ function KineticTrackerHolder:_AddBuff(id,params,skip_sort,peer_id)
 		return
 	end
 	
+	-- default visible unless specified otherwise;
+	-- todo having visible AND hidden as possible params is very clumsy
+	local visible
+	if params.hidden or params.visible == false or not buff_display_setting.enabled then
+		visible = false
+	else
+		visible = true
+	end
+	
+	
 	local icon_data = buff_tweakdata.icon_data
 	
 	local priority
@@ -203,7 +213,8 @@ function KineticTrackerHolder:_AddBuff(id,params,skip_sort,peer_id)
 		name_color = nil,
 		primary_color = value_color,
 		secondary_color = Color(buff_display_setting.buff_color_timer_normal),
-		texture_data = texture_data
+		texture_data = texture_data,
+		hidden = not visible
 	},self._panel)
 	
 	local get_xy = self:get_align_callbacks(self._settings.orientation)
@@ -226,7 +237,8 @@ function KineticTrackerHolder:_AddBuff(id,params,skip_sort,peer_id)
 		total_t = params.total_t or (params.end_t and (params.end_t - Application:time())), -- float/nil, standard. default maximum of the timer
 		peer_id = peer_id,
 		user_data = params.user_data, -- table/nil, nonstandard
-		gui_item = gui_item
+		gui_item = gui_item,
+		visible = visible
 	})
 	
 	
