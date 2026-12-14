@@ -88,7 +88,7 @@ end)
 
 
 
-Hooks:PreHook(PlayerManager,"on_headshot_dealt","kt_pm_on_headshot",function(self)
+Hooks:PostHook(PlayerManager,"on_headshot_dealt","kt_pm_on_headshot",function(self)
 	managers.kinetictrackers:on_headshot_dealt(self)
 end)
 
