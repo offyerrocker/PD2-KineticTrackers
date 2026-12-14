@@ -161,6 +161,10 @@ end)
 
 do return end
 
+Hooks:PostHook(PlayerManager,"update","kt_pm_update",function(self,t,dt)
+	KineticTrackerCore:UpdatePlayerManager(t,dt)
+end)
+
 Hooks:PostHook(PlayerManager,"set_property","noblehud_set_property",function(self,name,value)
 	local buff_id = KineticTrackerCore:GetBuffIdFromProperty(name)
 	if buff_id then 

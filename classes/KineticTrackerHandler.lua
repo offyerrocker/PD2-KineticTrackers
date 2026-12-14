@@ -289,11 +289,13 @@ end
 -- from here onward, buff-specific events
 
 function KineticTrackerHandler:on_headshot_dealt(pm)
-	
 	-- bullseye
 	if pm._on_headshot_dealt_t then
 		if pm:has_category_upgrade("player", "headshot_regen_armor_bonus", 0) then
+--			Print("end_t",pm._on_headshot_dealt_t,"total_t",tweak_data.upgrades.on_headshot_dealt_cooldown,"appt",Application:time(),"timer_t",TimerManager:game():time())
 			self._holder:AddBuff("bullseye",{value=value,end_t = pm._on_headshot_dealt_t,total_t = tweak_data.upgrades.on_headshot_dealt_cooldown})
+			
+--			Console:SetTracker(string.format("hs %0.3f",pm._on_headshot_dealt_t),2)
 		end
 	end
 end

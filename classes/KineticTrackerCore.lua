@@ -1,6 +1,15 @@
 --[[
 	todo:
 	
+	screw it.
+	let's make a buff handler for every individual buff. 
+	they're all logically implemented differently anyway so there's no point in trying to codify and standardize them when that runs the risk of inaccurate polling
+	(particularly with mods that might mess with the buff)
+	
+	
+	
+	
+	
 	
 	- "show timer" buff setting not being respected in preview
 	
@@ -370,9 +379,10 @@ KineticTrackerCore.buff_settings = {}
 
 
 KineticTrackerCore._updaters = {
-	unpaused = {},
-	paused = {},
-	menu = {}
+	unpaused = {}, -- from GameSetupUpdate hook
+	paused = {}, -- from GameSetupPausedUpdate hook
+	menu = {} -- from MenuUpdate hook
+--	pm = {} -- from PlayerManager:update()
 }
 
 -- since buff behavior can theoretically be entirely different between overhauls
@@ -1020,7 +1030,7 @@ function KineticTrackerCore:Setup(_managers)
 	local KineticTrackerHolder = self:require("classes/KineticTrackerHolder")
 	local holder = KineticTrackerHolder:new(self.settings,self.buff_settings,self.tweak_data)
 	self._holder = holder
-	self:AddUpdater("kinetictracker_update_holder",callback(holder,holder,"Update"),true,false,false)
+	self:AddUpdater("kinetictracker_update_holder",callback(holder,holder,"Update"),true,false,false,false)
 	
 	local KineticTrackerHandler = self:require("classes/KineticTrackerHandler")
 	_managers.kinetictrackers = KineticTrackerHandler:new(self.settings,self.tweak_data,holder)
@@ -4195,13 +4205,13 @@ function KineticTrackerCore:CreateBuffPreview(buff_id,buff_preview_panel)
 	local timer_flashing_speed = self.settings.timer_flashing_speed
 	--local format_time_func = self._holder.get_format_time_func(buff_display_setting,settings)
 	if buff_tweakdata.show_timer then
+		item._secondary_label:set_visible(buff_display_setting.show_timer)
 		
 		local duration = preview_timer
 		if duration then
 			local updater_id = "kinetictracker_updater_buff_preview_" .. buff_id
 			item._updater_id = updater_id
-			
-			
+
 			local t1 = 0
 			local function upd_flash(t,dt,o,a1,a2,frequency)
 				local da = a2-a1
@@ -4211,6 +4221,7 @@ function KineticTrackerCore:CreateBuffPreview(buff_id,buff_preview_panel)
 			end
 			self:AddUpdater(updater_id,function(t,dt)
 				if alive(item._panel) then
+					item._secondary_label:set_visible(buff_display_setting.show_timer)
 					duration = duration - dt
 					if duration < 0 then
 						duration = preview_timer
@@ -4310,36 +4321,42 @@ function KineticTrackerCore:callback_show_dialogue_missing_colorpicker()
 end
 
 
-function KineticTrackerCore:AddUpdater(id,cb,unpaused,paused,menu)
+function KineticTrackerCore:AddUpdater(id,cb,unpaused,paused,menu,pm)
 	if unpaused then
 		KineticTrackerCore._updaters.unpaused[id] = cb
---		Hooks:Add("GameSetupUpdate",id,cb)
 	end
 	if paused then
 		KineticTrackerCore._updaters.paused[id] = cb
---		Hooks:Add("GameSetupPausedUpdate",id,cb)
 	end
 	if menu then
 		KineticTrackerCore._updaters.menu[id] = cb
---		Hooks:Add("MenuUpdate",id,cb)
 	end
+--	if pm then
+--		KineticTrackerCore._updaters.pm[id] = cb
+--	end
 end
 
-function KineticTrackerCore:RemoveUpdater(id,unpaused,paused,menu)
+function KineticTrackerCore:RemoveUpdater(id,unpaused,paused,menu,pm)
 	if unpaused then
 		KineticTrackerCore._updaters.unpaused[id] = nil
---		Hooks:Remove("GameSetupUpdate",id)
 	end
 	if paused then
 		KineticTrackerCore._updaters.paused[id] = nil
---		Hooks:Remove("GameSetupPausedUpdate",id)
 	end
 	if menu then
 		KineticTrackerCore._updaters.menu[id] = nil
---		Hooks:Remove("MenuUpdate",id)
 	end
+--	if pm then
+--		KineticTrackerCore._updaters.pm[id] = nil
+--	end
 end
 
+
+--function KineticTrackerCore:UpdatePlayerManager(t,dt)
+--	for id,cb in pairs(self._updaters.pm) do 
+--		cb(t,dt)
+--	end
+--end
 
 function KineticTrackerCore:UpdateUnpaused(t,dt)
 	for id,cb in pairs(self._updaters.unpaused) do 
