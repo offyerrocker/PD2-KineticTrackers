@@ -154,7 +154,7 @@ function KineticTrackerHolder:_AddBuff(id,params,skip_sort,peer_id)
 	
 	local existing_buff = self:GetBuff(id,peer_id)
 	if existing_buff then 
-		self:_SetBuff(existing_buff,params)
+		self:_SetBuff(existing_buff,params,true)
 		return
 	end
 	
@@ -508,12 +508,12 @@ function KineticTrackerHolder:_SetBuff(buff,params,skip_sort)
 	return buff
 end
 
-function KineticTrackerHolder:SetBuff(id,params)
+function KineticTrackerHolder:SetBuff(id,params,skip_sort)
 	local buff = self:GetBuff(id)
 	if not buff then
 		return --self:AddBuff(id,params)
 	end
-	return self:_SetBuff(buff,params)
+	return self:_SetBuff(buff,params,skip_sort)
 end
 
 function KineticTrackerHolder:GetBuff(id,peer_id)
