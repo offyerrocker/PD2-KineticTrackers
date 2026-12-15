@@ -329,109 +329,6 @@ function KineticTrackerHolder.get_specialization_icon_data_by_tier(spec,tier,no_
 	}
 end
 
-function KineticTrackerHolder:get_align_callbacks(index)
-	index = index or 1
-	
-	if 		index == self.ALIGNMENT.TOP_LEFT		then
-		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_row = math.floor(panel_w / w)
-			local j = i-1
-			local x = (j % num_per_row) * w
-			local y = math.floor(j / num_per_row) * h
-			return x,y
-		end
-	elseif	index == self.ALIGNMENT.TOP_CENTER		then
-		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_row = math.floor(panel_w / w)
-			local j = i-1
-			local x = panel_w/2 - (w * (j-(num_per_row/2)))
-			local y = math.floor(j / num_per_row) * h
-			return x,y
-		end
-	elseif	index == self.ALIGNMENT.TOP_RIGHT		then
-		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_row = math.floor(panel_w / w)
-			local j = i-1
-			local x = panel_w - (j % num_per_row) * w
-			local y = math.floor(j / num_per_row) * h
-			return x,y
-		end
-	elseif	index == self.ALIGNMENT.BOTTOM_LEFT		then
-		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_row = math.floor(panel_w / w)
-			local j = i-1
-			local x = (j % num_per_row) * w
-			local y = math.ceil(j / num_per_row) * h
-			return x,y
-		end
-	elseif	index == self.ALIGNMENT.BOTTOM_CENTER	then
-		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_row = math.floor(panel_w / w)
-			local j = i-1
-			local x = panel_w/2 - (w * ((j % num_per_row)-(num_per_row/2)))
-			local y = panel_h - math.ceil(j / num_per_row) * h
-			return x,y
-		end
-	elseif	index == self.ALIGNMENT.BOTTOM_RIGHT	then
-		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_row = math.floor(panel_w / w)
-			local j = i-1
-			local x = (j % num_per_row) * w
-			local y = math.ceil(j / num_per_row) * h
-			return x,y
-		end
-	elseif	index == self.ALIGNMENT.LEFT_TOP		then
-		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_column = math.floor(panel_h / h)
-			local j = i-1
-			local x = math.floor(j / num_per_column) * w
-			local y = (j % num_per_column) * h
-			return x,y
-		end
-	elseif	index == self.ALIGNMENT.LEFT_CENTER		then
-		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_column = math.floor(panel_h / h)
-			local j = i-1
-			local x = math.floor(j / num_per_column) * w
-			local y = panel_h/2 - (h * ((j % num_per_column)-(num_per_column/2)))
-			return x,y
-		end
-	elseif	index == self.ALIGNMENT.LEFT_BOTTOM		then
-		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_column = math.floor(panel_h / h)
-			local j = i-1
-			local x = math.floor(j / num_per_column) * w
-			local y = panel_h - (j % num_per_column) * h
-			return x,y
-		end
-	elseif	index == self.ALIGNMENT.RIGHT_TOP		then
-		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_column = math.floor(panel_h / h)
-			local j = i-1
-			local x = panel_w - math.ceil(j / num_per_column) * w
-			local y = (j % num_per_column) * h
-			return x,y
-		end
-	elseif	index == self.ALIGNMENT.RIGHT_CENTER	then
-		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_column = math.floor(panel_h / h)
-			local j = i-1
-			local x = panel_w - math.ceil(j / num_per_column) * w
-			local y = panel_h/2 - (h * ((j % num_per_column)-(num_per_column/2)))
-			return x,y
-		end
-	elseif	index == self.ALIGNMENT.RIGHT_BOTTOM	then
-		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_column = math.floor(panel_h / h)
-			local j = i-1
-			local x = panel_w - math.ceil(j / num_per_column) * w
-			local y = panel_h - (j % num_per_column) * h
-			return x,y
-		end
-	end
-	error("Unknown alignment index:" .. tostring(index))
-end
-
 function KineticTrackerHolder:SortBuffs()
 	local get_xy = self:get_align_callbacks(self._settings.orientation)
 	local anim_sort_duration_long = 1
@@ -683,7 +580,7 @@ end
 function KineticTrackerItem:peer_id()
 	return self._peer_id
 end
-function KineticTrackerItem:_user_data()
+function KineticTrackerItem:user_data()
 	return self._user_data
 end
 function KineticTrackerItem:gui_item()

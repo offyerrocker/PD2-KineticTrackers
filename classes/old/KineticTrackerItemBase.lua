@@ -54,6 +54,16 @@ end
 
 -- todo delete prev panel; nts id should be concatenation of id and secondary identifier (peer_id) if any
 function KineticTrackerItemBase:recreate_panel(id,params,parent_panel)
+	if alive(self._panel) then
+		parent_panel:remove(self._panel)
+		self._panel = nil
+		self._aced_icon = nil
+		self._icon = nil
+		self._name_label = nil
+		self._primary_label = nil
+		self._secondary_label = nil
+	end
+	
 	local texture_data = params.texture_data
 	local style = self.STYLE
 	local icon_color = params.icon_color or Color.white
@@ -67,7 +77,6 @@ function KineticTrackerItemBase:recreate_panel(id,params,parent_panel)
 	local secondary_text = params.secondary_text
 	
 	local aced = params.aced
-	
 	local panel = parent_panel:panel({
 		name = id,
 		w = style.panel_width,

@@ -1,0 +1,291 @@
+
+
+-- this holds the buff's data in a neutral format,
+-- so that it can recreate the gui buff in any style necessary if the user changes styles
+local BuffHandlerBase = blt_class()
+
+BuffHandlerBase.TIMER_SETTING_PRECISION_PLACES_LOOKUP = { 0,1,2 }
+BuffHandlerBase.TIMER_SETTING_PRECISION_THRESHOLD_LOOKUP = { 0,3,5,10,math.huge }
+	
+-- gui classes
+BuffHandlerBase._buff_guis = {
+	KineticTrackerCore:require("classes/BuffItemGuiBase"),
+	KineticTrackerCore:require("classes/BuffItemGuiBase")
+}
+
+
+function BuffHandlerBase:init(data)
+	self._id = data.id -- buff tweakdata id lookup
+	self._value = data.value
+	self._end_t = data.end_t
+	self._total_t = data.total_t
+	self._time_rem = self._total_t
+	self._peer_id = data.peer_id
+	self._user_data = data.user_data
+	self._visible = data.visible or false
+	self._buff_settings = data.buff_settings
+	self._user_settings = data.user_settings
+	self._buff_tweakdata = data.buff_tweakdata
+	
+	
+	self._format_str = data.buff_tweakdata.format_str or "%s"
+	self._clbk_format_time = self:generate_timer_display_callback()
+	
+	self._panel = data.panel
+	local c_x,c_y = data.c_x,data.c_y
+	
+	self._name_text = data.name_text or (self._buff_tweakdata.text_id and managers.localization:text(self._buff_tweakdata.text_id)) or ""
+	self._primary_text = data.primary_text or self:get_value_display_string(data.value) or ""
+	
+	self._secondary_text = data.secondary_text or (self._time_rem and self._clbk_format_time(self._time_rem)) or ""
+	
+	
+	
+	local gui_index = 1 -- style setting
+	local gui_item = self:recreate_gui(gui_index)
+	if gui_item and data.c_x and data.c_y then
+		gui_item._panel:set_center(data.c_x,data.c_y)
+	end
+end
+
+-- generic timer-based buff;
+-- special behavior (eg. state checks like sicario in-smoke status) should be implemented as a child class with a method overload
+function BuffHandlerBase:update(t,dt)
+	if self._end_t then
+		local time_format_func = self._clbk_format_time
+		if self._end_t <= t then
+			-- indicate removal desired
+			self:set_progress(0)
+			self:set_secondary_text(time_format_func(0))
+			self._time_rem = 0
+			return true
+		else
+			if self._gui_item then
+				local time_rem = math.max(self._end_t - t,0)
+				self._time_rem = time_rem
+				local buff_setting = self._buff_settings
+				local flash_mode = buff_setting.timer_flashing_mode
+				local timer_flashing_threshold = buff_setting.timer_flashing_threshold or 0
+				if flash_mode == 2 or flash_mode == 1 and timer_flashing_threshold < time_rem then
+					self._gui_item:set_primary_text_flash(timer_flashing_speed)
+				end
+				
+				if self._total_t then
+					-- feed visual progress
+					self:set_progress(time_rem / self._total_t)
+				end
+				self:set_secondary_text(time_format_func(time_rem))
+			end
+		end
+	end
+end
+
+function BuffHandlerBase:is_value_full()
+	local value = self._value
+	local display_settings = self._buff_settings
+	return
+		value and type(value) ~= "number"
+		and
+			(not display_settings.value_threshold_lower or value > display_settings.value_threshold_lower)
+		and
+			(not display_settings.value_threshold_upper or value <= display_settings.value_threshold_upper)
+end
+
+-- called on change in value, or when timer reaches 0;
+-- check whether this item should be hidden
+--function BuffHandlerBase:check_state(display_settings)
+--end
+
+
+function BuffHandlerBase:recreate_gui(gui_index)
+	if self._gui_item then
+		self._gui_item:destroy()
+		self._gui_item = nil
+	end
+	
+	local buff_gui = self._buff_guis[gui_index or 1]
+	
+	local buff_tweakdata = self._buff_tweakdata
+	local buff_settings = self._buff_settings
+	local is_aced = buff_tweakdata.is_aced
+	local value_color_dec
+	if self:is_value_full() then
+		value_color_dec = buff_settings.buff_color_value_full
+	else
+		value_color_dec = buff_settings.buff_color_value_normal
+	end
+	
+	local timer_color_dec
+	if buff_tweakdata.is_cooldown then
+		timer_color_dec = buff_settings.buff_color_timer_cooldown
+	else	
+		timer_color_dec = buff_settings.buff_color_timer_normal
+	end
+	
+	local icon_data = buff_tweakdata.icon_data
+	local texture_data = {}
+	if icon_data.source == "skill" then 
+		texture_data.texture = "guis/textures/pd2/skilltree_2/icons_atlas_2"
+		local skill_icon_size = 80
+		local x,y = unpack(tweak_data.skilltree.skills[icon_data.skill_id].icon_xy)
+		texture_data.texture_rect = {x * skill_icon_size,y * skill_icon_size,skill_icon_size,skill_icon_size}
+	elseif icon_data.source == "perk" then
+		texture_data.texture,texture_data.texture_rect = self.get_specialization_icon_data_by_tier(icon_data.tree,icon_data.card,false)
+	elseif icon_data.source == "hud_icon" then 
+		texture_data.texture,texture_data.texture_rect = tweak_data.hud_icons:get_icon_data(icon_data.skill_id)
+	elseif icon_data.texture then 
+		texture_data.texture,texture_data.texture_rect = icon_data.texture,icon_data.texture_rect
+	end
+	
+	local gui_class = assert(buff_gui,"No buff gui " .. gui_index)
+	local gui_item = gui_class:new(self._id,{ -- todo simplify this by just passing the item to the gui in the constructor
+		name_text = self._name_text,
+		primary_text = self._primary_text,
+		secondary_text = self._secondary_text,
+		aced = is_aced,
+		primary_color_dec = value_color_dec,
+		secondary_color_dec = timer_color_dec,
+		progress = self._progress,
+		texture_data = texture_data,
+		visible = self._visible
+	},self._panel)
+	
+	self._gui_item = gui_item
+	
+	return gui_item
+end
+
+function BuffHandlerBase:generate_timer_display_callback()
+	local buff_settings = self._buff_settings
+	local global_settings = self._user_settings
+	local precision,precision_threshold,show_minutes
+	
+	if buff_settings.timer_inherit_global then
+		precision = self.TIMER_SETTING_PRECISION_PLACES_LOOKUP[global_settings.timer_precision_places or 0] or 0
+		precision_threshold = self.TIMER_SETTING_PRECISION_THRESHOLD_LOOKUP[global_settings.timer_precision_threshold or 0] or 0
+		show_minutes = global_settings.timer_minutes_display == 2
+	else
+		precision = self.TIMER_SETTING_PRECISION_PLACES_LOOKUP[buff_settings.timer_precision_places or 0] or 0
+		precision_threshold = self.TIMER_SETTING_PRECISION_THRESHOLD_LOOKUP[buff_settings.timer_precision_threshold or 0] or 0
+		show_minutes = buff_settings.timer_minutes_display == 2
+	end
+	
+	local _seconds_format = ".%0" .. string.format("%i",precision) .."i"
+	local precision_pow = math.pow(10,precision)
+	
+	local SECONDS_ABBREV_STR = "s"
+	local SECONDS_FORMAT_TEMPLATE
+	if show_minutes then
+		SECONDS_FORMAT_TEMPLATE = "%02d"
+	else
+		SECONDS_FORMAT_TEMPLATE = "%d"
+	end
+	local MINUTES_FORMAT = "%01i:"
+	
+	return function(seconds)
+		local str = ""
+		local seconds_format = SECONDS_FORMAT_TEMPLATE
+		if precision >= 1 and seconds < precision_threshold then 
+	--		seconds_format = "%02." .. string.format("%i",precision) .. "f"
+			seconds_format = seconds_format .. string.format(_seconds_format,(seconds - math.floor(seconds)) * precision_pow)
+		end
+		
+		if show_minutes then 
+			local _minutes = math.min(seconds / 60,99)
+			local _seconds = seconds % 60
+			str = string.format(MINUTES_FORMAT .. seconds_format,_minutes,_seconds)
+		else
+			str = string.format(seconds_format,seconds) .. SECONDS_ABBREV_STR
+		end
+		return str
+	end
+end
+
+-- buffs that modify their display value should be implemented as child classes that overload this method (eg. health is multiplied by 10 to get display value)
+function BuffHandlerBase:get_value_display_string(value)
+	value = value or self._value
+	return value and string.format(self._format_str,value) or ""
+end
+
+function BuffHandlerBase:set_name_text(s,...) -- buff name text
+	self._name_text = s
+	if self._gui_item then
+		self._gui_item:set_name_text(s,...)
+	end
+end
+
+function BuffHandlerBase:set_primary_text(s,...) -- stack text
+	self._primary_text = s
+	if self._gui_item then
+		self._gui_item:set_primary_text(s,...)
+	end
+end
+
+function BuffHandlerBase:set_secondary_text(s,...) -- timer text
+	self._secondary_text = s
+	if self._gui_item then
+		self._gui_item:set_secondary_text(s,...)
+	end
+end
+
+function BuffHandlerBase:set_progress(n,...)
+	self._progress = n
+	if self._gui_item then
+		self._gui_item:set_progress(n,...)
+	end
+end
+
+function BuffHandlerBase:set_visible(state)
+	self._visible = state and true or false
+	if self._gui_item then
+		self._gui_item:set_visible(self._visible)
+	end
+end
+
+function BuffHandlerBase:visible()
+	return self._visible
+end
+
+function BuffHandlerBase:id()
+	return self._id
+end
+function BuffHandlerBase:value()
+	return self._value
+end
+function BuffHandlerBase:end_t()
+	return self._end_t
+end
+function BuffHandlerBase:total_t()
+	return self._total_t
+end
+function BuffHandlerBase:peer_id()
+	return self._peer_id
+end
+function BuffHandlerBase:user_data()
+	return self._user_data
+end
+function BuffHandlerBase:gui_item()
+	return self._gui_item
+end
+
+function BuffHandlerBase:set_value(value)
+	self._value = value
+	self:set_primary_text(self:get_value_display_string(value))
+end
+
+
+function BuffHandlerBase:pre_destroy()
+	if self._gui_item then
+		self._gui_item:destroy()
+		self._gui_item = nil
+	end
+	self._clbk_format_time = nil
+end
+
+function BuffHandlerBase:animate_move(x,y)
+	if self._gui_item then
+		self._gui_item:animate_move(x,y)
+	end
+end
+
+return BuffHandlerBase

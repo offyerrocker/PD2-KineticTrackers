@@ -1,6 +1,7 @@
 Hooks:PostHook(PlayerManager,"check_skills","kt_pm_checkskills",function(self,...)
-	Hooks:Call("PlayerManager_OnCheckSkills",self,...)
---	KineticTrackerCore:OnAddUpdaters() -- temp
+	--Hooks:Call("PlayerManager_OnCheckSkills",self,...)
+	
+	--[[
 	
 	-- only copycat uses these but for some reason the property for these is added unconditionally
 	-- so they always show up on the kt hud even if you don't have the buff
@@ -29,8 +30,10 @@ Hooks:PostHook(PlayerManager,"check_skills","kt_pm_checkskills",function(self,..
 		-- add general buffs (and hide them for now)
 	end
 	
+	--]]
 end)
-	
+
+-- property type
 Hooks:PostHook(PlayerManager,"set_property","kt_pm_on_set_property",function(self,name,value)
 	managers.kinetictrackers:on_set_property(self,name,value)
 end)
@@ -48,6 +51,7 @@ Hooks:PostHook(PlayerManager,"remove_property","kt_pm_on_rem_property",function(
 end)
 
 
+-- temporary_property type
 Hooks:PostHook(PlayerManager,"activate_temporary_property","kt_pm_on_activate_temp_property",function(self,name,time,value)
 	managers.kinetictrackers:on_activate_temporary_property(self,name,time,value)
 end)
@@ -73,7 +77,7 @@ Hooks:PostHook(PlayerManager,"activate_temporary_upgrade_by_level","kt_pm_on_act
 end)
 
 
-
+-- cooldown_upgrade type
 Hooks:PostHook(PlayerManager,"aquire_cooldown_upgrade","kt_pm_on_acquire_cooldown_upgrade",function(self,upgrade)
 	managers.kinetictrackers:on_aquire_cooldown_upgrade(self,upgrade)
 end)

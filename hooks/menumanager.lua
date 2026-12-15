@@ -1,14 +1,46 @@
 
-
-Hooks:Register("KineticTrackers_OnMenuLoaded")
-
-
 Hooks:Add("LocalizationManagerPostInit", "LocalizationManagerPostInit_KineticTrackers", function( loc )
 	if not BeardLib then
 		local localization_path = KineticTrackerCore._default_localization_path
 		loc:load_localization_file( localization_path )
 	end
+	KineticTrackerCore._done_l10n_load = true
 end)
+
+
+Hooks:Add("MenuManagerSetupCustomMenus", "MenuManagerSetupCustomMenus_KineticTrackers", function(menu_manager, nodes)
+	
+	KineticTrackerCore._buff_handlers._default = KineticTrackerCore:require("classes/BuffHandlerBase")
+	if true then
+		local module_path = KineticTrackerCore._modules_path_base .. "vanilla/"
+		local module_data,err = blt.vm.dofile(module_path .. "module.lua")
+		if module_data then
+			Hooks:Call("KineticTrackers_SetupBuffModules",module_data,module_path)
+		else
+			KineticTrackerCore:Log("Invalid module! " .. module_path,{color=Color.red})
+			KineticTrackerCore:Log(err,{color=Color.red})
+		end
+	end
+	
+	KineticTrackerCore:Setup()
+	
+	
+end)
+
+
+
+
+
+
+
+
+
+
+
+do return end
+
+Hooks:Register("KineticTrackers_OnMenuLoaded")
+
 
 Hooks:Add("MenuManagerSetupCustomMenus", "MenuManagerSetupCustomMenus_KineticTrackers", function(menu_manager, nodes)
 	KineticTrackerCore:Setup()

@@ -1,3 +1,664 @@
+
+
+--[[
+TODO
+
+-- customize dialog
+-- figure out how style addons will work
+
+-- modules:
+	KineticTrackerCore:ResetBuffSettings()
+	
+	- module should have:
+		- default settings table
+		- localization folder
+		- handlers for each buff
+
+
+
+
+
+
+NOTES
+
+
+	game code event happens ->
+	data passed to event handler ->
+	event handler gets buff id from data ->
+	event handler creates buffhandler instance ->
+	buffhandler.init() or generic_buffhandler.init()
+
+
+
+	need to solve: how to validate buff before creating instance?
+	.validate() static method or similar?
+
+
+
+
+
+-- REWRITE COUNT OF SHAME:
+-- 6
+--]]
+
+
+KineticTrackerCore = _G.KineticTrackerCore or {}
+
+KineticTrackerCore._path = ModPath
+KineticTrackerCore._options_path = ModPath .. "menu/menu_main.json"
+KineticTrackerCore._default_localization_path = ModPath .. "l10n/en.json"
+KineticTrackerCore._save_path_base = SavePath
+KineticTrackerCore._save_path_general = KineticTrackerCore._save_path_base .. "KineticTrackers_general.json"
+KineticTrackerCore._save_path_buff_template = "KineticTrackers_buffs_$module.json"
+KineticTrackerCore._require_libs = {} -- cached lua chunks from this mod's implementation of require via loadfile, keyed by path
+KineticTrackerCore._modules_path_base = ModPath .. "/modules/"
+
+KineticTrackerCore._buff_handlers = {} -- list of classes for any given buff id
+KineticTrackerCore._buff_modules = {} -- list of active modules (sets of upgrade data/trackers and accompanying l10n, eg. vanilla skills and their names/descriptions/menus); multiple modules can be active at once, each gets its own settings file
+KineticTrackerCore._modules_data = {}
+
+KineticTrackerCore._updaters = {
+	unpaused = {}, -- from GameSetupUpdate hook
+	paused = {}, -- from GameSetupPausedUpdate hook
+	menu = {} -- from MenuUpdate hook
+}
+
+KineticTrackerCore.default_palettes = {
+	14886695, -- "e32727",
+	14910759, -- "e38527",
+	14934823, -- "e3e327",
+	14886789, -- "e32785",
+	14886883, -- "e327e3",
+	13951783, -- "d4e327",
+	07791399, -- "76e327",
+	02614070, -- "27e336",
+	14914599, -- "e39427",
+	14890535, -- "e33627",
+	03203879, -- "30e327",
+	02614140, -- "27e37c",
+	02614234, -- "27e3da",
+	09364263, -- "8ee327",
+	14932519, -- "e3da27",
+	02602723, -- "27b6e3",
+	02578659, -- "2758e3",
+	05515235, -- "5427e3",
+	02614194, -- "27e3b2",
+	02614100, -- "27e354",
+	08988643, -- "8927e3",
+	14886879, -- "e327df",
+	14886785, -- "e32781",
+	02828259, -- "2b27e3",
+	02589155  -- "2781e3"
+}
+
+-- general, overhaul-agnostic settings for the mod
+KineticTrackerCore.default_settings = {
+	logs_enabled = true,
+	
+	-- main buff area 
+	buffs_x = 0, -- left coordinate position
+	buffs_y = 0, -- top coordinate position
+	buffs_w = 1000, -- width
+	buffs_h = 700, -- height
+	buffs_orientation = 1, -- anchor index: int [1-12]
+	
+	-- visual style for individual buff gui items
+	buffitem_style = 1, -- 1: destiny 2 style; 2: warframe style
+	
+	
+	-- "Toast" is the spawn position for a newly procc'd buff object,
+	-- presented so that the player can see a newly added buff before it's added to the ui soup that is the main buffs area
+	toast_x = 200, -- center x
+	toast_y = 200, -- center y
+	toast_timer = 1, -- amount of time for the toast to linger in its spawn position before joining the main buffs area
+--	toast_style = 1, -- 1: icon only, 2: icon and text
+	
+	
+	buff_color_value_normal = 16777215, -- "ffffff", -- value label color default
+	buff_color_value_full = 16766720, --"ffd700", -- value label color when the value has reached its max
+	buff_color_timer_normal = 16777215, -- "ffffff", -- timer label color default
+	buff_color_timer_cooldown = 16732240, --"ff5050", -- timer label color when the buff is a cooldown (or is a negative trait such as winters/flashbang)
+	
+	
+	-- fallback settings for buffs (can optionally be overridden by individual buff settings)
+	global_timer_minutes_display = 1,
+	global_timer_precision_places = 2,
+	global_timer_precision_threshold = 3, -- (lookup index) under this threshold, the timer will start showing decimal precision (if timer_precision_places is enabled). 1: never, 2: 3s, 3: 5s, 4: 10s, 5: always
+	global_timer_flashing_mode = 1, -- flash when: 1: under threshold. 2: always. 3: never.
+	global_timer_flashing_threshold = 3, -- if timer is under this amount and flashing mode is 1, do flash
+	
+	timer_flashing_speed = 1, -- global setting only, no individual setting
+	palettes = table.deep_map_copy(KineticTrackerCore.default_palettes)
+	
+}
+
+KineticTrackerCore.settings = table.deep_map_copy(KineticTrackerCore.default_settings)
+-- individual settings for each and every buff; populated after KT determines which overhaul is installed (and therefore whether to load overhaul-specific buff behavior handlers)
+KineticTrackerCore.buff_settings = {}
+
+KineticTrackerCore._buff_tweakdata = {} -- holds buff tweakdata; populated with buff module data on modules loaded
+KineticTrackerCore._buff_id_lookups = {
+	property = {},
+	temporary_property = {},
+	temporary_upgrade = {},
+	cooldown_upgrade = {},
+	custom = {} -- casewise implementation, not systemic
+} -- lookup table for event to buff id
+
+
+-- these hold instances; just for reference
+KineticTrackerCore._done_menu_setup = nil -- bool; set to true after menu hooks (and module loading) is done
+KineticTrackerCore._done_l10n_load = nil
+KineticTrackerCore._window_instance = nil -- holds customize dialog instance
+KineticTrackerCore._event_handler = nil -- holds event handler instance
+-------------------------------------------------------------
+--*********************    Utils   *********************--
+-------------------------------------------------------------
+	
+function KineticTrackerCore:Log(s,...)
+	if self.settings.logs_enabled then 
+		if Console then 
+			Console:Log("KineticTrackerCore: " .. tostring(s), ...)
+		end
+		log(s)
+	end
+end
+
+function KineticTrackerCore:Print(s,...)
+	if self.settings.logs_enabled then 
+		if Console then 
+			Console:Print("KineticTrackerCore: " .. tostring(s), ...)
+		end
+		log(s,...)
+	end
+end
+
+function KineticTrackerCore:require(path)
+	local _path = self._path .. path .. ".lua"
+	if self._require_libs[path] then
+		return self._require_libs[path]
+	elseif io.file_is_readable(_path) then
+		local result = blt.vm.dofile(_path)
+		self._require_libs[path] = result
+		return result
+	else
+		error("KineticTrackerCore:require() File could not be read: " .. tostring(_path))
+	end
+end
+
+function KineticTrackerCore.format_time(seconds,precision,show_minutes)
+	local str = ""
+	local SECONDS_ABBREV_STR = "s"
+	local seconds_format = "%02d"
+	local minutes_format = "%02i"
+	
+	local precision_threshold = 5
+	if precision >= 1 and seconds < precision_threshold then 
+		seconds_format = seconds_format .. string.format(".%02i",(seconds - math.floor(seconds)) * math.pow(10,precision))
+	end
+	
+	if show_minutes then 
+		local _minutes = math.min(seconds / 60,99)
+		local _seconds = seconds % 60
+		str = string.format(minutes_format .. ":" .. seconds_format,_minutes,_seconds)
+	else
+		str = string.format(seconds_format,seconds) .. SECONDS_ABBREV_STR
+	end
+	
+	return str
+end
+
+function KineticTrackerCore.decimal_to_color(color_dec)
+	return Color(string.format("%x",color_dec))
+end
+-- (req colorpicker) hex to decimal: tonumber("0x" .. ColorPicker.color_to_hex(color))
+
+
+-------------------------------------------------------------
+--*********************    Buff Modules    *********************--
+-------------------------------------------------------------
+
+function KineticTrackerCore:AddModule(module_data,module_path)
+	if type(module_data) ~= "table" then
+		log("KineticTrackers: Invalid module!",debug.traceback())
+		return
+	end
+	self._buff_modules[module_data.id] = module_data
+	if module_data.buff_tweakdata and type(module_data.buff_tweakdata) == "table" then
+		-- it's possible to have a module with no buffs
+		-- (eg a custom localization-only module)
+		
+		for buff_id,buff_data in pairs(module_data.buff_tweakdata) do 
+			
+			-- if buff_data.menu_source then end -- which menu category should have the options for this buff 
+			if buff_data.text_id then end
+			if buff_data.desc_id then end
+			if buff_data.icon_data then end
+			
+			if self._buff_tweakdata[buff_id] then
+				self:Print("Buff tweakdata collision! Buff module: [",module_data.id,"] defines tweakdata for a buff that already exists, overwriting:",buff_id)
+			end
+			self._buff_tweakdata[buff_id] = buff_data
+			
+			-- add this buff to the event lookup table so that BuffEventHandler can get the buff id for any given event
+			if buff_data.sources then
+				if type(buff_data.sources.property) == "table" then
+					for _,property_id in pairs(buff_data.sources.property) do 
+						if self._buff_id_lookups.property[property_id] then
+							self:Print("Buff lookup collision! Buff module: [",module_data.id,"] defines a [property] buff that already exists, overwriting:",property_id)
+						end
+						self._buff_id_lookups.property[property_id] = buff_id
+					end
+				end
+				if type(buff_data.sources.temporary_property) == "table" then
+					for _,property_id in pairs(buff_data.sources.temporary_property) do 
+						if self._buff_id_lookups.temporary_property[property_id] then
+							self:Print("Buff lookup collision! Buff module: [",module_data.id,"] defines a [temporary_property] buff that already exists, overwriting:",property_id)
+						end
+						self._buff_id_lookups.temporary_property[property_id] = buff_id
+					end
+				end
+				if buff_data.sources.temporary_upgrade then
+					for upgrade_category,v in pairs(buff_data.sources.temporary_upgrade) do 
+						self._buff_id_lookups.temporary_upgrade[upgrade_category] = self._buff_id_lookups.temporary_upgrade[upgrade_category] or {}
+						for _,upgrade_id in pairs(v) do 
+							if self._buff_id_lookups.temporary_upgrade[upgrade_category][upgrade_id] then
+								self:Print("Buff lookup collision! Buff module: [",module_data.id,"] defines a [temporary_upgrade] buff that already exists, overwriting:",upgrade_id)
+							end
+							self._buff_id_lookups.temporary_upgrade[upgrade_category][upgrade_id] = buff_id
+						end
+					end
+				end
+				if buff_data.sources.cooldown_upgrade then
+					for upgrade_category,upgrade_id in pairs(buff_data.sources.cooldown_upgrade) do 
+						self._buff_id_lookups.cooldown_upgrade[upgrade_category] = self._buff_id_lookups.cooldown_upgrade[upgrade_category] or {}
+						if self._buff_id_lookups.cooldown_upgrade[upgrade_category][upgrade_id] then
+							self:Print("Buff lookup collision! Buff module: [",module_data.id,"] defines a [cooldown_upgrade] buff that already exists, overwriting:",upgrade_id)
+						end
+						self._buff_id_lookups.cooldown_upgrade[upgrade_category][upgrade_id] = buff_id
+					end
+				end
+				if buff_data.sources.custom then
+					for _,id in pairs(buff_data.sources.custom) do 
+						if self._buff_id_lookups.custom[id] then
+							self:Print("Buff lookup collision! Buff module: [",module_data.id,"] defines a [custom] buff that already exists, overwriting:",id)
+						end
+						self._buff_id_lookups.custom[id] = buff_id
+					end
+				end
+			end
+
+		end
+		
+		if self._done_menu_setup then
+			-- todo populate menu
+		end
+
+		if module_data.default_l10n_path then
+			local path = module_path .. module_data.default_l10n_path
+			if self._done_l10n_load then
+				managers.localization:load_localization_file(path)
+			else
+				queue_localization(path)
+			end
+		end
+		
+		if module_data.handlers then
+			for buff_id,handler in pairs(module_data.handlers) do
+				if self._buff_handlers[buff_id] then
+					self:Print("Buff handler collision! Buff module: [",module_data.id,"] defines a handler that already exists, overwriting:",buff_id)
+				end
+				self._buff_handlers[buff_id] = handler
+			end
+		end
+		
+		-- generate default settings for the buffs defined in this module
+		local buff_settings = self:GenerateBuffSettings(module_data.buff_tweakdata,module_data.id)
+		for buff_id,data in pairs(buff_settings) do 
+			if self.buff_settings[buff_id] then
+				self:Print("Buff settings collision! Buff module: [",module_data.id,"] defines a settings for a buff that already exists, overwriting:",buff_id)
+			end
+			self.buff_settings[buff_id] = data
+		end
+		
+		-- load settings for this module
+		self:LoadBuffSettings(module_data.id)
+		
+	end
+end
+
+-- other overhaul mods can call this to set up their own buff data,
+-- eg. Hooks:Call("KineticTrackers_SetupBuffModules",example_module_data)
+Hooks:Register("KineticTrackers_SetupBuffModules")
+Hooks:Add("KineticTrackers_SetupBuffModules","kt_onbuffmodulesetup",callback(KineticTrackerCore,KineticTrackerCore,"AddModule"))
+
+
+-------------------------------------------------------------
+--*********************    I/O    *********************--
+-------------------------------------------------------------
+
+function KineticTrackerCore:SaveSettings()
+	local file = io.open(self._save_path_general,"w+")
+	if file then
+		file:write(json.encode(self.settings))
+		file:close()
+	end
+end
+
+function KineticTrackerCore:LoadSettings()
+	local file = io.open(self._save_path_general, "r")
+	if file then
+		for k, v in pairs(json.decode(file:read("*all"))) do
+			self.settings[k] = v
+		end
+	else
+		self:SaveSettings()
+	end
+end
+
+function KineticTrackerCore:ResetSettings(category,skip_save)
+	if not category then 
+		return
+	end
+	local default_settings = self.default_settings[category]
+	if category == "all" then 
+		self.settings = table.deep_map_copy(self.default_settings)
+	elseif self.default_settings[category] then 
+		self.settings[category] = self.default_settings[category]
+	end
+	if not skip_save then 
+		self:SaveSettings()
+	end
+end
+
+function KineticTrackerCore:SaveBuffSettings(module_name)
+	local buff_settings = {}
+	for buff_id,data in pairs(self.buff_settings) do
+		if data.module_id == module_name then
+			buff_settings[buff_id] = data
+		end
+	end
+	
+	local save_path = self._save_path_base .. string.gsub(KineticTrackerCore._save_path_buff_template,"$module",module_name)
+	local file = io.open(save_path,"w+")
+	if file then
+		file:write(json.encode(buff_settings))
+		file:close()
+	end
+end
+
+function KineticTrackerCore:LoadBuffSettings(module_name)
+	local success,err = blt.pcall(function() 
+		local save_path = self._save_path_base .. string.gsub(KineticTrackerCore._save_path_buff_template,"$module",module_name)
+		local file = io.open(save_path, "r")
+		if file then
+			for k, v in pairs(json.decode(file:read("*all"))) do
+				self.buff_settings[k] = v
+			end
+		else
+			self:SaveBuffSettings(module_name)
+		end
+	end)
+	if not success then
+		self:Log(err,{color=Color.red})
+	end
+end
+
+
+-- since buff behavior can theoretically be entirely different between overhauls
+-- (particularly buffs with the same name but different effects)
+-- this can cause crashing or other unexpected behavior;
+-- therefore, settings (and in turn, settings) should be overhaul/balance specific
+
+function KineticTrackerCore:GenerateBuffSettings(buff_tweakdata,module_id)
+	local buff_settings = {}
+	
+	local default_settings = self.default_settings
+	
+	local function set_default_value(buff_setting,buff_data,setting_name)
+		local td_default_options = buff_data.menu_options or {}
+		local option = td_default_options[setting_name]
+		if option ~= nil then
+			if type(option) == "table" then
+				if option.default_value ~= nil then
+					buff_setting[setting_name] = option.default_value
+					return
+				end
+			else
+				buff_setting[setting_name] = option
+				return
+			end
+		end
+		buff_setting[setting_name] = default_settings[setting_name]
+		return
+	end
+	
+	for buff_id,buff_data in pairs(buff_tweakdata) do 
+		if not buff_data.disabled then
+			local buff_setting = {module_id = module_id}
+			
+			set_default_value(buff_setting,buff_data,"enabled")
+			
+			if buff_data.show_value then 
+				buff_setting.value_inherit_global = buff_data.menu_options.value_inherit_global
+			
+				set_default_value(buff_setting,buff_data,"value_threshold_lower")
+				set_default_value(buff_setting,buff_data,"value_threshold_upper")
+				
+				set_default_value(buff_setting,buff_data,"buff_color_value_normal")
+				set_default_value(buff_setting,buff_data,"buff_color_value_full")
+				
+			end
+			
+			if buff_data.show_timer then
+				set_default_value(buff_setting,buff_data,"timer_enabled")
+				buff_setting.timer_inherit_global = (buff_data.menu_options.timer_inherit_global == nil and true) or buff_data.menu_options.timer_inherit_global
+				set_default_value(buff_setting,buff_data,"timer_minutes_display")
+				set_default_value(buff_setting,buff_data,"timer_precision_places")
+				set_default_value(buff_setting,buff_data,"timer_precision_threshold")
+				set_default_value(buff_setting,buff_data,"timer_flashing_mode")
+				set_default_value(buff_setting,buff_data,"timer_flashing_threshold")
+				set_default_value(buff_setting,buff_data,"timer_flashing_speed")
+				set_default_value(buff_setting,buff_data,"buff_color_timer_normal")
+				set_default_value(buff_setting,buff_data,"buff_color_timer_cooldown")
+			end
+			
+			buff_settings[buff_id] = buff_setting
+		end
+	end
+	return buff_settings
+end
+
+-- todo
+function KineticTrackerCore:ResetBuffSettings()
+end
+
+
+
+-------------------------------------------------------------
+--*********************    Colorpicker stuff    *********************--
+-------------------------------------------------------------
+
+function KineticTrackerCore:GetPalettes()
+	local palettes = {}
+	for i,color_dec in ipairs(self.settings.palettes) do 
+		palettes[i] = self.decimal_to_color(color_dec)
+	end
+	return palettes
+end
+
+
+function KineticTrackerCore:SetPalettes(palettes)
+	if not Colorpicker then return end
+	for k,color in pairs(palettes) do
+		self.settings.palettes[k] = tonumber("0x" .. color_str)
+	end
+end
+
+function KineticTrackerCore:Setup()
+	
+	local BuffManager = self:require("classes/BuffManager")
+	local event_handler = BuffManager:new({
+		settings = self.settings,
+		buff_settings = self.buff_settings,
+		tweakdata = self._buff_tweakdata,
+		handler_classes = self._buff_handlers,
+		buff_lookups = self._buff_id_lookups
+--		gui_classes = self._buff_guis
+	})
+	self._event_handler = event_handler
+	
+	managers.kinetictrackers = event_handler
+	
+	self:AddUpdater("kinetictracker_update_handler",
+	--callback(event_handler,event_handler,"Update")
+	function(t,dt) 
+		local success,err = blt.pcall( function() event_handler:Update(t,dt) end )
+		if err then
+			self:RemoveUpdater("kinetictracker_update_handler",true)
+			self:Log("Upd failed")
+			self:Log(err,{color=Color.red})
+		end
+	end
+	,true,false,false,false)
+	
+	
+--[[
+	_managers = _managers or _G.managers
+	
+	local KineticTrackerHolder = self:require("classes/KineticTrackerHolder")
+	local holder = KineticTrackerHolder:new(self.settings,self.buff_settings,self.tweak_data)
+	self._holder = holder
+	
+	local KineticTrackerEventHandler = self:require("classes/KineticTrackerEventHandler")
+	_managers.kinetictracker = KineticTrackerEventHandler:new(self.settings,self.tweak_data,holder)
+	
+--]]
+end
+
+
+
+function KineticTrackerCore:AddUpdater(id,cb,unpaused,paused,menu)
+	if unpaused then
+		self._updaters.unpaused[id] = cb
+	end
+	if paused then
+		self._updaters.paused[id] = cb
+	end
+	if menu then
+		self._updaters.menu[id] = cb
+	end
+end
+
+function KineticTrackerCore:RemoveUpdater(id,unpaused,paused,menu)
+	if unpaused then
+		self._updaters.unpaused[id] = nil
+	end
+	if paused then
+		self._updaters.paused[id] = nil
+	end
+	if menu then
+		self._updaters.menu[id] = nil
+	end
+end
+
+function KineticTrackerCore:UpdateUnpaused(t,dt)
+	for id,cb in pairs(self._updaters.unpaused) do 
+		cb(t,dt)
+	end
+end
+
+function KineticTrackerCore:UpdatePaused(t,dt)
+	for id,cb in pairs(self._updaters.paused) do 
+		cb(t,dt)
+	end
+end
+
+function KineticTrackerCore:UpdateMenu(t,dt)
+	for id,cb in pairs(self._updaters.menu) do 
+		cb(t,dt)
+	end
+end
+
+Hooks:Add("GameSetupUpdate","kinetictrackers_updateunpaused",callback(KineticTrackerCore,KineticTrackerCore,"UpdateUnpaused"))
+Hooks:Add("GameSetupPausedUpdate","kinetictrackers_updatepaused",callback(KineticTrackerCore,KineticTrackerCore,"UpdatePaused"))
+Hooks:Add("MenuUpdate","kinetictrackers_updatemenu",callback(KineticTrackerCore,KineticTrackerCore,"UpdateMenu"))
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-- ============================== Customization Dialog Box
+function KineticTrackerCore:CreateCustomizeDialog()
+--[[
+	local dialog_data = {
+		parent = self,
+		id = "ClosedCaptionsCustomize",
+		title = managers.localization:text("dialog_closedcaptions_customize_window_title"),
+		desc = managers.localization:text("dialog_closedcaptions_customize_window_desc"),
+		text = "placeholder text",
+		settings = self.settings,
+		save_settings_callback = callback(self,self,"SaveSettings"),
+		realign_hud_callback = callback(self,self,"RealignAllPanels"),
+--		clear_captions_callback = callback(self,self,"ClearAllSubtitles"),
+--		test_captions_callback = callback(self,self,"AddTestSubtitles"),
+		workspace = self._ws,
+		button_list = {} --not used
+	}
+	local dialog_class = self:require("classes/HUDPlacementCustomizeDialog")
+	self._window_instance = dialog_class:new(managers.system_menu,dialog_data)
+	--]]
+end
+
+function KineticTrackerCore:ShowCustomizeDialog()
+	if self._window_instance then
+		managers.system_menu:_show_instance(self._window_instance,true)
+	end
+end
+function KineticTrackerCore:HideCustomizeDialog()
+	if self._window_instance then
+		self._window_instance:hide()
+	end
+end
+function KineticTrackerCore:ToggleCustomizeDialog()
+	if self._window_instance then
+		local state = not self._window_instance:visible()
+		if state then 
+			self:ShowCustomizeDialog()
+		else
+			self:HideCustomizeDialog()
+		end
+	end
+end
+
+
+
+
+
+
+
+
+
+
+
+
+
+do return end
+
+
+
+
+
+
 --[[
 	todo:
 	
@@ -10,6 +671,7 @@
 	
 	
 	
+	- pcall the data loading in case of corrupt settings file (which is very possible with the size + complexity of the serialized buff_settings table)
 	
 	- "show timer" buff setting not being respected in preview
 	
@@ -270,6 +932,7 @@
 	
 --]]
 
+
 -- static class
 
 KineticTrackerCore = _G.KineticTrackerCore or {}
@@ -287,9 +950,6 @@ KineticTrackerCore.tweak_data = {
 }
 KineticTrackerCore._require_libs = {} -- cached lua chunks from this mod's implementation of require via loadfile, keyed by path
 KineticTrackerCore._overhaul_mode = nil -- string id of the overhaul currently installed: "crackdown", "resmod", or "vanilla"
-
-KineticTrackerCore.TIMER_SETTING_PRECISION_PLACES_LOOKUP = { 0,1,2 }
-KineticTrackerCore.TIMER_SETTING_PRECISION_THRESHOLD_LOOKUP = { 0,3,5,10,math.huge }
 
 KineticTrackerCore.default_palettes = {
 	"e32727",
@@ -1032,24 +1692,17 @@ function KineticTrackerCore:Setup(_managers)
 	self._holder = holder
 	self:AddUpdater("kinetictracker_update_holder",callback(holder,holder,"Update"),true,false,false,false)
 	
-	local KineticTrackerHandler = self:require("classes/KineticTrackerHandler")
-	_managers.kinetictrackers = KineticTrackerHandler:new(self.settings,self.tweak_data,holder)
+	local KineticTrackerEventHandler = self:require("classes/KineticTrackerEventHandler")
+	_managers.kinetictracker = KineticTrackerEventHandler:new(self.settings,self.tweak_data,holder)
 	
 	local QuickAnimate = self:require("classes/QuickAnimate")
-	self._animator = QuickAnimate:new("kinetictracker_animator",{parent = self,updater_type = QuickAnimate.updater_types.none,paused = false})
+--	self._animator = QuickAnimate:new("kinetictracker_animator",{parent = self,updater_type = QuickAnimate.updater_types.none,paused = false})
 end
 
 function KineticTrackerCore:OnAddUpdaters()
 --	if self._animator then
 --		self:AddUpdater("kinetictracker_update_animate",callback(self._animator,self._animator,"UpdateAnimate"),true,false,false)
 --	end
-end
-
-function KineticTrackerCore:SetOverhaulMode(mode)
-	self._overhaul_mode = mode
-end
-function KineticTrackerCore:GetOverhaulMode(mode)
-	return self._overhaul_mode
 end
 
 --aced/basic/cooldown text is applied later, on MenuManagerSetupCustomMenus

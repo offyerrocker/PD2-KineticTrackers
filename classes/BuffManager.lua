@@ -1,0 +1,815 @@
+--local
+BuffManager = blt_class()
+
+BuffManager.ALIGNMENT = {
+	TOP_LEFT = 1, -- anchored top, left aligned (fill left to right)
+	TOP_CENTER = 2, -- anchored top, center aligned (fill left to right)
+	TOP_RIGHT = 3, -- anchored top, right aligned (fill right to left)
+	BOTTOM_LEFT = 4, -- anchored bottom, left aligned (fill left to right)
+	BOTTOM_CENTER = 5, -- anchored bottom, center aligned (fill left to right)
+	BOTTOM_RIGHT = 6, -- anchored bottom, right aligned (fill right to left)
+	LEFT_TOP = 7, -- anchored left, top aligned (fill top to bottom)
+	LEFT_CENTER = 8, -- anchored left, vertical center aligned (fill top to bottom)
+	LEFT_BOTTOM = 9, -- anchored left, bottom aligned (fill bottom to top)
+	RIGHT_TOP = 10, -- anchored right, top aligned (fill top to bottom)
+	RIGHT_CENTER = 11, -- anchored right, vertical center aligned (fill top to bottom)
+	RIGHT_BOTTOM = 12 -- anchored right, bottom aligned (fill bottom to top)
+}
+
+-- event handler/listener for various buff procs;
+-- receives buff data, parses it, and gives the processed buff data to the buff instance
+
+function BuffManager:init(params)
+	
+	-- general user settings
+	self._settings = params.settings
+	
+	-- buff-specific settings
+	self._buff_settings = params.buff_settings
+	
+	-- buff tweakdata (as defined by loaded modules)
+	self._tweakdata = params.tweakdata
+	
+	self._handlers = params.handler_classes
+	
+	self._buff_lookups = params.buff_lookups
+	
+	self._buffhandler_baseclass = assert(self._handlers._default or KineticTrackerCore:require("classes/BuffHandlerBase"),"BuffHandlerBase class missing!")
+	
+	-- active buffs
+	self._buffs = {}
+end
+
+function BuffManager:Log(...)
+	if _G.Console then
+		Console:Log(...)
+	end
+end
+
+function BuffManager:Print(...)
+	if _G.Console then
+		Console:Print(...)
+	end
+end
+
+
+function BuffManager:CreatePanel(panel)
+	if panel and alive(panel) and not alive(self._panel) then
+		self._panel = panel:panel({
+			name = "tracker_display_panel"
+		})
+	end
+end
+
+function BuffManager:AddBuff(id,params,skip_sort,peer_id)
+
+	local new_buff,priority = self:_AddBuff(id,params,skip_sort,peer_id)
+	if not new_buff then
+		return
+	end
+	
+	--self._format_timer_funcs[id] = self._format_timer_funcs[id] or self.get_format_time_func(self._buff_settings[id],self._settings)
+	
+	table.insert(self._buffs,priority,new_buff)
+	
+	if not skip_sort then
+		self:SortBuffs()
+	end
+end
+
+function BuffManager:_AddBuff(id,params,skip_sort,peer_id)
+--	assert(params,"No params!")
+	Print("BuffManager:AddBuff()",id,params.value)
+	
+	--if not Utils:IsInHeist() then
+	--	return
+	--end
+	if not alive(self._panel) then
+		return
+	end
+	
+	local settings = self._settings
+	
+	local buff_tweakdata = id and self._tweakdata[id]
+	local buff_settings = self._buff_settings[id]
+	
+	if buff_tweakdata.disabled then 
+		--don't keep track of hard-disabled buffs;
+		--unlike soft-disabled buffs, these have no possibility of being re-enabled in a session
+		return
+	end
+	
+	local existing_buff = self:GetBuff(id,peer_id)
+	if existing_buff then 
+		self:_SetBuff(existing_buff,params,true)
+		return
+	end
+	
+	local handler_class = self._handlers[buff_id] or self._buffhandler_baseclass
+	
+	-- default visible unless specified otherwise
+	local visible = buff_settings.enabled and params.visible ~= false
+	
+	local c_x,c_y,toast_timer
+	if settings.toast_timer > 0 then
+		c_x = settings.toast_x
+		c_y = settings.toast_y
+		toast_timer = settings.toast_timer
+	end
+	
+	-- fadein
+	local new_buff = handler_class:new({
+		id = id,
+		value = params.value, -- O/nil, standard. whatever value represents the buff
+		end_t = params.end_t, -- float/nil, standard. remaining duration of the timer
+		total_t = params.total_t or (params.end_t and (params.end_t - Application:time())), -- float/nil, standard. default maximum of the timer
+		peer_id = peer_id,
+		user_data = params.user_data, -- table/nil, nonstandard
+		visible = visible,
+		buff_tweakdata = buff_tweakdata,
+		buff_settings = buff_settings,
+		user_settings = settings,
+		c_x = c_x,
+		c_y = c_y,
+		panel = self._panel
+	})
+	
+	if toast_timer then
+		local gui_item = new_buff:gui_item()
+		local clbk_done = function(o)
+			self:SortBuffs()
+		end
+		gui_item:animate_wait(gui_item._panel,"sort",1,clbk_done)
+	end
+	
+	local buff_index = #self._buffs + 1
+	--[[
+	local panel_w,panel_h = self._panel:size()
+	local w,h = new_buff:gui_item()._panel:size()
+	local get_xy = self:get_align_callbacks(settings.buffs_orientation)
+	local x2,y2 = get_xy(buff_index,buff_index,w,h,panel_w,panel_h)
+	
+	new_buff:animate_move(x2,y2)
+	--]]
+	
+	return new_buff,buff_index
+end
+
+function BuffManager:RemoveBuff(id,peer_id,skip_sort)
+	local check_peer_id = peer_id ~= nil
+	for i,buff_data in pairs(self._buffs) do 
+		if buff_data._id == id and (not check_peer_id or peer_id == buff_data._peer_id) then 
+			self:_RemoveBuff(buff_data)
+			table.remove(self._buffs,i)
+			if not skip_sort then
+				self:SortBuffs()
+			end
+			return buff_data
+		end
+	end
+end
+
+function BuffManager:_RemoveBuff(buff)
+	buff:pre_destroy()
+end
+
+function BuffManager:_SetBuff(buff,params,skip_sort)
+	if params.user_data ~= nil then
+		buff._user_data = params.user_data
+	end
+	
+	if params.value ~= nil then
+		buff:set_value(params.value)
+	end
+	
+	--if setting the timer, assume it will be handled in the next update frame
+	if params.end_t ~= nil then
+		buff._end_t = params.end_t
+	end
+	if params.total_t ~= nil then
+		buff._total_t = params.total_t
+	end
+	
+	if not skip_sort then
+		self:SortBuffs()
+	end
+	
+	return buff
+end
+
+function BuffManager:SetBuff(id,params,skip_sort)
+	local buff = self:GetBuff(id)
+	if not buff then
+		return --self:AddBuff(id,params)
+	end
+	return self:_SetBuff(buff,params,skip_sort)
+end
+
+function BuffManager:GetBuff(id,peer_id)
+	local check_peer_id = peer_id ~= nil
+	for i,buff_data in pairs(self._buffs) do 
+		if buff_data._id == id and (not check_peer_id or peer_id == buff_data._peer_id) then 
+			return buff_data,i
+		end
+	end
+end
+
+
+function BuffManager:SortBuffs()
+	local get_xy = self:get_align_callbacks(self._settings.buffs_orientation)
+	local anim_sort_duration_long = 1
+	local anim_sort_duration_short = 0.5
+	local panel_w,panel_h = self._panel:size()
+	local num_buffs = #self._buffs
+	local j = 1
+	for i,buff in ipairs(self._buffs) do 
+		local gui_item = buff:gui_item()
+		if gui_item then 
+			if gui_item:visible() then --and not is presenting
+				local panel = gui_item._panel
+				
+				local w,h = panel:size()
+				local x2,y2 = get_xy(j,num_buffs,w,h,panel_w,panel_h)
+				
+				local x1,y1 = panel:position()
+				local dx,dy = x2-x1,y2-y1
+				
+				if gui_item:stop_animate(panel,"sort") then
+					-- interrupt existing sort, so start a new, faster sort
+					
+					-- sort at full speed instead of sin
+					gui_item:animate(panel,"sort",function(o)
+						over(anim_sort_duration_short,function(lerp)
+							local n = math.sin(lerp * 90)
+							o:set_position(x1+dx*n,y1+dy*n)
+						end)
+						o:set_position(x2,y2)
+					end)
+				else
+					gui_item:animate(panel,"sort",function(o)
+						over(anim_sort_duration_long,function(lerp)
+							local n = math.sin(lerp * 90) ^ 2
+							o:set_position(x1+dx*n,y1+dy*n)
+						end)
+						o:set_position(x2,y2)
+					end)
+				end
+				j = j + 1
+			end
+			
+		end
+	end
+end
+
+function BuffManager:Update(t,dt)
+	Console:SetTracker(string.format("%0.2f",t),1)
+	local do_sort = false
+	for i=#self._buffs,1,-1 do 
+		local buff = self._buffs[i]
+		if buff:update(t,dt) then
+			buff:pre_destroy()
+			table.remove(self._buffs,i)
+			do_sort = true
+		end
+	end
+	if do_sort then
+		self:SortBuffs()
+	end
+end
+
+function BuffManager:get_align_callbacks(index)
+	index = index or 1
+	
+	if 		index == self.ALIGNMENT.TOP_LEFT		then
+		return function(i,total,w,h,panel_w,panel_h)
+			local num_per_row = math.floor(panel_w / w)
+			local j = i-1
+			local x = (j % num_per_row) * w
+			local y = math.floor(j / num_per_row) * h
+			return x,y
+		end
+	elseif	index == self.ALIGNMENT.TOP_CENTER		then
+		return function(i,total,w,h,panel_w,panel_h)
+			local num_per_row = math.floor(panel_w / w)
+			local j = i-1
+			local x = panel_w/2 - (w * (j-(num_per_row/2)))
+			local y = math.floor(j / num_per_row) * h
+			return x,y
+		end
+	elseif	index == self.ALIGNMENT.TOP_RIGHT		then
+		return function(i,total,w,h,panel_w,panel_h)
+			local num_per_row = math.floor(panel_w / w)
+			local j = i-1
+			local x = panel_w - (j % num_per_row) * w
+			local y = math.floor(j / num_per_row) * h
+			return x,y
+		end
+	elseif	index == self.ALIGNMENT.BOTTOM_LEFT		then
+		return function(i,total,w,h,panel_w,panel_h)
+			local num_per_row = math.floor(panel_w / w)
+			local j = i-1
+			local x = (j % num_per_row) * w
+			local y = math.ceil(j / num_per_row) * h
+			return x,y
+		end
+	elseif	index == self.ALIGNMENT.BOTTOM_CENTER	then
+		return function(i,total,w,h,panel_w,panel_h)
+			local num_per_row = math.floor(panel_w / w)
+			local j = i-1
+			local x = panel_w/2 - (w * ((j % num_per_row)-(num_per_row/2)))
+			local y = panel_h - math.ceil(j / num_per_row) * h
+			return x,y
+		end
+	elseif	index == self.ALIGNMENT.BOTTOM_RIGHT	then
+		return function(i,total,w,h,panel_w,panel_h)
+			local num_per_row = math.floor(panel_w / w)
+			local j = i-1
+			local x = (j % num_per_row) * w
+			local y = math.ceil(j / num_per_row) * h
+			return x,y
+		end
+	elseif	index == self.ALIGNMENT.LEFT_TOP		then
+		return function(i,total,w,h,panel_w,panel_h)
+			local num_per_column = math.floor(panel_h / h)
+			local j = i-1
+			local x = math.floor(j / num_per_column) * w
+			local y = (j % num_per_column) * h
+			return x,y
+		end
+	elseif	index == self.ALIGNMENT.LEFT_CENTER		then
+		return function(i,total,w,h,panel_w,panel_h)
+			local num_per_column = math.floor(panel_h / h)
+			local j = i-1
+			local x = math.floor(j / num_per_column) * w
+			local y = panel_h/2 - (h * ((j % num_per_column)-(num_per_column/2)))
+			return x,y
+		end
+	elseif	index == self.ALIGNMENT.LEFT_BOTTOM		then
+		return function(i,total,w,h,panel_w,panel_h)
+			local num_per_column = math.floor(panel_h / h)
+			local j = i-1
+			local x = math.floor(j / num_per_column) * w
+			local y = panel_h - (j % num_per_column) * h
+			return x,y
+		end
+	elseif	index == self.ALIGNMENT.RIGHT_TOP		then
+		return function(i,total,w,h,panel_w,panel_h)
+			local num_per_column = math.floor(panel_h / h)
+			local j = i-1
+			local x = panel_w - math.ceil(j / num_per_column) * w
+			local y = (j % num_per_column) * h
+			return x,y
+		end
+	elseif	index == self.ALIGNMENT.RIGHT_CENTER	then
+		return function(i,total,w,h,panel_w,panel_h)
+			local num_per_column = math.floor(panel_h / h)
+			local j = i-1
+			local x = panel_w - math.ceil(j / num_per_column) * w
+			local y = panel_h/2 - (h * ((j % num_per_column)-(num_per_column/2)))
+			return x,y
+		end
+	elseif	index == self.ALIGNMENT.RIGHT_BOTTOM	then
+		return function(i,total,w,h,panel_w,panel_h)
+			local num_per_column = math.floor(panel_h / h)
+			local j = i-1
+			local x = panel_w - math.ceil(j / num_per_column) * w
+			local y = panel_h - (j % num_per_column) * h
+			return x,y
+		end
+	end
+	error("Unknown alignment index:" .. tostring(index))
+end
+
+
+
+
+
+-- Buff ID getters
+
+function BuffManager:GetBuffIdFromProperty(name)
+	return self._buff_lookups.property[name]
+end
+
+function BuffManager:GetBuffIdFromTemporaryProperty(name)
+	return self._buff_lookups.temporary_property[name]
+end
+
+function BuffManager:GetBuffIdFromTemporaryUpgrade(category,upgrade)
+	return self._buff_lookups.temporary_upgrade[category] and self._buff_lookups.temporary_upgrade[category][upgrade]
+end
+
+function BuffManager:GetBuffIdFromCooldownUpgrade(category,upgrade)
+	return self._buff_lookups.cooldown_upgrade[category] and self._buff_lookups.cooldown_upgrade[category][upgrade]
+end
+
+function BuffManager:GetBuffIdFromAssaultBuff(name) -- was used for winters/hudassault buff but not anymore
+	return self._buff_lookups.assault[name]
+end
+
+
+
+-- there's no getter for temp property time in vanilla
+function BuffManager.get_temporary_property_time(pm,prop,default)
+	local time = Application:time()
+
+	if pm._properties[prop] and time <= pm._properties[prop][2] then
+		return pm._properties[prop][2]
+--	elseif pm._properties[prop] then
+--		pm._properties[prop] = nil
+	end
+
+	return default
+end
+
+-- Property events
+
+function BuffManager:on_set_property(pm,name,value)
+	local buff_id = self:GetBuffIdFromProperty(name)
+	if buff_id then
+		self:AddBuff(buff_id,{value=value})
+	else
+		self:Print("on_set_property() Bad buff_id for property",name)
+	end
+end
+
+function BuffManager:on_add_to_property(pm,name,value)
+	local buff_id = self:GetBuffIdFromProperty(name)
+	if buff_id then
+		local _value = pm:get_property(name)
+		self:AddBuff(buff_id,{value=_value,add=value})
+	else
+		self:Print("on_add_to_property() Bad buff_id for property",name)
+	end
+end
+
+function BuffManager:on_mul_to_property(pm,name,value)
+	local buff_id = self:GetBuffIdFromProperty(name)
+	if buff_id then
+		local _value = pm:get_property(name)
+		self:AddBuff(buff_id,{value=_value,mul=value})
+	else
+		self:Print("on_mul_to_property() Bad buff_id for property",name)
+	end
+end
+
+function BuffManager:on_remove_property(pm,name)
+	local buff_id = self:GetBuffIdFromProperty(name)
+	if buff_id then
+		self:RemoveBuff(buff_id)
+	else
+		self:Print("on_remove_property() Bad buff_id for property",name)
+	end
+end
+
+
+-- Temporary property events
+
+function BuffManager:on_activate_temporary_property(pm,name,time,value)
+	local buff_id = self:GetBuffIdFromTemporaryProperty(name)
+	if buff_id then
+		self:AddBuff(buff_id,{value=value,end_t = time + Application:time(),total_t = time})
+	end
+end
+
+function BuffManager:on_add_to_temporary_property(pm,name,time,value)
+	local buff_id = self:GetBuffIdFromTemporaryProperty(name)
+	if buff_id then
+		self:AddBuff(buff_id,{value=value,end_t = time + Application:time()})
+	end
+end
+
+function BuffManager:on_remove_temporary_property(pm,name)
+	local buff_id = self:GetBuffIdFromTemporaryProperty(name)
+	if buff_id then
+		self:RemoveBuff(buff_id)
+	end
+end
+
+
+-- Temporary upgrade events
+
+function BuffManager:on_activate_temporary_upgrade(pm,category,upgrade)
+	local buff_id = self:GetBuffIdFromTemporaryUpgrade(category,upgrade)
+	local expire_t = pm:get_activate_temporary_expire_time(category,upgrade)
+	if buff_id then
+		local value = 1
+		-- needs a link to value
+		self:AddBuff(buff_id,{value=value,end_t = expire_t,total_t = expire_t})
+	end
+end
+
+function BuffManager:on_deactivate_temporary_upgrade(pm,category,upgrade)
+	local buff_id = self:GetBuffIdFromTemporaryUpgrade(category,upgrade)
+	if buff_id then
+		self:RemoveBuff(buff_id)
+	end
+end
+
+function BuffManager:on_activate_temporary_upgrade_by_level(pm,category,upgrade,level)
+	local buff_id = self:GetBuffIdFromTemporaryUpgrade(category,upgrade)
+	local expire_t = pm:get_activate_temporary_expire_time(category,upgrade)
+	if buff_id then
+		local value = 1
+		self:AddBuff(buff_id,{value=value,end_t = expire_t,total_t = expire_t})
+	end
+end
+
+
+-- Cooldown upgrade events
+
+function BuffManager:on_aquire_cooldown_upgrade(pm,upgrade) -- upgrade is a table
+	local buff_id = self:GetBuffIdFromCooldownUpgrade(upgrade.category,upgrade.upgrade)
+	if buff_id then
+		local value = 1
+		self:AddBuff(buff_id,{value=value,end_t = expire_t,total_t = expire_t})
+	end
+end
+
+function BuffManager:on_unaquire_cooldown_upgrade(pm,upgrade) -- upgrade is a table
+--	local buff_id = self:GetBuffIdFromCooldownUpgrade(upgrade.category,upgrade.upgrade)
+end
+
+function BuffManager:on_disable_cooldown_upgrade(pm,category,upgrade)
+	local buff_id = self:GetBuffIdFromCooldownUpgrade(category,upgrade)
+	local expire_t = pm:get_disabled_cooldown_time(category,upgrade)
+	if buff_id then
+		local value = 1
+		self:AddBuff(buff_id,{value=value,end_t = expire_t,total_t = expire_t})
+	end
+end
+
+
+
+-- Pocket ECM Jammer events
+
+function BuffManager:on_start_pocket_ecm_jammer(inv_ext,end_time)
+	local session = managers.network:session()
+	local peer = session and session:peer_by_unit(inv_ext._unit)
+	local peer_id = peer and peer:id() or 1
+	
+	--if not peer_id then
+	--	self:Print("ERROR: BuffManager:on_start_pocket_jammer() Bad peer/peer_id for inventory extension",inv_ext)
+	--	return
+	--end
+	
+	end_time = end_time or inv_ext:get_jammer_time()
+	self:AddBuff("pocket_ecm_jammer",
+		{
+			value = true, -- filler
+			end_t = TimerManager:game():time() + end_time,
+			total_t = end_time
+		},
+		false,
+		peer_id
+	)
+end
+
+function BuffManager:on_stop_pocket_ecm_jammer(inv_ext)
+	local session = managers.network:session()
+	local peer = session and session:peer_by_unit(inv_ext._unit)
+	local peer_id = peer and peer:id() or 1
+	
+	--if not peer_id then
+	--	self:Print("ERROR: BuffManager:on_stop_pocket_jammer() Bad peer/peer_id for inventory extension",inv_ext)
+	--	return
+	--end
+	
+	self:RemoveBuff("pocket_ecm_jammer",peer_id)
+end
+
+function BuffManager:on_start_pocket_ecm_feedback(inv_ext,end_time)
+	local session = managers.network:session()
+	local peer = session and session:peer_by_unit(inv_ext._unit)
+	local peer_id = peer and peer:id() or 1
+	
+	--if not peer_id then
+	--	self:Print("ERROR: BuffManager:on_start_pocket_ecm_feedback() Bad peer/peer_id for inventory extension",inv_ext)
+	--	return
+	--end
+	
+	end_time = end_time or inv_ext:get_jammer_time()
+	
+	local interval,range = inv_ext:get_feedback_values()
+	if interval == 0 or range == 0 then
+		return false
+	end
+	local nr_ticks = math.max(1, math.floor(end_time / interval))
+	
+	self:AddBuff("pocket_ecm_feedback",
+		{
+			value = nr_ticks,
+			end_t = TimerManager:game():time() + end_time,
+			total_t = end_time
+		},
+		false,
+		peer_id
+	)
+end
+
+function BuffManager:on_stop_pocket_ecm_feedback(inv_ext)
+	local session = managers.network:session()
+	local peer = session and session:peer_by_unit(inv_ext._unit)
+	local peer_id = peer and peer:id() or 1
+	
+	--if not peer_id then
+	--	self:Print("ERROR: BuffManager:on_stop_pocket_ecm_feedback() Bad peer/peer_id for inventory extension",inv_ext)
+	--	return
+	--end
+	
+	self:RemoveBuff("pocket_ecm_feedback",peer_id)
+end
+
+function BuffManager:on_pocket_ecm_feedback_tick(inv_ext)
+	local session = managers.network:session()
+	local peer = session and session:peer_by_unit(inv_ext._unit)
+	local peer_id = peer and peer:id() or 1
+	
+	--if not peer_id then
+	--	self:Print("ERROR: BuffManager:on_pocket_ecm_feedback_tick() Bad peer/peer_id for inventory extension",inv_ext)
+	--	return
+	--end
+	
+	local jammer_data = inv_ext._jammer_data
+	if not jammer_data then
+		return
+	end
+	
+	self:SetBuff("pocket_ecm_feedback",
+		{
+			value = jammer_data.nr_ticks
+		},
+		false,
+		peer_id
+	)
+end
+
+
+
+
+
+-- from here onward, buff-specific events
+
+function BuffManager:on_headshot_dealt(pm)
+	-- bullseye
+	if pm._on_headshot_dealt_t then
+		if pm:has_category_upgrade("player", "headshot_regen_armor_bonus", 0) then
+--			Print("end_t",pm._on_headshot_dealt_t,"total_t",tweak_data.upgrades.on_headshot_dealt_cooldown,"appt",Application:time(),"timer_t",TimerManager:game():time())
+			self:AddBuff("bullseye_cooldown",{value=value,end_t = pm._on_headshot_dealt_t,total_t = tweak_data.upgrades.on_headshot_dealt_cooldown})
+			
+--			Console:SetTracker(string.format("hs %0.3f",pm._on_headshot_dealt_t),2)
+		end
+	end
+end
+
+-- for some reason this is called directly from the temporarypropertymanager and not through the playermanager wrapper
+function BuffManager:on_enemy_killed_bloodthirst(pm,equipped_unit,variant,killed_unit)	
+	--local data = pm:upgrade_value("player", "melee_kill_increase_reload_speed", 0)
+	local temp_prop = pm._temporary_properties._properties.bloodthirst_reload_speed
+	if temp_prop then
+		self:on_activate_temporary_property(pm,"bloodthirst_reload_speed",temp_prop[2],temp_prop[1])
+	end
+end
+
+function BuffManager:on_reset_melee_dmg_multiplier(pm)
+	self:RemoveBuff("bloodthirst_melee")
+end
+
+function BuffManager:on_set_melee_dmg_multiplier(pm,value)
+	self:AddBuff("bloodthirst_melee",{value=pm._melee_dmg_mul})
+end
+
+-- may need to modify the coroutine for true accuracy
+function BuffManager:on_expert_handling_event(pm,unit,attack_data)
+--[[
+	local attacker_unit = attack_data.attacker_unit
+	local variant = attack_data.variant
+
+	if attacker_unit == pm:player_unit() and pm:is_current_weapon_of_category("pistol") and variant == "bullet" and not pm._coroutine_mgr:is_running(PlayerAction.ExpertHandling) then
+		local data = pm:upgrade_value("pistol", "stacked_accuracy_bonus", nil)
+
+		if data and type(data) ~= "number" then
+			self:AddBuff("desperado",{value = pm:get_property("desperado"),end_t = Application:time() + data.max_time,total_t = data.max_time})
+		end
+	end
+--]]
+end
+
+-- may need to modify the coroutine for true accuracy
+function BuffManager:on_enter_trigger_happy_event(pm,unit,attack_data)
+--[[
+	local attacker_unit = attack_data.attacker_unit
+	local variant = attack_data.variant
+
+	if attacker_unit == self:player_unit() and variant == "bullet" and not self._coroutine_mgr:is_running("trigger_happy") and self:is_current_weapon_of_category("pistol") then
+		local data = self:upgrade_value("pistol", "stacking_hit_damage_multiplier", 0)
+
+		if data ~= 0 then
+			NobleHUD:AddBuff("trigger_happy",{end_t = Application:time() + data.max_time,value = data.damage_bonus})
+--			NobleHUD:log("_on_enter_trigger_happy_event(" .. NobleHUD.table_concat({damage_bonus = data.damage_bonus,max_stacks = data.max_stacks,end_t = ,time = Application:time()},",","="))
+--			self._coroutine_mgr:add_coroutine("trigger_happy", PlayerAction.TriggerHappy, self, data.damage_bonus, data.max_stacks, Application:time() + data.max_time)
+		end
+	end
+--]]
+end
+
+-- may need to modify the coroutine for true accuracy
+function BuffManager:on_enter_shock_and_awe_event(pm)
+--[[
+	if NobleHUD:IsBuffEnabled("shock_and_awe_reload_multiplier") and not self._coroutine_mgr:is_running("automatic_faster_reload") then
+		local equipped_unit = self:get_current_state()._equipped_unit
+		local data = self:upgrade_value("player", "automatic_faster_reload", nil)
+		local is_grenade_launcher = equipped_unit:base():is_category("grenade_launcher")
+
+		if data and equipped_unit and not is_grenade_launcher and (equipped_unit:base():fire_mode() == "auto" or equipped_unit:base():is_category("bow", "flamethrower")) then
+
+			local reload_multiplier = data.max_reload_increase
+			local ammo = equipped_unit:base():get_ammo_max_per_clip()
+			if self:has_category_upgrade("player", "automatic_mag_increase") and equipped_unit:base():is_category("smg", "assault_rifle", "lmg") then
+				ammo = ammo - self:upgrade_value("player", "automatic_mag_increase", 0)
+			end
+			
+			local min_bullets = data.min_bullets
+			if min_bullets < ammo then 
+				local num_bullets = ammo - min_bullets
+				for i = 1, num_bullets, 1 do
+					reload_multiplier = math.max(data.min_reload_increase, reload_multiplier * data.penalty)
+				end
+			end
+			
+			NobleHUD:AddBuff("shock_and_awe_reload_multiplier",{value = string.format("%.1f",reload_multiplier)})
+
+		end
+	end
+	
+--]]
+end
+
+function BuffManager:on_messiah_recharge_event(pm)
+	local count = pm._messiah_charges
+	if count > 0 then 
+		self:AddBuff("messiah_charge",{value = count})
+	else
+		self:RemoveBuff("messiah_charge")
+	end
+end
+
+-- should be posthooked to the coroutine
+function BuffManager:on_messiah_event(pm)
+	if pm._messiah_charges > 0 and pm._current_state == "bleed_out" and not pm._coroutine_mgr:is_running("get_up_messiah") then
+		self:AddBuff("messiah_ready",{value=true})
+	end
+end
+
+function BuffManager:on_use_messiah_charge(pm)
+	self:RemoveBuff("messiah_ready")
+	local count = pm._messiah_charges
+	if count > 0 then 
+		self:AddBuff("messiah_charge",{value = count})
+	else
+		self:RemoveBuff("messiah_charge")
+	end
+end
+
+function BuffManager:on_set_damage_absorption(absorption)
+	-- only three sources of absorption in the base game:
+	-- 1) and 2): tag team and forced friendship use the key-value pairs,
+	-- 3): ...while maniac uses the best damage absorption out of the team
+	-- it's too difficult to show all individual sources in one buff, so they're all aggregated here instead
+	-- (hostage taker will show number of hostages anyway)
+	
+	if absorption > 0 then
+		self:AddBuff("absorption",{value = absorption})
+	else
+		self:RemoveBuff("absorption")
+	end
+end
+
+-- need to rethink how to measure biker stacks
+function BuffManager:on_chk_wild_kill_counter()
+--[[
+	local player = self:local_player()
+	if not player then 
+		return
+	end
+	if not (self:has_category_upgrade("player", "wild_health_amount") or self:has_category_upgrade("player", "wild_armor_amount")) then
+		return
+	end
+	
+--	local max_trigger_time
+	local wild_kill_triggers = self._wild_kill_triggers or {}
+	local triggers_count = #wild_kill_triggers
+	local triggers_left = tweak_data.upgrades.wild_max_triggers_per_time - triggers_count
+	if triggers_left > 0 then 
+		for i,trigger_time in pairs(wild_kill_triggers) do 
+			--NobleHUD:log("Triggered wild kill counter: " .. tostring(i) .. ": " .. tostring(trigger_time),{color=Color.green})
+--			max_trigger_time = 
+		end
+		NobleHUD:AddBuff("wild_kill_counter",{value=triggers_left,start_t = Application:time(),end_t=wild_kill_triggers[#wild_kill_triggers]})
+	end
+--]]
+end
+
+
+
+
+return BuffManager

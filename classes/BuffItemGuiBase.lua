@@ -1,0 +1,397 @@
+-- ui element for each item
+--local
+BuffItemGui = blt_class()
+
+BuffItemGui.decimal_to_color = KineticTrackerCore.decimal_to_color
+
+BuffItemGui.STYLE = {
+	panel_width = 256,
+	panel_height = 32,
+	icon_max_width = 24,
+	icon_max_height = 24,
+	icon_halign = "left",
+	icon_valign = "center",
+	icon_blend_mode = "normal",
+	name_label_halign = "left",
+	name_label_valign = "center",
+	name_label_font = tweak_data.hud.medium_font,
+	name_label_font_size = 16,
+	name_label_blend_mode = "normal",
+	name_label_alpha = 1,
+	name_label_visible = true,
+	name_label_align_to_icon = true,
+	primary_label_halign = "left",
+	primary_label_valign = "center",
+	primary_label_font = tweak_data.hud.medium_font,
+	primary_label_font_size = 16,
+	primary_label_align_to_name = true,
+	primary_label_blend_mode = "normal",
+	primary_label_alpha = 1,
+	secondary_label_halign = "left",
+	secondary_label_valign = "center",
+	secondary_label_font = tweak_data.hud.medium_font_noshadow,
+	secondary_label_font_size = 16,
+	secondary_label_blend_mode = "normal",
+	secondary_label_align_to_primary = true,
+	secondary_label_alpha = 1,
+	reversed_color_scheme = false,
+	primary_bg_blend_mode = "normal",
+	primary_bg_alpha = 0.66,
+	primary_bg_visible = false,
+	
+	margin_small = 2,
+	margin_medium = 4
+}
+
+BuffItemGui.COLOR_PAYDAY_BLUE = 4170488 --Color(63/255,162/255,248/255) -- aka 3fa2f8
+
+function BuffItemGui:init(id,params,parent_panel)
+	self._animthread_sort = nil
+	self._anim_threads = {}
+	
+	self._visible = params.visible ~= false -- this is really just for caching the animation state of the gui
+	
+	self:recreate_panel(id,params,parent_panel)
+end
+
+-- todo delete prev panel; nts id should be concatenation of id and secondary identifier (peer_id) if any
+function BuffItemGui:recreate_panel(id,params,parent_panel)
+	local texture_data = params.texture_data
+	local style = self.STYLE
+	local icon_color = Color.white -- or params.icon_color
+	local name_color = Color.white -- or params.name_color
+	local primary_color = self.decimal_to_color(params.primary_color_dec or self.COLOR_PAYDAY_BLUE)
+	local secondary_color = self.decimal_to_color(params.secondary_color_dec or self.COLOR_PAYDAY_BLUE)
+	local texture,texture_rect
+	
+	local name_text = params.name_text
+	local primary_text = params.primary_text
+	local secondary_text = params.secondary_text
+	
+	local aced = params.aced
+	
+	local panel = parent_panel:panel({
+		name = id,
+		w = style.panel_width,
+		h = style.panel_height,
+		visible = self._visible
+	})
+	self._panel = panel
+	
+	local debug_rect = panel:rect({
+		name = "debug",
+		layer = -100,
+		alpha = 0.2,
+		color = Color(math.random(),math.random(),1)
+	})
+	local icon_frame = panel:panel({
+		name = "icon_frame",
+		w = style.icon_max_width,
+		h = style.icon_max_height,
+		layer = nil
+	})
+	
+	local aced_icon = icon_frame:bitmap({
+		name = "aced_icon",
+		texture = "guis/textures/pd2/skilltree_2/ace_symbol",
+		blend_mode = "add",
+		w = style.icon_max_width,
+		h = style.icon_max_height,
+		valign = "grow",
+		halign = "grow",
+		color = tweak_data.screen_colors.button_stage_2,
+		visible = aced,
+		layer = 0
+	})
+	self._aced_icon = aced_icon
+	aced_icon:set_center_y(icon_frame:h()/2)
+	
+	icon_frame:set_center_y(panel:h()/2)
+	self._icon_frame = icon_frame
+	local icon = icon_frame:bitmap({
+		name = "icon",
+		x = 0,
+		y = 0,
+		w = style.icon_max_width,
+		h = style.icon_max_height,
+		valign = "grow",
+		halign = "grow",
+		texture = texture_data.texture,
+		texture_rect = texture_data.texture_rect,
+		color = icon_color,
+		blend_mode = style.icon_blend_mode,
+		alpha = 1,
+		visible = true,
+		layer = 1
+	})
+	self._icon = icon
+	
+	-- should be used for buff name
+	local name_label = panel:text({
+		name = "name_label",
+		text = name_text,
+		font = style.name_label_font,
+		font_size = style.name_label_font_size,
+		x = icon_frame:right() + style.margin_small,
+		align = style.name_label_halign,
+		vertical = style.name_label_valign,
+		valign = "grow",
+		halign = "grow",
+		color = name_color,
+		blend_mode = style.name_label_blend_mode,
+		alpha = style.name_label_alpha,
+		layer = 2
+	})
+	self._name_label = name_label
+	
+	-- should be used for buff stacks/value (if any)
+	local primary_label = panel:text({
+		name = "primary_label",
+		text = primary_text,
+		font = style.primary_label_font,
+		font_size = style.primary_label_font_size,
+		x = 0,
+		align = style.primary_label_halign,
+		vertical = style.primary_label_valign,
+		valign = "grow",
+		halign = "grow",
+		color = primary_color,
+		blend_mode = style.primary_label_blend_mode,
+		alpha = style.primary_label_alpha,
+		layer = 2
+	})
+	self._primary_label = primary_label
+	
+	-- should be used for buff timer (if any)
+	local secondary_label = panel:text({
+		name = "secondary_label",
+		text = secondary_text,
+		font = style.secondary_label_font,
+		font_size = style.secondary_label_font_size,
+		x = icon_frame:right() + style.margin_small,
+		align = style.secondary_label_halign,
+		vertical = style.secondary_label_valign,
+		valign = "grow",
+		halign = "grow",
+		color = secondary_color,
+		blend_mode = style.secondary_label_blend_mode,
+		alpha = style.secondary_label_alpha,
+		layer = 2
+	})
+	self._secondary_label = secondary_label
+	
+	if params.progress then
+		self:set_progress(params.progress)
+	end
+	
+	--local _x,_y,_w,_h = text_1:text_rect()
+	
+	--[[
+	local text_bg_rect = panel:rect({
+		name = "text_bg_rect",
+		x = _x - margin,
+		y = _y - margin,
+		w = _w + margin + margin,
+		h = _h + margin + margin,
+		color = Color.black,
+		blend_mode = "normal",
+		alpha = 0.75,
+		visible = true,
+		layer = 1
+	})
+	--]]
+	
+	self:align_labels()
+	
+end
+
+function BuffItemGui:set_aced(state)
+	self._aced_icon:set_visible(state)
+end
+
+function BuffItemGui:set_icon_color(color)
+	self._icon:set_color(color)
+end
+function BuffItemGui:set_name_text(s,skip_align)
+	self._name_label:set_text(s)
+	if not skip_align then
+		self:align_labels()
+	end
+end
+function BuffItemGui:set_primary_text(s,skip_align)
+	self._primary_label:set_text(s)
+	if not skip_align then
+		self:align_labels()
+	end
+end
+function BuffItemGui:set_secondary_text(s,skip_align)
+	self._secondary_label:set_text(s)
+	if not skip_align then
+		self:align_labels()
+	end
+end
+
+function BuffItemGui:align_labels()
+	local style = self.STYLE
+	if style.primary_label_align_to_name then
+		local x1,y1,w1,h1 = self._name_label:text_rect()
+		self._primary_label:set_x(self._name_label:x() + w1 + style.margin_medium)
+	end
+	
+	if style.secondary_label_align_to_primary then
+		local x2,y2,w2,h2 = self._primary_label:text_rect()
+		self._secondary_label:set_x(self._primary_label:x() + w2 + style.margin_medium)
+	end
+end
+
+function BuffItemGui:set_primary_text_color(color)
+	self._primary_label:set_color(color)
+end
+function BuffItemGui:set_secondary_text_color(color)
+	self._secondary_label:set_color(color)
+end
+
+
+function BuffItemGui:animate_move(x,y)
+	self:animate(self._panel,"panel_fadein",self._animate_fade,0,1,0.15)
+end
+
+
+function BuffItemGui:animate_wait(o,name,duration,cb,...)
+	if not self._anim_threads[name] then 
+		local wrap_clbk_done = function()
+			self:stop_animate(o,name)
+			if cb then cb() end
+		end
+		self._anim_threads[name] = o:animate(self._animate_wait,wrap_clbk_done,duration,...)
+	else
+--		log("Thread already exists",self._panel:name(),name)
+	end
+end
+
+function BuffItemGui:animate(o,name,anim_func,...)
+	--self.stop_animate(o,name)
+	if not self._anim_threads[name] then -- or not coroutine.running(self._anim_threads[name])then
+--		log("Animating",self._panel:name(),"name",name,"anim_func",anim_func)
+		local clbk_done = function()
+			self:stop_animate(o,name) -- callback(self,self,"stop_animate")
+			-- log("Thread stopped",self._panel:name(),name)
+		end
+		self._anim_threads[name] = o:animate(anim_func,clbk_done,...)
+	else
+--		log("Thread already exists",self._panel:name(),name)
+	end
+end
+
+function BuffItemGui:remove_anim_thread(id)
+	if self._anim_threads[id] then
+		self._anim_threads[id] = nil
+	end
+end
+
+function BuffItemGui:stop_animate(o,id)
+	if id and self._anim_threads[id] then
+		o:stop(self._anim_threads[id])
+		self._anim_threads[id] = nil
+		return true
+	end
+	return false
+end
+
+function BuffItemGui:set_primary_text_flash(frequency)
+	if frequency ~= false then
+		self:animate(self._primary_label,"primary_flash",self._animate_flash,0.5,1,(frequency or 1) * 90,math.huge)
+	else
+		self._primary_label:set_alpha(1)
+	end
+end
+
+function BuffItemGui:set_secondary_text_flash(frequency)
+	if frequency ~= false then
+		self:animate(self._secondary_label,"secondary_flash",self._animate_flash,0.5,1,(frequency or 1) * 90,math.huge)
+	else
+		self._secondary_label:set_alpha(1)
+	end
+end
+
+function BuffItemGui._animate_fade(o,done_cb,a1,a2,duration)
+	local da = a2 - a1
+	over(duration,function(lerp)
+		local n = math.sin(lerp * 90)
+		o:set_alpha(a1 + da * n * n)
+	end)
+	o:set_alpha(a2)
+	if done_cb then
+		done_cb(o)
+	end
+end
+
+function BuffItemGui._animate_wait(o,done_cb,duration)
+	wait(duration)
+	if done_cb then
+		done_cb(o)
+	end
+end
+
+function BuffItemGui._animate_flash(o,done_cb,a1,a2,frequency,duration)
+	duration = duration or 1
+	local t = 0
+	frequency = frequency or 180
+	a1 = a1 or 0
+	a2 = a2 or 1
+	local da = a2-a1
+	while t < duration do
+		local dt = coroutine.yield()
+		local a = a1 + da * (math.cos(t*frequency)^2)
+		o:set_alpha(a)
+		t = t + dt
+	end
+	o:set_alpha(a2)
+	if done_cb then
+		done_cb(o)
+	end
+end
+
+-- used for visual indication of timer progress
+function BuffItemGui:set_progress(n) -- float [0-1] progress of timer, in total
+
+end
+
+function BuffItemGui:visible()
+	return self._visible
+end
+
+function BuffItemGui:set_visible(state,instant)
+	self._visible = state
+	
+	instant = instant ~= false
+	
+	if alive(self._panel) then
+		if instant then
+			self._panel:set_alpha(state and 1 or 0)
+			self._panel:set_visible(state)
+		else
+			self:stop_animate(self._panel,"panel_fadein")
+			local to_a,duration
+			if state then
+				to_a = 1
+				duration = 0.25
+			else
+				to_a = 0
+				duration = 0.5
+			end
+			self:animate(self._panel,"panel_fadein",self._animate_fade,self._panel:alpha(),to_a,duration)
+		end
+	end
+end
+
+function BuffItemGui:destroy()
+	for k,v in pairs(self._anim_threads) do 
+		self._anim_threads[k] = nil
+	end
+	if alive(self._panel) then
+		self._panel:parent():remove(self._panel)
+	end
+end
+
+return BuffItemGui
