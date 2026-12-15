@@ -6,10 +6,10 @@ local data = {
 	
 --misc "fake" statuses
 		flashbang = {
-			show_timer = true,
-			show_value = false,
 			menu_source = "general",
 			sources = nil, -- custom proc, give direct buff id
+			show_timer = true,
+			show_value = false,
 			text_id = "menu_kitr_buff_flashbanged_title",
 			name_id = nil, --overrides generated name_id
 			desc_id = "menu_kitr_buff_flashbanged_desc",
@@ -35,10 +35,10 @@ local data = {
 			}
 		},
 		winters_resistance = {
-			show_timer = false,
-			show_value = true,
 			menu_source = "general",
 			sources = nil,
+			show_timer = false,
+			show_value = true,
 			text_id = "menu_kitr_buff_winters_present_title",
 			desc_id = "menu_kitr_buff_winters_present_desc",
 			icon_data = {
@@ -72,10 +72,10 @@ local data = {
 			}
 		},
 		damage_absorption = { --(general absorption)
-			show_timer = false,
-			show_value = true,
 			menu_source = "general",
 			sources = nil,
+			show_timer = false,
+			show_value = true,
 			text_id = "menu_kitr_buff_damage_absorption_title",
 			desc_id = "menu_kitr_buff_damage_absorption_desc",
 --			upd_func = function(buff,t,dt)
@@ -110,10 +110,10 @@ local data = {
 			}
 		},
 		dodge_chance = { --(general dodge chance)
-			show_timer = false,
-			show_value = true,
 			menu_source = "general",
 			sources = nil,
+			show_timer = false,
+			show_value = true,
 			text_id = "menu_kitr_buff_dodge_chance_title",
 			desc_id = "menu_kitr_buff_dodge_chance_desc",
 --			upd_func = function(buff_data,t,dt)
@@ -453,7 +453,7 @@ local data = {
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = false,
+				enabled = true,
 				value_threshold_lower = {
 					default_value = 0,
 					min = 0,
