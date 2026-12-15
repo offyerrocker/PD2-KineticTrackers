@@ -402,24 +402,27 @@ function BuffManager:GetBuffIdFromCooldownUpgrade(category,upgrade)
 	return self._buff_lookups.cooldown_upgrade[category] and self._buff_lookups.cooldown_upgrade[category][upgrade]
 end
 
-function BuffManager:GetBuffIdFromAssaultBuff(name) -- was used for winters/hudassault buff but not anymore
-	return self._buff_lookups.assault[name]
+function BuffManager:GetBuffIdFromCustomBuff(name) -- was used for winters/hudassault buff but not anymore
+	return self._buff_lookups.custom[name]
 end
 
 
 
--- there's no getter for temp property time in vanilla
-function BuffManager.get_temporary_property_time(pm,prop,default)
+-- there's no getter for temp property time in vanilla;
+-- may as well get both time and value
+function BuffManager.get_temporary_property(pm,prop,default)
 	local time = Application:time()
 
-	if pm._properties[prop] and time <= pm._properties[prop][2] then
-		return pm._properties[prop][2]
+	local property = pm._properties[prop]
+	if property and time <= property[2] then
+		return property[1],property[2]
 --	elseif pm._properties[prop] then
 --		pm._properties[prop] = nil
 	end
 
-	return default
+	return default,0
 end
+
 
 -- Property events
 
@@ -465,16 +468,19 @@ end
 -- Temporary property events
 
 function BuffManager:on_activate_temporary_property(pm,name,time,value)
+	 -- don't believe UnitNetworkHandler:revive_player(), time is the end_time, not duration
 	local buff_id = self:GetBuffIdFromTemporaryProperty(name)
 	if buff_id then
-		self:AddBuff(buff_id,{value=value,end_t = time + Application:time(),total_t = time})
+		local current_value,current_time = self.get_temporary_property(pm,name)
+		self:AddBuff(buff_id,{value=current_value,end_t = current_time,total_t = current_time - Application:time()})
 	end
 end
 
 function BuffManager:on_add_to_temporary_property(pm,name,time,value)
 	local buff_id = self:GetBuffIdFromTemporaryProperty(name)
 	if buff_id then
-		self:AddBuff(buff_id,{value=value,end_t = time + Application:time()})
+		local current_value,current_time = self.get_temporary_property(pm,name)
+		self:AddBuff(buff_id,{value=current_value,end_t = current_time})
 	end
 end
 
@@ -489,12 +495,30 @@ end
 -- Temporary upgrade events
 
 function BuffManager:on_activate_temporary_upgrade(pm,category,upgrade)
-	local buff_id = self:GetBuffIdFromTemporaryUpgrade(category,upgrade)
-	local expire_t = pm:get_activate_temporary_expire_time(category,upgrade)
-	if buff_id then
-		local value = 1
-		-- needs a link to value
-		self:AddBuff(buff_id,{value=value,end_t = expire_t,total_t = expire_t})
+	local upgrade_value = pm:upgrade_value(category,upgrade,0)
+	if upgrade_value == 0 then
+		return
+	end
+	local temp_upgrade = pm._temporary_upgrades[category] and pm._temporary_upgrades[category][upgrade]
+	if temp_upgrade then
+		local buff_id = self:GetBuffIdFromTemporaryUpgrade(category,upgrade)
+		if buff_id then
+--			local expire_t = pm:get_activate_temporary_expire_time(category,upgrade)
+			local expire_t = temp_upgrade.expire_time
+			local value = upgrade_value[1]
+			local total_t = upgrade_value[2]
+			self:AddBuff(buff_id,{value=value,end_t = expire_t,total_t = total_t})
+		end
+	end
+end
+
+function BuffManager:on_extend_temporary_upgrade(pm,category,upgrade,time)
+	local temp_upgrade = pm._temporary_upgrades[category] and pm._temporary_upgrades[category][upgrade]
+	if temp_upgrade then
+		local buff_id = self:GetBuffIdFromTemporaryUpgrade(category,upgrade)
+		if buff_id then
+			self:SetBuff(buff_id,{expire_t = temp_upgrade.expire_time},true)
+		end
 	end
 end
 
@@ -506,35 +530,66 @@ function BuffManager:on_deactivate_temporary_upgrade(pm,category,upgrade)
 end
 
 function BuffManager:on_activate_temporary_upgrade_by_level(pm,category,upgrade,level)
-	local buff_id = self:GetBuffIdFromTemporaryUpgrade(category,upgrade)
-	local expire_t = pm:get_activate_temporary_expire_time(category,upgrade)
-	if buff_id then
-		local value = 1
-		self:AddBuff(buff_id,{value=value,end_t = expire_t,total_t = expire_t})
+	local upgrade_level = pm:upgrade_level(category, upgrade, 0) or 0
+
+	if upgrade_level < level then
+		return
+	end
+	
+	local upgrade_value = pm:upgrade_value_by_level(category,upgrade,level,0)
+	if upgrade_value == 0 then 
+		return
+	end
+
+	local temp_upgrade = pm._temporary_upgrades[category] and pm._temporary_upgrades[category][upgrade]
+	if temp_upgrade then
+		local buff_id = self:GetBuffIdFromTemporaryUpgrade(category,upgrade)
+		if buff_id then
+--			local expire_t = pm:get_activate_temporary_expire_time(category,upgrade)
+			local expire_t = temp_upgrade.expire_time
+			local value = upgrade_value[1]
+			local total_t = upgrade_value[2]
+			self:AddBuff(buff_id,{value=value,end_t = expire_t,total_t = total_t})
+		end
 	end
 end
 
 
 -- Cooldown upgrade events
 
+-- i'm not sure where this one would ever be used, so it's commented out
 function BuffManager:on_aquire_cooldown_upgrade(pm,upgrade) -- upgrade is a table
+	self:Print("Hey wow this was actually used for something! on_aquire_cooldown_upgrade",upgrade.category,upgrade.upgrade)
+--[[
 	local buff_id = self:GetBuffIdFromCooldownUpgrade(upgrade.category,upgrade.upgrade)
 	if buff_id then
-		local value = 1
-		self:AddBuff(buff_id,{value=value,end_t = expire_t,total_t = expire_t})
+		local data = managers.player:upgrade_value("cooldown", "long_dis_revive", 0)
+		if data and data ~= 0 then
+			local value = data[1]
+			local total_t = data[2]
+			self:AddBuff(buff_id,{value=value,end_t = expire_t,total_t = total_t})
+		end
 	end
+	--]]
 end
 
 function BuffManager:on_unaquire_cooldown_upgrade(pm,upgrade) -- upgrade is a table
---	local buff_id = self:GetBuffIdFromCooldownUpgrade(upgrade.category,upgrade.upgrade)
+	local buff_id = self:GetBuffIdFromCooldownUpgrade(upgrade.category,upgrade.upgrade)
+	if buff_id then
+		self:RemoveBuff(buff_id,nil,false)
+	end
 end
 
 function BuffManager:on_disable_cooldown_upgrade(pm,category,upgrade)
 	local buff_id = self:GetBuffIdFromCooldownUpgrade(category,upgrade)
-	local expire_t = pm:get_disabled_cooldown_time(category,upgrade)
 	if buff_id then
-		local value = 1
-		self:AddBuff(buff_id,{value=value,end_t = expire_t,total_t = expire_t})
+		local data = managers.player:upgrade_value("cooldown", "long_dis_revive", 0)
+		if data and data ~= 0 then
+			local value = data[1] -- cooldown upgrades are only used for inspire aced cooldown; value 1 is success chance (100% as of U100), so not useful to us
+			local total_t = data[2]
+			local expire_t = pm:get_disabled_cooldown_time(category,upgrade)
+			self:AddBuff(buff_id,{value=value,end_t = expire_t,total_t = total_t})
+		end
 	end
 end
 

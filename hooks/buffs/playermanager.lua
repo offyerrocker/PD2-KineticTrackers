@@ -68,6 +68,10 @@ Hooks:PostHook(PlayerManager,"activate_temporary_upgrade","kt_pm_on_activate_tem
 	managers.kinetictrackers:on_activate_temporary_upgrade(self,category,upgrade)
 end)
 
+Hooks:PostHook(PlayerManager,"extend_temporary_upgrade","kt_pm_on_extend_temp_upgrade",function(self,category,upgrade,time)
+	managers.kinetictrackers:on_extend_temporary_upgrade(self,category,upgrade,time)
+end)
+
 Hooks:PostHook(PlayerManager,"deactivate_temporary_upgrade","kt_pm_on_deactivate_temp_upgrade",function(self,category,upgrade)
 	managers.kinetictrackers:on_deactivate_temporary_upgrade(self,category,upgrade)
 end)
@@ -87,6 +91,7 @@ Hooks:PostHook(PlayerManager,"unaquire_cooldown_upgrade","kt_pm_on_unacquire_coo
 end)
 
 Hooks:PostHook(PlayerManager,"disable_cooldown_upgrade","kt_pm_on_disable_cooldown_upgrade",function(self,category,upgrade)
+	-- start cooldown buff; triggered from activating inspire aced
 	managers.kinetictrackers:on_disable_cooldown_upgrade(self,category,upgrade)
 end)
 
@@ -241,8 +246,7 @@ end)
 Hooks:PostHook(PlayerManager,"add_to_temporary_property","noblehud_add_temporary_property",function(self,name, time, value)
 	local buff_id = KineticTrackerCore:GetBuffIdFromTemporaryProperty(name)
 	if buff_id then 
-		local current_time = KineticTrackerCore.get_temporary_property_time(self._temporary_properties,name,time)
-		local current_value = self:get_temporary_property(name,value)
+		local current_value,current_time = KineticTrackerCore.get_temporary_property(self._temporary_properties,name,time)
 		KineticTrackerCore:AddBuff(buff_id,{duration = current_time,value=current_value})
 	else
 		KineticTrackerCore:Log("PlayerManager:add_to_temporary_property(" .. KineticTrackerCore.concat_tbl_with_keys({name=name,time=time,value=value},",","=") .. ")",{color=Color.yellow})
@@ -292,8 +296,7 @@ Hooks:PostHook(PlayerManager,"_on_enemy_killed_bloodthirst","kitr_proc_bloodthir
 	
 	local buff_id = KineticTrackerCore:GetBuffIdFromTemporaryProperty(name)
 	if buff_id then
-		local current_value = self:get_temporary_property(name)
-		local time = KineticTrackerCore.get_temporary_property_time(self._temporary_properties,name)
+		local current_value,time = KineticTrackerCore.get_temporary_property_time(self._temporary_properties,name)
 		KineticTrackerCore:AddBuff(buff_id,{end_t=time,value=current_value})
 		
 --		KineticTrackerCore:Log("PlayerManager:_on_enemy_killed_bloodthirst(" .. KineticTrackerCore.concat_tbl_with_keys({name=name,time=time,value=current_value},",","=") .. ")",{color=Color.yellow})
