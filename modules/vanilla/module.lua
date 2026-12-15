@@ -413,7 +413,7 @@ local data = {
 			is_basic = true,
 			is_cooldown = false,
 			menu_options = {
-				enabled = false,
+				enabled = true,
 				value_threshold_lower = {
 					default_value = 0,
 					min = 0,
@@ -574,7 +574,7 @@ local data = {
 			}
 		},
 		forced_friendship = { --forced friendship aced (nearby civs give damage absorption)
-			--not implemented
+			--not implemented;  GroupAIStateBase:sync_hostage_headcount(nr_hostages)
 			menu_source = "st_mastermind",
 			sources = nil,
 			show_timer = false,
@@ -734,7 +734,8 @@ local data = {
 			sources = {
 				temporary_upgrade = {
 					temporary = {
-						"dmg_multiplier_outnumbered"
+						"dmg_multiplier_outnumbered",
+						"dmg_dampener_outnumbered"
 					}
 				}
 			},
@@ -1617,13 +1618,23 @@ function BuffHandlerBullseye:init(...)
 	
 end
 
-function BuffHandlerBullseye.validate(...)
+local BuffHandlerCombatMedic = new_handler("combat_medic")
+function BuffHandlerCombatMedic:get_value_display_string(value)
+	if value and self._buff_tweakdata.show_value then
+		return string.format("%i%%",math.ceil((1 - value) * 100))
+	end
 end
-
-
-local BuffHandlerInspireAcedCooldown = new_handler("inspire_aced_cooldown")
-function BuffHandlerInspireAcedCooldown:get_display_string(value)
-	return string.format("%0.2fx",value)
+local BuffHandlerQuickFix = new_handler("quick_fix")
+function BuffHandlerQuickFix:get_value_display_string(value)
+	if value and self._buff_tweakdata.show_value then
+		return string.format("%i%%",math.ceil((1 - value) * 100))
+	end
+end
+local BuffHandlerQuickFix = new_handler("inspire_basic")
+function BuffHandlerQuickFix:get_value_display_string(value)
+	if value and self._buff_tweakdata.show_value then
+		return string.format("%i%%",math.ceil((1 - value) * 100))
+	end
 end
 
 
