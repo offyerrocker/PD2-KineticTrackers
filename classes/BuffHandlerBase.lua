@@ -157,13 +157,13 @@ end
 
 function BuffHandlerBase:generate_timer_display_callback()
 	local buff_settings = self._buff_settings
-	local global_settings = self._user_settings
+	local user_settings = self._user_settings
 	local precision,precision_threshold,show_minutes
 	
 	if buff_settings.timer_inherit_global then
-		precision = self.TIMER_SETTING_PRECISION_PLACES_LOOKUP[global_settings.timer_precision_places or 0] or 0
-		precision_threshold = self.TIMER_SETTING_PRECISION_THRESHOLD_LOOKUP[global_settings.timer_precision_threshold or 0] or 0
-		show_minutes = global_settings.timer_minutes_display == 2
+		precision = self.TIMER_SETTING_PRECISION_PLACES_LOOKUP[user_settings.global_timer_precision_places or 0] or 0
+		precision_threshold = self.TIMER_SETTING_PRECISION_THRESHOLD_LOOKUP[user_settings.global_timer_precision_threshold or 0] or 0
+		show_minutes = user_settings.global_timer_minutes_display == 2
 	else
 		precision = self.TIMER_SETTING_PRECISION_PLACES_LOOKUP[buff_settings.timer_precision_places or 0] or 0
 		precision_threshold = self.TIMER_SETTING_PRECISION_THRESHOLD_LOOKUP[buff_settings.timer_precision_threshold or 0] or 0
