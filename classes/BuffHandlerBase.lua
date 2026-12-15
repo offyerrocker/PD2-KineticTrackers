@@ -204,7 +204,10 @@ end
 -- buffs that modify their display value should be implemented as child classes that overload this method (eg. health is multiplied by 10 to get display value)
 function BuffHandlerBase:get_value_display_string(value)
 	value = value or self._value
-	return value and string.format(self._format_str,value) or ""
+	if value and self._buff_tweakdata.show_value then
+		return string.format(self._format_str,value) or ""
+	end
+	return ""
 end
 
 function BuffHandlerBase:set_name_text(s,...) -- buff name text
