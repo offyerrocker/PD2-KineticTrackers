@@ -105,7 +105,7 @@ function BuffManager:_AddBuff(id,params,skip_sort,peer_id)
 		return
 	end
 	
-	local handler_class = self._handlers[buff_id] or self._buffhandler_baseclass
+	local handler_class = self._handlers[id] or self._buffhandler_baseclass
 	
 	-- default visible unless specified otherwise
 	local visible = buff_settings.enabled and params.visible ~= false
