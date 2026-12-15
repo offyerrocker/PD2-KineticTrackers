@@ -410,17 +410,17 @@ end
 
 -- there's no getter for temp property time in vanilla;
 -- may as well get both time and value
-function BuffManager.get_temporary_property(pm,prop,default)
+function BuffManager.get_temporary_property(pm,prop)
 	local time = Application:time()
 
-	local property = pm._properties[prop]
+	local property = pm._temporary_properties._properties[prop]
 	if property and time <= property[2] then
 		return property[1],property[2]
 --	elseif pm._properties[prop] then
 --		pm._properties[prop] = nil
 	end
 
-	return default,0
+	return
 end
 
 
@@ -472,7 +472,10 @@ function BuffManager:on_activate_temporary_property(pm,name,time,value)
 	local buff_id = self:GetBuffIdFromTemporaryProperty(name)
 	if buff_id then
 		local current_value,current_time = self.get_temporary_property(pm,name)
-		self:AddBuff(buff_id,{value=current_value,end_t = current_time,total_t = current_time - Application:time()})
+--		Print("on_activate_temporary_property",name,"t",current_time,"v",current_value)
+		if current_value and current_time then
+			self:AddBuff(buff_id,{value=current_value,end_t = current_time,total_t = current_time - Application:time()})
+		end
 	end
 end
 
@@ -480,7 +483,10 @@ function BuffManager:on_add_to_temporary_property(pm,name,time,value)
 	local buff_id = self:GetBuffIdFromTemporaryProperty(name)
 	if buff_id then
 		local current_value,current_time = self.get_temporary_property(pm,name)
-		self:AddBuff(buff_id,{value=current_value,end_t = current_time})
+--		Print("on_add_to_temporary_property",name,"t",current_time,"v",current_value)
+		if current_value and current_time then
+			self:AddBuff(buff_id,{value=current_value,end_t = current_time})
+		end
 	end
 end
 
