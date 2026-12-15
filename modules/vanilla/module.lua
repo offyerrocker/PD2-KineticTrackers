@@ -2,24 +2,30 @@ local data = {
 	id = "vanilla",
 	default_l10n_path = "l10n/",
 	buff_tweakdata = {
-		bullseye_cooldown = {
+	
+	
+--misc "fake" statuses
+		flashbang = {
 			show_timer = true,
 			show_value = false,
-			text_id = "menu_prison_wife_beta",
+			menu_source = "general",
+			sources = nil, -- custom proc, give direct buff id
+			text_id = "menu_kitr_buff_flashbanged_title",
+			name_id = nil, --overrides generated name_id
+			desc_id = "menu_kitr_buff_flashbanged_desc",
 			icon_data = {
-				source = "skill",
-				skill_id = "prison_wife",
-				tree = 2
-			},
-			menu_source = "skill",
-			sources = {
-				custom = {"bullseye_cooldown"}
+				source = "perk",
+				tree = 1,
+				card = 1
 			},
 			is_aced = false,
 			is_basic = false,
-			is_cooldown = true,
+			is_cooldown = false,
 			menu_options = {
-				enabled = true,
+				enabled = false,
+				timer_inherit_global = true,
+				timer_precision_places = 2,
+				timer_flashing_mode = 2,
 				timer_flashing_threshold = {
 					default_value = 2,
 					min = 0,
@@ -28,7 +34,523 @@ local data = {
 				}
 			}
 		},
+		winters_resistance = {
+			show_timer = false,
+			show_value = true,
+			menu_source = "general",
+			sources = nil,
+			text_id = "menu_kitr_buff_winters_present_title",
+			desc_id = "menu_kitr_buff_winters_present_desc",
+			icon_data = {
+				source = "perk",
+				tree = 1,
+				card = 1
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+--			get_display_string = function(buff,value)
+--				return string.format("%i%%",value) --> eg 1%
+--			end,
+			menu_options = {
+				enabled = true,
+				value_inherit_global = true,
+				buff_color_value_normal = 16742263, -- "ff7777",
+				buff_color_value_full = 16732240, --"ff5050",
+				value_threshold_upper = {
+					default_value = 0.5,
+					min = 0,
+					max = 1,
+					step = 0.1
+				},
+				value_threshold_upper = {
+					default_value = 0.5,
+					min = 0,
+					max = 1,
+					step = 0.1
+				}
+			}
+		},
+		damage_absorption = { --(general absorption)
+			show_timer = false,
+			show_value = true,
+			menu_source = "general",
+			sources = nil,
+			text_id = "menu_kitr_buff_damage_absorption_title",
+			desc_id = "menu_kitr_buff_damage_absorption_desc",
+--			upd_func = function(buff,t,dt)
+--				return managers.player:damage_absorption()
+--			end,
+--			get_display_string = function(buff,value)
+--				return string.format("%i",value*10)
+--			end,
+			icon_data = {
+				source = "perk",
+				tree = 14,
+				card = 1
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_inherit_global = false,
+				buff_color_value_normal = "76d2e2",
+				buff_color_value_full = "3cd2ed",
+				value_threshold_lower = {
+					min = 0,
+					max = 100,
+					step = 0.1
+				},
+				value_threshold_upper = {
+					min = 0,
+					max = 100,
+					step = 0.1
+				}
+			}
+		},
+		dodge_chance = { --(general dodge chance)
+			show_timer = false,
+			show_value = true,
+			menu_source = "general",
+			sources = nil,
+			text_id = "menu_kitr_buff_dodge_chance_title",
+			desc_id = "menu_kitr_buff_dodge_chance_desc",
+--			upd_func = function(buff_data,t,dt)
+--				local pm = managers.player
+--				local player = pm:local_player()
+--				if player then
+--					local movement_ext = player:movement()
+--					return pm:skill_dodge_chance(movement_ext:running(), movement_ext:crouching(), movement_ext:zipline_unit())
+--				end
+--			end,
+--			get_display_string = function(buff,value)
+--				return string.format("%0.2f%%",value*100)
+--			end,
+			icon_data = {
+				source = "skill",
+				skill_id = "jail_diet",
+				tree = 4
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_inherit_global = false,
+				buff_color_value_normal = "76d2e2",
+				buff_color_value_full = "3cd2ed",
+				value_threshold_lower = {
+					default_value = 0,
+					min = -1,
+					max = 1,
+					step = 0.1
+				},
+				value_threshold_upper = {
+					default_value = 1,
+					min = -1,
+					max = 1,
+					step = 0.1
+				}
+			}
+		},
+		crit_chance = { --(general crit chance)
+			text_id = "menu_kitr_buff_crit_chance_title",
+			desc_id = "menu_kitr_buff_crit_chance_desc",
+			show_timer = false,
+			show_value = true,
+			menu_source = "general",
+			sources = nil,
+--			upd_func = function(t,dt,values,display_setting,buff_data)
+--				local detection_risk = math.round(managers.blackmarket:get_suspicion_offset_from_custom_data({
+--					armors = managers.blackmarket:equipped_armor(true,true)
+--				}, tweak_data.player.SUSPICION_OFFSET_LERP or 0.75) * 100)
+--				return managers.player:critical_hit_chance(detection_risk)
+--			end,
+--			get_display_string = function(buff,value)
+--				return string.format("%0.2f%%",value*100)
+--			end,
+			icon_data = {
+				source = "skill",
+				skill_id = "backstab",
+				tree = 4
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_threshold_lower = {
+					default_value = 0,
+					min = 0,
+					max = 1,
+					step = 0.1
+				},
+				value_threshold_upper = {
+					default_value = 1,
+					min = 0,
+					max = 1,
+					step = 0.1
+				}
+			}
+		},
+		damage_resistance = { --general damage resist
+			menu_source = "general",
+			sources = nil,
+			text_id = "menu_kitr_buff_damage_resistance_title",
+			desc_id = "menu_kitr_buff_damage_resistance_desc",
+			show_timer = false,
+			show_value = true,
+--			upd_func = function(t,dt,values,display_setting,buff_data)
+--				return (1 - managers.player:damage_reduction_skill_multiplier())
+--			end,
+--			get_display_string = function(buff,value)
+--				return string.format("%i%%",value*100)
+--			end,
+			icon_data = {
+				source = "skill",
+				skill_id = "juggernaut"
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_threshold_lower = {
+					default_value = 0,
+					min = 0,
+					max = 1,
+					step = 0.1
+				},
+				value_threshold_upper = {
+					default_value = 1,
+					min = 0,
+					max = 1,
+					step = 0.1
+				}
+			}
+		},
+		fixed_health_regen = { --general health regen (heal +specific amount)
+			menu_source = "general",
+			sources = nil,
+			text_id = "menu_kitr_buff_fixed_health_regen_title",
+			desc_id = "menu_kitr_buff_fixed_health_regen_desc",
+			show_timer = false,
+			show_value = true,
+			--[[
+			upd_func = function(t,dt,values,display_setting,buff_data)
+				local pm = managers.player
+				local player = pm:local_player()
+				if player then
+					local dmg_ext = player:character_damage()
+					return pm:fixed_health_regen()
+				end
+			end,
+			get_display_string = function(buff,value)
+				return string.format("+%i%%",value*100)
+			end,
+			modify_timer_func = function(timer)
+				local pm = managers.player
+				local player = pm:local_player()
+				local dmg_ext = player:character_damage()
+				return dmg_ext._health_regen_update_timer or 0 
+			end,
+			--]]
+			icon_data = {
+				source = "hud_icon",
+				skill_id = "csb_health" --temp
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true
+			}
+		},
+		health_regen = { --general fixed health regen (heal % of max health)
+			menu_source = "general",
+			sources = nil,
+			text_id = "menu_kitr_buff_health_regen_title",
+			desc_id = "menu_kitr_buff_health_regen_desc",
+			show_timer = false,
+			show_value = true,
+			--[[
+			upd_func = function(t,dt,values,display_setting,buff_data)
+				local pm = managers.player
+				local player = pm:local_player()
+				local dmg_ext = player:character_damage()
+				local time_left = dmg_ext._health_regen_update_timer or 0
+				values[1] = pm:health_regen()
+			end,
+			get_display_string = function(buff,value)
+				return string.format("+%0.2f",value*100)
+			end,
+			modify_timer_func = function()
+				local pm = managers.player
+				local player = pm:local_player()
+				local dmg_ext = player:character_damage()
+				return dmg_ext._health_regen_update_timer or 0 
+			end,
+			--]]
+			icon_data = {
+				source = "perk",
+				tree = 2,
+				card = 9
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_threshold_lower = {
+					default_value = 0,
+					min = 0,
+					max = 10,
+					step = 1
+				}
+			}
+		},
+		ecm_jammer = { --(ecm jammer timer)
+			menu_source = "general",
+			sources = nil,
+			name_id = "kitr_buff_ecm_jammer_title",
+			show_timer = false,
+			show_value = true,
+			--[[
+			upd_func = function(t,dt,values,display_setting,buff_data)
+				local threshold = display_setting.value_threshold
+				local groupaistate = managers.groupai:state()
+				local ecm_jammers = groupaistate._ecm_jammers
+				for u_key,ecm_data in pairs(ecm_jammers) do
+					local unit = ecm_data.unit
+					local jam_settings = ecm_data.settings
+--					if jam_settings.camera then 
+					
+--					end
+				end
+--				values[1] = "example"
+			end,
+			--]]
+			icon_data = { -- the custom handler will handle swapping the skill icon according to the upgrade level
+				source = "skill",
+				skill_id = "ecm_2x",
+				tree = 4
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_inherit_global = true,
+				timer_precision_places = 2,
+				timer_flashing_mode = 1,
+				timer_flashing_threshold = {
+					default_value = 5,
+					min = 0,
+					max = 10,
+					step = 1
+				}
+			}
+		},
+		ecm_feedback = { --(ecm feedback timer) 
+			menu_source = "general",
+			sources = nil,
+			text_id = "kitr_buff_ecm_feedback_title",
+			show_timer = true,
+			show_value = false,
+			icon_data = {
+				source = "skill", -- the custom handler will handle swapping the skill icon according to the upgrade level
+				skill_id = "ecm_booster",
+				tree = 4
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_inherit_global = true,
+				timer_precision_places = 2,
+				timer_flashing_mode = 1,
+				timer_flashing_threshold = {
+					default_value = 5,
+					min = 0,
+					max = 10,
+					step = 1
+				}
+				-- has a value but don't add a threshold, as it's secondary/tied to the timer
+			}
+		},
+		
+		
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- mastermind
+		combat_medic = { --combat medic (damage reduction during/after res)
+			menu_source = "st_mastermind",
+			sources = {
+				property = {
+					"revive_damage_reduction" -- while reviving other player
+				},
+				temporary_upgrade = {
+					temporary = {
+						"revive_damage_reduction" -- after reviving other player
+					}
+				}
+			},
+			show_timer = true,
+			show_value = true,
+			source = "skill",
+			text_id = "menu_combat_medic_beta",
+			desc_id = "menu_kitr_buff_combat_medic_desc",
+			icon_data = {
+				source = "skill",
+				skill_id = "combat_medic",
+				tree = 1
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%i%%",(1-value)*100)
+--			end,
+			is_aced = false,
+			is_basic = true,
+			is_cooldown = false,
+			menu_options = {
+				enabled = false,
+				value_threshold_lower = {
+					default_value = 0,
+					min = 0,
+					max = 1,
+					step = 0.1
+				}
+			}
+		},
+		combat_medic_damage_mul = { --hidden damage bonus after reviving a teammate
+			disabled = true
+		},
+		combat_medic_steelsight_mul = { --hidden steelsight speed bonus after reviving a teammate
+			disabled = true
+		},
+		quick_fix = { --quick fix (damage reduction after using health kit)
+			menu_source = "st_mastermind",
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"first_aid_damage_reduction"
+					}
+				}
+			},
+			show_timer = true,
+			show_value = true,
+			source = "skill",
+			text_id = "menu_tea_time_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "tea_time",
+				tree = 1
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%0.2f%%",(1-value)*100)
+--			end,
+			is_aced = true,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = false,
+				value_threshold_lower = {
+					default_value = 0,
+					min = 0,
+					max = 1,
+					step = 0.1
+				}
+			}
+		},
+
+		painkillers = { --painkillers (damage reduction for teammates you revive)
+			menu_source = "st_mastermind",
+			sources = {
+				temporary_property = {
+					"revive_damage_reduction"
+				}
+			},
+			show_timer = true,
+			show_value = true,
+			source = "skill",
+			text_id = "menu_fast_learner_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "fast_learner",
+				tree = 1
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%0.2f%%",value)
+--			end,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = false
+			}
+		},
+		inspire_basic = { --inspire basic (move speed + reload speed bonus for teammates you shout at);
+			--not implemented; requires hooking to player movement ext
+			menu_source = "st_mastermind",
+			sources = nil,
+			show_timer = true,
+			show_value = true,
+			source = "skill",
+			text_id = "menu_inspire_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "inspire",
+				tree = 1
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%0.2f",value)
+--			end,
+			is_aced = false,
+			is_basic = true,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 10,
+					step = 1
+				}
+			}
+		},
+		inspire_basic_cooldown = {
+			--not implemented; requires checking var :rally_skill_data().morale_boost_delay_t in player movement ext
+			menu_source = "st_mastermind",
+			sources = nil,
+			show_timer = true,
+			show_value = false,
+			source = "skill",
+			text_id = "menu_inspire_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "inspire",
+				tree = 1
+			},
+			is_aced = false,
+			is_basic = true,
+			is_cooldown = true,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 20,
+					step = 1
+				}
+			}
+		},
 		inspire_aced_cooldown = {
+			menu_source = "st_mastermind",
+			sources = {
+				cooldown_upgrade = {
+					cooldown = "long_dis_revive"
+				}
+			},
 			show_timer = true,
 			show_value = false,
 			text_id = "menu_inspire_beta",
@@ -37,12 +559,6 @@ local data = {
 				source = "skill",
 				skill_id = "inspire",
 				tree = 1
-			},
-			menu_source = "skill",
-			sources = {
-				cooldown_upgrade = {
-					cooldown = "long_dis_revive"
-				}
 			},
 			is_aced = true,
 			is_basic = false,
@@ -57,15 +573,621 @@ local data = {
 				}
 			}
 		},
-		trigger_happy = { --trigger happy (stacking damage bonus per hit for pistols)
+		forced_friendship = { --forced friendship aced (nearby civs give damage absorption)
+			--not implemented
+			menu_source = "st_mastermind",
+			sources = nil,
+			show_timer = false,
+			show_value = true,
+			source = "skill",
+			text_id = "menu_triathlete_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "triathlete",
+				tree = 1
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%0.2f",value)
+--			end,
+			is_aced = true,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = false,
+				value_threshold_lower = {
+					default_value = 0,
+					min = 0,
+					max = 4,
+					step = 0.5
+				},
+				value_threshold_upper = {
+					default_value = 4,
+					min = 0,
+					max = 4,
+					step = 0.5
+				}
+			}
+		},
+		partners_in_crime = { --partners in crime (extra max health while you have a convert)
+			disabled = true, --not implemented; haven't decided if i'd rather just have a converts tracker
+			menu_source = "st_mastermind",
+			sources = nil,
+			show_timer = false,
+			show_value = true,
+			text_id = "menu_control_freak_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "control_freak",
+				tree = 1
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("+%0.2f%%",value)
+--			end,
+			is_aced = true,
+			is_basic = false,
+			is_cooldown = false
+		},
+		stockholm_syndrome = { --stockholm syndrome aced (hostages autotrade for your return)
+			disabled = true, --not implemented
+			menu_source = "st_mastermind",
+			sources = nil,
+			show_timer = false,
+			show_value = true,
+			text_id = "menu_stockholm_syndrome_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "stockholm_syndrome",
+				tree = 1
+			},
+			is_aced = true,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true
+			}
+		},
+		stable_shot = { --stable shot (bonus accuracy while standing still)
+			disabled = true --not implemented
+		},
+		rifleman = { --rifleman (bonus accuracy while moving)
+			disabled = true --not implemented
+		},
+		ammo_efficiency = { --ammo efficiency (consecutive headshots refund ammo); show stacks and timer
+			disabled = true, --not implemented; requires "guessing" or coroutine override
+			menu_source = "st_mastermind",
+			sources = nil,
 			show_timer = true,
 			show_value = true,
+			text_id = "menu_single_shot_ammo_return_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "spotter_teamwork",
+				tree = 1
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("x%0.2f",value)
+--			end,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_threshold_lower = {
+					default_value = 0,
+					min = 0,
+					max = 2,
+					step = 1
+				},
+				value_threshold_upper = {
+					default_value = 2,
+					min = 0,
+					max = 2,
+					step = 1
+				},
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 6,
+					step = 1
+				}
+			}
+		},
+		aggressive_reload = { --aggressive reload aced (killing headshot reduces reload speed)
+			menu_source = "st_mastermind",
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"single_shot_fast_reload"
+					}
+				}
+			},
+			show_timer = true,
+			show_value = true,
+			text_id = "menu_speedy_reload_beta",
+			show_timer = true,
+			icon_data = {
+				source = "skill",
+				skill_id = "speedy_reload",
+				tree = 1
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%0.2fx",value)
+--			end,
+			is_aced = true,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 4,
+					min = 0,
+					max = 4,
+					step = 1
+				}
+			}
+		},
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- enforcer
+		underdog = { --underdog (basic: damage bonus when targeted by enemies; aced: damage resist when targeted by enemies)
+			-- custom handler will handle swapping icon and not duplicating the buff, since in vanilla they have identical proc conditions and durations
+			menu_source = "st_enforcer",
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"dmg_multiplier_outnumbered"
+					}
+				}
+			},
+			show_timer = true,
+			show_value = true,
+			source = "skill",
+			text_id = "menu_underdog_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "underdog",
+				tree = 2
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%0.2f%%",value)
+--			end,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 7,
+					step = 1
+				}
+			}
+		},
+		far_away = { --far away basic (accuracy bonus while ads with shotguns)
+			disabled = true --not implemented
+		},
+		close_by = { --close by (rof increase while hipfire with shotguns)
+			disabled = true --not implemented
+		},
+		overkill = { --overkill (basic: damage bonus for saw/shotgun on kill with saw/shotgun; aced: damage bonus for all ranged weapons on kill with saw/shotgun)
 			menu_source = "skill",
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"overkill_damage_multiplier"
+					}
+				}
+			},
+			show_timer = true,
+			show_value = true,
+			source = "skill",
+			text_id = "menu_overkill_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "overkill",
+				tree = 2
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%0.2f%%",value)
+--			end,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 20,
+					step = 1
+				}
+			}
+		},
+		die_hard = { --die hard basic (damage resist while interacting)
+			disabled = true, --not implemented; requires manual checking
+			menu_source = "st_enforcer",
+			sources = nil,
+			show_timer = false,
+			show_value = false,
+			source = "skill",
+			text_id = "menu_show_of_force_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "show_of_force",
+				tree = 2
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%0.2f%%",value)
+--			end,
+			is_aced = false,
+			is_basic = true,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true
+			}
+		},
+		bullseye_cooldown = {
+			menu_source = "st_enforcer",
+			sources = nil,
+			show_timer = true,
+			show_value = false,
+			text_id = "menu_prison_wife_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "prison_wife",
+				tree = 2
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = true,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 2,
+					min = 0,
+					max = 2,
+					step = 1
+				}
+			}
+		},
+		scavenger = { --scavenger aced: extra ammo box every 6 kills
+			disabled = true, --not implemented; requires hooking to playermanager to get var ._num_kills % ._target_kills
+			show_timer = false,
+			show_value = true,
+			source = "skill",
+			text_id = "menu_scavenging_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "scavenging",
+				tree = 2
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%i",value)
+--			end,
+			is_aced = true,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_threshold_lower = {
+					default_value = 0,
+					min = 0,
+					max = 5,
+					step = 1
+				}
+			}
+		},
+		bulletstorm = { --bulletstorm (temp don't consume ammo after using your ammo bags)
+			menu_source = "st_enforcer",
+			sources = {
+				temporary_property = {
+					"bullet_storm"
+				}
+			},
+			show_timer = true,
+			show_value = false,
+			source = "skill",
+			text_id = "menu_ammo_reservoir_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "ammo_reservoir",
+				tree = 2
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 20,
+					step = 1
+				}
+			}
+		},
+		fully_loaded = { --fully loaded aced (escalating throwable restore chance from ammo boxes)
+			disabled = true, --not implemented; requires guessing FullyLoaded coroutine
+			menu_source = "st_enforcer",
+			sources = nil,
+			show_timer = false,
+			show_value = true,
+			source = "skill",
+			text_id = "menu_bandoliers_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "bandoliers",
+				tree = 2
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%0.2f%%",value)
+--			end,
+			is_aced = true,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_threshold_lower = {
+					default_value = 0,
+					min = 0.05,
+					max = 1,
+					step = 0.1
+				},
+				value_threshold_upper = {
+					default_value = 1,
+					min = 0.05,
+					max = 1,
+					step = 0.1
+				}
+			}
+		},
+		
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- technician
+		fire_control = { --fire control (basic: accuracy while hipfiring; aced: accuracy penalty reduction when moving)
+			disabled = true
+		},
+		lock_n_load = { --lock n' load aced (reload time reduction after autofire kills with lmg/ar/smg/specials )
+			menu_source = "st_technician",
+			sources = {
+				property = {
+					"shock_and_awe_reload_multiplier"
+				}
+			},
+			show_timer = false,
+			show_value = true,
+			source = "skill",
+			text_id = "menu_shock_and_awe_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "shock_and_awe",
+				tree = 3
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%0.2fx",value)
+--			end,
+			is_aced = true,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_threshold_lower = {
+					default_value = 0,
+					min = 0.4,
+					max = 1,
+					step = 1
+				},
+				value_threshold_upper = {
+					default_value = 1,
+					min = 0.4,
+					max = 1,
+					step = 1
+				}
+			}
+		},
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- ghost
+		chameleon = { --sixth sense basic (mark nearby enemies)
+			disabled = true, --not implemented; requires hooking to playerstandard:_update_omniscience()
+			menu_source = "st_ghost",
+			sources = nil,
+			show_timer = true,
+			show_value = false,
+			source = "skill",
+			text_id = "menu_chameleon_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "chameleon",
+				tree = 4
+			},
+			is_aced = false,
+			is_basic = true,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_mode = 3,
+				timer_flashing_threshold = {
+					default_value = 3.5,
+					min = 0,
+					max = 3.5,
+					step = 1
+				}
+			}
+		},
+		second_chances = { --nimble basic (camera loop)
+			disabled = true, --not implemented
+			menu_source = "st_ghost",
+			sources = nil,
+			show_timer = true,
+			show_value = false,
+			source = "skill",
+			text_id = "menu_second_chances_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "second_chances",
+				tree = 4
+			},
+			is_aced = false,
+			is_basic = true,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 25,
+					step = 1
+				}
+			}
+		},
+		dire_chance = { --dire need (stagger chance when armor is broken); custom proc
+			disabled = true,
+			menu_source = "st_ghost",
+			sources = nil,
+			show_timer = true,
+			show_value = false,
+			source = "skill",
+			text_id = "menu_dire_need_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "dire_need",
+				tree = 4
+			},
+			get_display_string = function(buff,value)
+				return string.format("%0.2f",value)
+			end,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 6,
+					step = 1
+				}
+			}
+		},
+		second_wind = { --second wind (speed bonus on armor break); aced from other players should also use this
+			menu_source = "st_ghost", -- may need a custom handler for distinguishing aced
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"damage_speed_multiplier", -- self proc
+						"team_damage_speed_multiplier_received" -- teammate proc
+					}
+				}
+			},
+			show_timer = true,
+			show_value = true,
+			text_id = "menu_scavenger_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "scavenger",
+				tree = 4
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%0.2fx",value)
+--			end,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 5,
+					step = 1
+				}
+			}
+		},
+		unseen_strike = { --unseen strike (crit chance when not taking damage)
+			disabled = true, --not implemented (requires guessing coroutine UnseenStrike)
+			menu_source = "st_ghost",
+			sources = nil,
+			show_timer = true,
+			show_value = true,
+			source = "skill",
+			text_id = "menu_unseen_strike_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "unseen_strike",
+				tree = 4
+			},
+			get_display_string = function(buff,value)
+				return string.format("%0.2f%%",value)
+			end,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 18,
+					step = 1
+				}
+			}
+		},
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+-- fugitive
+		desperado = { --desperado basic (stacking accuracy bonus per hit for pistols)
+			menu_source = "st_fugitive",
+			sources = {
+				property = {
+					"desperado"
+				}
+			},
+			show_timer = true,
+			show_value = true,
+			source = "skill",
+			text_id = "menu_expert_handling",
+			icon_data = {
+				source = "skill",
+				skill_id = "expert_handling",
+				tree = 5
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%0.2f%%",(1-value) * 100)
+--			end,
+			is_aced = false,
+			is_basic = true,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_threshold_lower = {
+					default_value = 0,
+					min = 0,
+					max = 0.4,
+					step = 1
+				},
+				value_threshold_upper = {
+					default_value = 0.4,
+					min = 0,
+					max = 0.4,
+					step = 0.1
+				},
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 10,
+					step = 1
+				}
+			}
+		},
+		trigger_happy = { --trigger happy (stacking damage bonus per hit for pistols)
+			menu_source = "st_fugitive",
 			sources = {
 				property = {
 					"trigger_happy"
 				}
 			},
+			show_timer = true,
+			show_value = true,
+			source = "skill",
 			text_id = "menu_trigger_happy_beta",
 			icon_data = {
 				source = "skill",
@@ -89,16 +1211,174 @@ local data = {
 				}
 			}
 		},
-		bloodthirst_aced = { --bloodthirst aced: reload speed bonus on melee kill
-			disabled = false,
+		running_from_death = { --running_from_death (basic: reload/swap speed bonus after being revived; aced: move speed bonus after being revived)
+			menu_source = "st_fugitive",
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"increased_movement_speed",
+						"swap_weapon_faster",
+						"reload_weapon_faster"
+					}
+				}
+			},
 			show_timer = true,
 			show_value = true,
-			menu_source = "skill",
+			source = "skill",
+			text_id = "menu_running_from_death_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "running_from_death",
+				tree = 5
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%0.2fx",value)
+--			end,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = false,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 10,
+					step = 1
+				}
+			}
+		},
+		up_you_go = { --up you go basic: damage resistance after being revived
+			menu_source = "st_fugitive",
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"revived_damage_resist"
+					}
+				}
+			},
+			show_timer = true,
+			show_value = true,
+			source = "skill",
+			text_id = "menu_up_you_go_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "up_you_go",
+				tree = 5
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%i%%",(1-value) * 100)
+--			end,
+			is_aced = false,
+			is_basic = true,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 15,
+					step = 1
+				}
+			}
+		},
+		swan_song = { --swan song: temporarily continue fighting after reaching 0 health
+			menu_source = "st_fugitive",
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"berserker_damage_multiplier"
+					}
+				}
+			},
+			show_timer = true,
+			show_value = false, --the value given is 1, as a damage multiplier, so don't bother showing it
+			source = "skill",
+			text_id = "menu_perseverance_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "perseverance",
+				tree = 5
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%0.2f%%",value*100)
+--			end,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 6,
+					step = 1
+				}
+			}
+		},
+		messiah = { --messiah: kill an enemy to self-revive
+			disabled = true, --not implemented; requires hooking to playermanager to get var ._messiah_charges
+			menu_source = "st_fugitive",
+			sources = nil,
+			show_timer = false,
+			show_value = false,
+			source = "skill",
+			text_id = "menu_pistol_beta_messiah",
+			icon_data = {
+				source = "skill",
+				skill_id = "messiah",
+				tree = 5
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true
+			}
+		},
+		bloodthirst_basic = { --bloodthirst basic: stacking melee damage bonus per kill
+			disabled = true, --not implemented; requires guessing coroutine playerbloodthirstbase
+			menu_source = "st_fugitive",
+			sources = nil,
+			show_timer = true,
+			show_value = false,
+			source = "skill",
+			text_id = "menu_bloodthirst",
+			icon_data = {
+				source = "skill",
+				skill_id = "bloodthirst",
+				tree = 5
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%0.2f%%",value*100)
+--			end,
+			is_aced = false,
+			is_basic = true,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_threshold_lower = {
+					default_value = 0,
+					min = 0,
+					max = 16,
+					step = 1
+				},
+				value_threshold_upper = {
+					default_value = 16,
+					min = 0,
+					max = 16,
+					step = 1
+				}
+			}
+		},
+		bloodthirst_aced = { --bloodthirst aced: reload speed bonus on melee kill
+			menu_source = "st_fugitive",
 			sources = {
 				temporary_property = {
 					"bloodthirst_reload_speed"
 				}
 			},
+			show_timer = true,
+			show_value = true,
 			text_id = "menu_bloodthirst",
 			icon_data = {
 				source = "skill",
@@ -121,43 +1401,204 @@ local data = {
 				}
 			}
 		},
-		aggressive_reload = { --aggressive reload aced (killing headshot reduces reload speed)
-			disabled = false,
-			show_timer = true,
-			show_value = true,
-			menu_source = "skill",
-			sources = {
-				temporary_upgrade = {
-					temporary = {
-						"single_shot_fast_reload"
-					}
-				}
-			},
-			text_id = "menu_speedy_reload_beta",
-			show_timer = true,
+		counterstrike = { --counterstrike (counter melee/cloaker kick)
+			disabled = true, --not implemented; requires upd_func to check playerstandard meleeing state
+			menu_source = "st_fugitive",
+			sources = nil,
+			show_timer = false,
+			show_value = false,
+			source = "skill",
+			text_id = "menu_drop_soap_beta",
 			icon_data = {
 				source = "skill",
-				skill_id = "speedy_reload",
-				tree = 1
+				skill_id = "drop_soap",
+				tree = 5
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = false
+			}
+		},
+		berserker = { --berserker (basic: melee damage bonus inverse to health ratio; aced: ranged damage bonus inverse to health ratio)
+			disabled = true, --not implemented; requires upd_func
+			menu_source = "st_fugitive",
+			sources = nil,
+			show_timer = false,
+			show_value = true,
+			text_id = "menu_wolverine_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "wolverine",
+				tree = 5
 			},
 --			get_display_string = function(buff,value)
---				return string.format("%0.2fx",value)
+--				return string.format("%i%%",value*100)
 --			end,
-			is_aced = true,
+			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
-				timer_flashing_threshold = {
+				value_threshold_lower = {
+					default_value = 0,
+					min = 0,
+					max = 0.5,
+					step = 0.1
+				},
+				value_threshold_upper = {
+					default_value = 1,
+					min = 0,
+					max = 0.5,
+					step = 0.1
+				}
+			}
+		},
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+--------------------------------------------------------------------------------------------------------------------------------------------------------------
+--crew chief
+		marathon_man = { --(3) marathon man (damage reduction in medium range of enemies)
+			disabled = true, --not implemented
+			menu_source = "spec_deck1",
+			sources = nil,
+			show_timer = false,
+			show_value = true,
+			text_id = "menu_deck1_1",
+			icon_data = {
+				source = "perk",
+				tree = 1,
+				card = 1
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%i%%",value*100)
+--			end,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true
+			}
+		},
+		hostage_situation = { --hostage situation (damage resistance per hostage)
+			disabled = true, --not implemented
+			menu_source = "spec_deck1",
+			sources = nil,
+			show_timer = false,
+			show_value = true,
+			text_id = "menu_deck1_5",
+			icon_data = {
+				source = "perk",
+				tree = 1,
+				card = 5
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%i%%",value*100)
+--			end,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_threshold_lower = {
+					default_value = 0,
+					min = 0,
+					max = 4, -- count stacks
+					step = 1
+				},
+				value_threshold_upper = {
 					default_value = 4,
 					min = 0,
 					max = 4,
 					step = 1
 				}
 			}
+		},
+--muscle
+		meat_shield = { --meat shield (increased threat when close to allies)
+			disabled = true, --not implemented
+			menu_source = "spec_deck2",
+			sources = nil,
+			show_timer = false,
+			show_value = true,
+			text_id = "menu_deck2_3",
+			icon_data = {
+				source = "perk",
+				tree = 2,
+				card = 3
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%i%%",value*100)
+--			end,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true
+			}
+		},
+--armorer
+		reinforced_armor = { --reinforced armor (temporary invuln on armor break)
+			disabled = false, --not implemented (is implemented but needs testing)
+			menu_source = "spec_deck3",
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"armor_break_invulnerable"
+					}
+				}
+			},
+			show_timer = true,
+			show_value = false,
+			text_id = "menu_deck3_7",
+			icon_data = {
+				source = "perk",
+				tree = 3,
+				card = 7
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("%i%%",value*100)
+--			end,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_mode = 2,
+				timer_flashing_threshold = {
+					default_value = 2,
+					min = 0,
+					max = 2,
+					step = 1
+				}
+			}
+		},
+		reinforced_armor_cooldown = { --(temp invuln cooldown)
+			disabled = true, --not implemented; needs to poll PlayerDamage._can_take_dmg_timer 
+			menu_source = "spec_deck3",
+			show_timer = true,
+			show_value = false,
+			text_id = "menu_deck3_7",
+			icon_data = {
+				source = "perk",
+				tree = 3,
+				card = 7
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = true,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 15,
+					step = 1
+				}
+			}
 		}
-
-
+--rogue
+		
 	},
 	handlers = {}
 }
