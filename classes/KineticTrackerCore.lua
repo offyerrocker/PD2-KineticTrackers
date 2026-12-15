@@ -141,8 +141,7 @@ KineticTrackerCore._buff_id_lookups = {
 	property = {},
 	temporary_property = {},
 	temporary_upgrade = {},
-	cooldown_upgrade = {},
-	custom = {} -- casewise implementation, not systemic
+	cooldown_upgrade = {}
 } -- lookup table for event to buff id
 
 
@@ -211,7 +210,12 @@ end
 function KineticTrackerCore.decimal_to_color(color_dec)
 	return Color(string.format("%x",color_dec))
 end
--- (req colorpicker) hex to decimal: tonumber("0x" .. ColorPicker.color_to_hex(color))
+
+-- Debug only; REQUIRES COLORPICKER!
+function KineticTrackerCore.hex_to_decimal(hex)
+	return ColorPicker and tonumber("0x" .. hex) or 0
+end
+-- (eq colorpicker) hex to decimal: tonumber("0x" .. ColorPicker.color_to_hex(color))
 
 
 -------------------------------------------------------------
@@ -276,14 +280,6 @@ function KineticTrackerCore:AddModule(module_data,module_path)
 							self:Print("Buff lookup collision! Buff module: [",module_data.id,"] defines a [cooldown_upgrade] buff that already exists, overwriting:",upgrade_id)
 						end
 						self._buff_id_lookups.cooldown_upgrade[upgrade_category][upgrade_id] = buff_id
-					end
-				end
-				if buff_data.sources.custom then
-					for _,id in pairs(buff_data.sources.custom) do 
-						if self._buff_id_lookups.custom[id] then
-							self:Print("Buff lookup collision! Buff module: [",module_data.id,"] defines a [custom] buff that already exists, overwriting:",id)
-						end
-						self._buff_id_lookups.custom[id] = buff_id
 					end
 				end
 			end

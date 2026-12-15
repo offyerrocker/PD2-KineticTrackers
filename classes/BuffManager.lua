@@ -402,11 +402,6 @@ function BuffManager:GetBuffIdFromCooldownUpgrade(category,upgrade)
 	return self._buff_lookups.cooldown_upgrade[category] and self._buff_lookups.cooldown_upgrade[category][upgrade]
 end
 
-function BuffManager:GetBuffIdFromCustomBuff(name) -- was used for winters/hudassault buff but not anymore
-	return self._buff_lookups.custom[name]
-end
-
-
 
 -- there's no getter for temp property time in vanilla;
 -- may as well get both time and value
