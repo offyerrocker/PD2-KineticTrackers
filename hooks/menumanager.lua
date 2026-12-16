@@ -9,20 +9,17 @@ end)
 
 
 Hooks:Add("MenuManagerSetupCustomMenus", "MenuManagerSetupCustomMenus_KineticTrackers", function(menu_manager, nodes)
-	
-	KineticTrackerCore._buff_handlers._default = KineticTrackerCore:require("classes/BuffHandlerBase")
-	if true then
-		local module_path = KineticTrackerCore._modules_path_base .. "vanilla/"
-		local module_data,err = blt.vm.dofile(module_path .. "module.lua")
-		if module_data then
-			Hooks:Call("KineticTrackers_SetupBuffModules",module_data,module_path)
-		else
-			KineticTrackerCore:Log("Invalid module! " .. module_path,{color=Color.red})
-			KineticTrackerCore:Log(err,{color=Color.red})
-		end
-	end
-	
 	KineticTrackerCore:Setup()
+	
+	
+	
+	
+	
+	
+	
+	
+	
+	
 	
 	
 end)

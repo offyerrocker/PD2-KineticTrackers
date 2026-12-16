@@ -491,8 +491,28 @@ function KineticTrackerCore:SetPalettes(palettes)
 	end
 end
 
+
+
+
+
+
+
 function KineticTrackerCore:Setup()
 	
+	-- load buff modules; assume vanilla for the moment
+	self._buff_handlers._default = KineticTrackerCore:require("classes/BuffHandlerBase")
+	if true then
+		local module_path = self._modules_path_base .. "vanilla/"
+		local module_data,err = blt.vm.dofile(module_path .. "module.lua")
+		if module_data then
+			Hooks:Call("KineticTrackers_SetupBuffModules",module_data,module_path)
+		else
+			self:Log("Invalid module! " .. module_path,{color=Color.red})
+			self:Log(err,{color=Color.red})
+		end
+	end
+	
+	-- instantiate buff event listener (buffmanager)
 	local BuffManager = self:require("classes/BuffManager")
 	local event_handler = BuffManager:new({
 		settings = self.settings,
@@ -503,9 +523,7 @@ function KineticTrackerCore:Setup()
 --		gui_classes = self._buff_guis
 	})
 	self._event_handler = event_handler
-	
-	managers.kinetictrackers = event_handler
-	
+	managers.kinetictrackers = event_handler	
 	self:AddUpdater("kinetictracker_update_handler",
 	--callback(event_handler,event_handler,"Update")
 	function(t,dt) 
@@ -517,19 +535,6 @@ function KineticTrackerCore:Setup()
 		end
 	end
 	,true,false,false,false)
-	
-	
---[[
-	_managers = _managers or _G.managers
-	
-	local KineticTrackerHolder = self:require("classes/KineticTrackerHolder")
-	local holder = KineticTrackerHolder:new(self.settings,self.buff_settings,self.tweak_data)
-	self._holder = holder
-	
-	local KineticTrackerEventHandler = self:require("classes/KineticTrackerEventHandler")
-	_managers.kinetictracker = KineticTrackerEventHandler:new(self.settings,self.tweak_data,holder)
-	
---]]
 end
 
 
