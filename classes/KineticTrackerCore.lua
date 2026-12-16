@@ -3,6 +3,7 @@
 --[[
 TODO
 
+
 -- customize dialog
 -- figure out how style addons will work
 
@@ -46,6 +47,7 @@ KineticTrackerCore = _G.KineticTrackerCore or {}
 
 KineticTrackerCore._path = ModPath
 KineticTrackerCore._options_path = KineticTrackerCore._path .. "menu/menu_main.json"
+KineticTrackerCore._localization_path = KineticTrackerCore._path .. "l10n/"
 KineticTrackerCore._default_localization_path = KineticTrackerCore._path .. "l10n/en.json"
 KineticTrackerCore._save_path_base = SavePath
 KineticTrackerCore._save_path_general = KineticTrackerCore._save_path_base .. "KineticTrackers_general.json"
@@ -55,7 +57,7 @@ KineticTrackerCore._modules_path_base = KineticTrackerCore._path .. "modules/"
 
 KineticTrackerCore._buff_handlers = {} -- list of classes for any given buff id
 KineticTrackerCore._buff_modules = {} -- list of active modules (sets of upgrade data/trackers and accompanying l10n, eg. vanilla skills and their names/descriptions/menus); multiple modules can be active at once, each gets its own settings file
-KineticTrackerCore._modules_data = {}
+KineticTrackerCore._queued_l10n_strings = {} -- strings to be added to localization, in case they are added before LocalizationManager is initialized; emptied and set to nil after load
 
 KineticTrackerCore._updaters = {
 	unpaused = {}, -- from GameSetupUpdate hook
@@ -128,14 +130,19 @@ KineticTrackerCore.default_settings = {
 	global_timer_flashing_threshold = 3, -- if timer is under this amount and flashing mode is 1, do flash
 	
 	timer_flashing_speed = 1, -- global setting only, no individual setting
-	palettes = table.deep_map_copy(KineticTrackerCore.default_palettes)
+	palettes = table.deep_map_copy(KineticTrackerCore.default_palettes),
 	
+	
+	language_name = "en.json"
 }
 
 KineticTrackerCore.settings = table.deep_map_copy(KineticTrackerCore.default_settings)
 -- individual settings for each and every buff; populated after KT determines which overhaul is installed (and therefore whether to load overhaul-specific buff behavior handlers)
 KineticTrackerCore.buff_settings = {}
-
+KineticTrackerCore._languages = {
+	main = {},
+	modules = {}
+}
 KineticTrackerCore._buff_tweakdata = {} -- holds buff tweakdata; populated with buff module data on modules loaded
 KineticTrackerCore._buff_id_lookups = {
 	property = {},
@@ -222,7 +229,159 @@ function KineticTrackerCore.hex_to_decimal(hex)
 	return ColorPicker and tonumber("0x" .. hex) or 0
 end
 
+function KineticTrackerCore:add_localized_strings(tbl)
+	if self._done_l10n_load then
+		managers.localization:add_localized_strings(tbl)
+	else
+		for k,v in pairs(tbl) do 
+			self._queued_l10n_strings[k] = v
+		end
+	end
+end
 
+-- language selection for the main mod
+function KineticTrackerCore:GetMainLanguageFiles()
+	local loc_lang_names = {}
+	
+	for k,_ in pairs(self._languages.main) do 
+		self._languages.main[k] = nil
+	end
+	
+	local base_path = self._localization_path
+	
+	local sel_index,sel_data
+	
+	for _,filename in ipairs(SystemFS:list(base_path)) do 
+		local file_path = base_path .. filename
+		local file = io.open(file_path, "r")
+		if file then
+			local localized_strings = json.decode(file:read("*all"))
+			file:close()
+		
+			local lang_name = assert(localized_strings.language,"KineticTrackers main language file is missing the language field: " .. file_path)
+			--localized_strings.language = nil
+			
+			-- dynamically create localized names for every
+			local i = #self._languages.main+1
+			local loc_id = "menu_kitr_lang_" .. i
+			loc_lang_names[loc_id] = lang_name
+			
+			local lang_data = {
+				name = lang_name,
+				path = file_path,
+				loc_id = loc_id
+			}
+			
+			
+			if filename == self.settings.language_name then
+				sel_index,sel_data = i,lang_data
+			end
+			
+			table.insert(self._languages.main,i,lang_data)
+		end
+	end
+--	table.sort(self._languages.main,function(a,b)
+--		return a.name < b.name
+--	end)
+	
+	self:add_localized_strings(loc_lang_names)
+	
+	return sel_index,sel_data
+end
+
+-- get all possible language files for the main mod, after load
+function KineticTrackerCore:GetMainLanguageSelection()
+	for i,lang_data in pairs(self._languages.main) do 
+		if lang_data.path == self.settings.language_name then
+			return i,lang_data
+		end
+	end
+end
+
+function KineticTrackerCore:LoadMainLanguage(lang_data)
+	self:LoadLanguageFile(lang_data)
+	-- not bothering with recreating the menu;
+	-- the user can just back out of the menu and re-enter it to apply the text changes
+end
+
+function KineticTrackerCore:LoadModuleLanguage(lang_data)
+	self:LoadLanguageFile(lang_data)
+	-- todo recreate all buffs since the localization language might have changed
+end
+
+function KineticTrackerCore:LoadLanguageFile(lang_data)
+	local file_path = lang_data.path
+	local file = io.open(file_path, "r")
+	if file then
+		local localized_strings = json.decode(file:read("*all"))
+		file:close()
+		localized_strings.language = nil
+		managers.localization:add_localized_strings(localized_strings)
+	end
+end
+
+function KineticTrackerCore:GetModuleLanguageFiles(module_data,module_path)
+	local module_id = module_data.id
+	self._languages.modules[module_id] = {}
+	
+	local loc_lang_names = {}
+	local sel_index,sel_data
+	if module_data.l10n_path then
+		local base_path = module_path .. module_data.l10n_path
+		for i,filename in ipairs(SystemFS:list(base_path)) do 
+			local file_path = base_path .. filename
+			local file = io.open(file_path, "r")
+			if file then
+				local localized_strings = json.decode(file:read("*all"))
+				file:close()
+				
+				local lang_name = assert(localized_strings.language,"KineticTrackers module language file is missing the language field: " .. file_path)
+				--localized_strings.language = nil
+				
+				local i = #self._languages.modules[module_id]+1
+				local loc_id = "menu_kitr_module_" .. module_id .. "_lang_" .. i
+				loc_lang_names[loc_id] = lang_name
+				
+				local lang_data = {
+					name = lang_name,
+					path = file_path,
+					loc_id = loc_id
+				}
+				
+				if filename == module_data.selected_l10n_file then
+					sel_index = i
+					sel_data = lang_data
+				end
+				
+				table.insert(self._languages.modules[module_id],i,lang_data)
+			end
+		end
+	end
+--	table.sort(self._languages.modules[module_id],function(a,b)
+--		return a.name < b.name
+--	end)
+	
+	self:add_localized_strings(loc_lang_names)
+	
+	
+	return sel_index,sel_data
+end
+
+-- get all possible language files for the main mod, after load
+function KineticTrackerCore:GetModuleLanguageSelection(module_id)
+	local module_languages = self._languages.modules[module_id]
+	local module_data = self._buff_modules[module_id]
+	if not (module_languages and module_data) then
+		return
+	end
+	for i,lang_data in pairs(module_languages) do 
+		if lang_data.name == module_data.selected_l10n_file then
+			return i,lang_data
+		end
+	end
+	
+	return nil,nil
+end
 
 -------------------------------------------------------------
 --*********************    Buff Modules    *********************--
@@ -234,6 +393,7 @@ function KineticTrackerCore:AddModule(module_data,module_path)
 		return
 	end
 	self._buff_modules[module_data.id] = module_data
+	
 	if module_data.buff_tweakdata and type(module_data.buff_tweakdata) == "table" then
 		-- it's possible to have a module with no buffs
 		-- (eg a custom localization-only module)
@@ -296,15 +456,6 @@ function KineticTrackerCore:AddModule(module_data,module_path)
 			-- todo populate menu
 		end
 
-		if module_data.default_l10n_path then
-			local path = module_path .. module_data.default_l10n_path
-			if self._done_l10n_load then
-				managers.localization:load_localization_file(path)
-			else
-				--queue_localization(path)
-			end
-		end
-		
 		if module_data.handlers then
 			for buff_id,handler in pairs(module_data.handlers) do
 				if self._buff_handlers[buff_id] then
@@ -325,7 +476,10 @@ function KineticTrackerCore:AddModule(module_data,module_path)
 		
 		-- load settings for this module
 		self:LoadBuffSettings(module_data.id)
-		
+		local _,lang_data = self:GetModuleLanguageFiles(module_data,module_path)
+		if lang_data then
+			self:LoadModuleLanguage(lang_data)
+		end
 	end
 end
 
@@ -353,6 +507,7 @@ function KineticTrackerCore:LoadSettings()
 		for k, v in pairs(json.decode(file:read("*all"))) do
 			self.settings[k] = v
 		end
+		file:close()
 	else
 		self:SaveSettings()
 	end
@@ -377,10 +532,14 @@ function KineticTrackerCore:SaveBuffSettings(module_name)
 	-- gather all buffs from the specified module
 	-- and save them all in the settings file dedicated to that module;
 	-- ignore buffs from other modules or they will clog up the settings file and cause data duplication problems
-	local buff_settings = {}
+	local module_data = self._buff_modules[module_name]
+	local buff_settings = {
+		selected_language = module_data.selected_l10n_file,
+		buffs = {}
+	}
 	for buff_id,data in pairs(self.buff_settings) do
 		if data.module_id == module_name then
-			buff_settings[buff_id] = data
+			buff_settings.buffs[buff_id] = data
 		end
 	end
 	
@@ -397,8 +556,17 @@ function KineticTrackerCore:LoadBuffSettings(module_name)
 		local save_path = self._save_path_base .. string.gsub(KineticTrackerCore._save_path_buff_template,"$module",module_name)
 		local file = io.open(save_path, "r")
 		if file then
-			for k, v in pairs(json.decode(file:read("*all"))) do
-				self.buff_settings[k] = v
+			local serialized_data = json.decode(file:read("*all"))
+			file:close()
+			
+			if serialized_data.buffs then
+				for buff_id, buff_data in pairs(serialized_data.buffs) do
+					buff_data.module_id = buff_data.module_id or module_name
+					self.buff_settings[buff_id] = buff_data
+				end
+			end
+			if serialized_data.selected_language then
+				self._buff_modules[module_name].selected_l10n_file = serialized_data.selected_language
 			end
 		else
 			self:SaveBuffSettings(module_name)
@@ -463,7 +631,6 @@ function KineticTrackerCore:GenerateBuffSettings(buff_tweakdata,module_id)
 				
 				set_default_value(buff_setting,buff_data,"buff_color_value_normal")
 				set_default_value(buff_setting,buff_data,"buff_color_value_full")
-				
 			end
 			
 			if buff_data.show_timer then
@@ -518,6 +685,8 @@ end
 
 
 function KineticTrackerCore:Setup()
+	local _,lang_data = self:GetMainLanguageFiles()
+	self:LoadMainLanguage(lang_data)
 	
 	self:LoadSettings()
 	--self:InitColorPicker()
@@ -612,7 +781,6 @@ Hooks:Add("MenuUpdate","kinetictrackers_updatemenu",callback(KineticTrackerCore,
 
 
 
-
 -------------------------------------------------------------
 --*********************    Colorpicker stuff    *********************--
 -------------------------------------------------------------
@@ -632,6 +800,18 @@ KineticTrackerCore.menu_data = {
 			title = "menu_kitr_main_menu_title",
 			desc = "menu_kitr_main_menu_desc",
 			parent = "blt_options",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = nil,
+			subposition = nil
+		},
+		language = {
+			skip_add_menu_item = false,
+			id = "menu_kitr_language",
+			title = "menu_kitr_language_menu_title",
+			desc = "menu_kitr_language_menu_desc",
+			parent = "menu_kitr_main",
 			area_bg = nil,
 			back_callback_name = nil,
 			focus_changed_callback_name = nil,
@@ -1044,7 +1224,6 @@ KineticTrackerCore.menu_data = {
 
 
 function KineticTrackerCore:callback_on_buffmenu_focus_changed(buff_id,menucallbackhandler,focus)
---[[
 	if focus then
 		local buff_preview_panel = self:CreatePreviewPanel()
 		if alive(buff_preview_panel) then

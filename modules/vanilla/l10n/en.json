@@ -1,5 +1,6 @@
 {
-	
+	"language" : "English",
+	"menu_kitr_module_vanilla_title" : "Base Game",
 	"menu_kitr_buff_dodge_chance_title" : "Dodge Chance",
 	"menu_kitr_buff_dodge_chance_desc" : "Percent chance to dodge incoming damage",
 	"menu_kitr_buff_crit_chance_title" : "Crit Chance",

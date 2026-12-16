@@ -8,6 +8,9 @@
 	"priority" : 50,
 	"color" : "255 255 255",
 	"image" : "icon.png",
+	"updates" : [
+		{ "provider" : "mws", "identifier": 60344 }
+	],
 	"hooks" : [
 		{
 			"hook_id" : "lib/setups/setup",

@@ -1,7 +1,8 @@
 local data = {
 	id = "vanilla",
+	selected_l10n_file = "en.json", -- this will be the filename of the user's selected language for this module- in this data definition this acts as the default, but the user can override it with their own preference
 	l10n_path = "l10n/",
-	default_l10n_path = "l10n/en.json",
+	name_id = "menu_kitr_module_vanilla_title",
 	buff_tweakdata = {
 	
 	

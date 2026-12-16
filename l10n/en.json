@@ -1,12 +1,22 @@
 {
+	"language" : "English",
 	"menu_kitr_main_menu_title" : "KineticTrackers",
 	"menu_kitr_main_menu_desc" : "Edit KineticTrackers Options",
+	
+	"menu_kitr_language_selection_title" : "KineticTrackers Base",
+	"menu_kitr_language_selection_desc" : "Change the language of the KineticTrackers menu",
+	
+	"menu_kitr_language_module_desc" : "Change the language of the buffs added by this module",
+	
 	"menu_kitr_buff_generic_cooldown_suffix" : "Cooldown",
 	"menu_kitr_buff_generic_aced_suffix" : "Aced",
 	"menu_kitr_buff_generic_basic_suffix" : "Basic",
+	
 	"menu_kitr_toggle_customize_hud_title" : "Toggle Customize HUD Mode",
 	"menu_kitr_toggle_customize_hud_desc" : "Lets you click and drag to move/resize buff elements.",
 	
+	"menu_kitr_language_menu_title" : "Language",
+	"menu_kitr_language_menu_desc" : "Change the localization language for the mod or its modules",
 	"menu_kitr_appearance_menu_title" : "Appearance...",
 	"menu_kitr_appearance_menu_desc" : "Edit how this mod looks",
 	"menu_kitr_buffs_title" : "Buffs Customization...",
@@ -25,6 +35,5 @@
 	"menu_kitr_buff_category_perk_desc" : "Edit Perk Deck Options",
 	"menu_kitr_buff_category_perkdeck_generic_desc" : "Edit the buffs from this perk deck",
 
-	"menu_kitr_buff_entry_generic_desc" : "Edit how this buff displays",
-	
+	"menu_kitr_buff_entry_generic_desc" : "Edit how this buff displays"
 }

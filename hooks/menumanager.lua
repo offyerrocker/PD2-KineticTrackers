@@ -1,9 +1,10 @@
 
 Hooks:Add("LocalizationManagerPostInit", "LocalizationManagerPostInit_KineticTrackers", function( loc )
-	if not BeardLib then
-		local localization_path = KineticTrackerCore._default_localization_path
-		loc:load_localization_file( localization_path )
+	if KineticTrackerCore._queued_l10n_strings then
+		loc:add_localized_strings(KineticTrackerCore._queued_l10n_strings)
 	end
+	KineticTrackerCore._queued_l10n_strings = nil
+	
 	KineticTrackerCore._done_l10n_load = true
 end)
 
@@ -609,6 +610,68 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 		log("Ping!")
 	end
 	
+	
+	local selected_index,_ = KineticTrackerCore:GetMainLanguageFiles()
+	
+	local lang_items = {}
+	for i,lang_data in ipairs(KineticTrackerCore._languages.main) do 
+		lang_items[i] = lang_data.loc_id
+	end
+	
+	MenuHelper:AddMultipleChoice({
+		id = "menu_kitr_language_selection",
+		title = "menu_kitr_language_selection_title",
+		desc = "menu_kitr_language_selection_desc",
+		callback = "callback_kitr_language_selection",
+		items = lang_items,
+		value = selected_index or 1,
+		menu_id = "menu_kitr_language",
+		priority = 1
+	})
+	MenuCallbackHandler.callback_kitr_language_selection = function(self,item)
+		local lang_index = tonumber(item:value())
+		local lang_data = KineticTrackerCore._languages.main[lang_index]
+		if lang_data then
+			KineticTrackerCore:LoadMainLanguage(lang_data)
+			KineticTrackerCore:SaveSettings()
+		end
+	end
+	
+	local module_index = 1
+	for module_id,module_data in pairs(KineticTrackerCore._buff_modules) do 
+		if KineticTrackerCore._languages.modules[module_id] then
+			module_index = module_index + 1
+			
+			local selected_index,_ = KineticTrackerCore:GetModuleLanguageSelection(module_id)
+			
+			local lang_items = {}
+			for i,lang_data in ipairs(KineticTrackerCore._languages.modules[module_id]) do 
+				lang_items[i] = lang_data.loc_id
+			end
+			local callback_id = "callback_kitr_module_" .. module_id .. "_language_selection"
+			MenuCallbackHandler[callback_id] = function(self,item)
+				local lang_index = tonumber(item:value())
+				local lang_data = KineticTrackerCore._languages.modules[module_id][lang_index]
+				if lang_data then
+					KineticTrackerCore:LoadModuleLanguage(lang_data)
+					KineticTrackerCore:SaveBuffSettings(module_id)
+				end
+			end
+			MenuHelper:AddMultipleChoice({
+				id = "menu_kitr_module_" .. module_id .. "_language_selection",
+				title = module_data.name_id or module_id,
+				desc = "menu_kitr_language_module_desc",
+				callback = callback_id,
+				items = lang_items,
+				value = selected_index or 1,
+				menu_id = "menu_kitr_language",
+				priority = module_index
+			})
+		end
+	end
+	
+	
+	
 end)
 
 
@@ -640,6 +703,7 @@ Hooks:Add("MenuManagerBuildCustomMenus", "MenuManagerBuildCustomMenus_KineticTra
 	
 
 	create_menu(nil,KineticTrackerCore.menu_data.menus.main)
+	create_menu(nil,KineticTrackerCore.menu_data.menus.language)
 	create_menu(nil,KineticTrackerCore.menu_data.menus.appearance)
 	create_menu(nil,KineticTrackerCore.menu_data.menus.buffs)
 	create_menu(nil,KineticTrackerCore.menu_data.menus.general)
