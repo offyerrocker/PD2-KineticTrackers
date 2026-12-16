@@ -1,6 +1,7 @@
 local data = {
 	id = "vanilla",
-	default_l10n_path = "l10n/",
+	l10n_path = "l10n/",
+	default_l10n_path = "l10n/en.json",
 	buff_tweakdata = {
 	
 	
@@ -771,7 +772,7 @@ local data = {
 			disabled = true --not implemented
 		},
 		overkill = { --overkill (basic: damage bonus for saw/shotgun on kill with saw/shotgun; aced: damage bonus for all ranged weapons on kill with saw/shotgun)
-			menu_source = "skill",
+			menu_source = "st_enforcer",
 			sources = {
 				temporary_upgrade = {
 					temporary = {
@@ -1461,7 +1462,7 @@ local data = {
 --crew chief
 		marathon_man = { --(3) marathon man (damage reduction in medium range of enemies)
 			disabled = true, --not implemented
-			menu_source = "spec_deck1",
+			menu_source = "spec_crewchief",
 			sources = nil,
 			show_timer = false,
 			show_value = true,
@@ -1483,7 +1484,7 @@ local data = {
 		},
 		hostage_situation = { --hostage situation (damage resistance per hostage)
 			disabled = true, --not implemented
-			menu_source = "spec_deck1",
+			menu_source = "spec_crewchief",
 			sources = nil,
 			show_timer = false,
 			show_value = true,
@@ -1518,7 +1519,7 @@ local data = {
 --muscle
 		meat_shield = { --meat shield (increased threat when close to allies)
 			disabled = true, --not implemented
-			menu_source = "spec_deck2",
+			menu_source = "spec_muscle",
 			sources = nil,
 			show_timer = false,
 			show_value = true,
@@ -1541,7 +1542,7 @@ local data = {
 --armorer
 		reinforced_armor = { --reinforced armor (temporary invuln on armor break)
 			disabled = false, --not implemented (is implemented but needs testing)
-			menu_source = "spec_deck3",
+			menu_source = "spec_armorer",
 			sources = {
 				temporary_upgrade = {
 					temporary = {
@@ -1576,7 +1577,7 @@ local data = {
 		},
 		reinforced_armor_cooldown = { --(temp invuln cooldown)
 			disabled = true, --not implemented; needs to poll PlayerDamage._can_take_dmg_timer 
-			menu_source = "spec_deck3",
+			menu_source = "spec_armorer",
 			show_timer = true,
 			show_value = false,
 			text_id = "menu_deck3_7",
