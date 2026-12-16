@@ -79,7 +79,7 @@ end
 
 function BuffManager:_AddBuff(id,params,skip_sort,peer_id)
 --	assert(params,"No params!")
-	Print("BuffManager:AddBuff()",id,params.value)
+	self:Print("BuffManager:AddBuff()",id,params.value)
 	
 	--if not Utils:IsInHeist() then
 	--	return
