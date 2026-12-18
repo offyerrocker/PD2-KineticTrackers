@@ -71,7 +71,7 @@ function BuffHandlerBase:init(data)
 	self._name_text = data.name_text or (self._buff_tweakdata.text_id and managers.localization:text(self._buff_tweakdata.text_id)) or ""
 	self._primary_text = data.primary_text or self:get_value_display_string(data.value) or ""
 	
-	self._secondary_text = data.secondary_text or (self._time_rem and self._clbk_format_time(self._time_rem)) or ""
+	self._secondary_text = self._buff_settings.timer_enabled and (data.secondary_text or (self._time_rem and self._clbk_format_time(self._time_rem))) or ""
 	
 	
 	
@@ -97,7 +97,9 @@ function BuffHandlerBase:update(t,dt,chk_poll)
 		if self._end_t <= t then
 			-- indicate removal desired
 			self:set_progress(0)
-			self:set_secondary_text(time_format_func(0))
+			if self._buff_settings.timer_enabled then
+				self:set_secondary_text(time_format_func(0))
+			end
 			self._time_rem = 0
 			return self._manager.BUFF_STATES.REMOVE
 		else
@@ -115,7 +117,9 @@ function BuffHandlerBase:update(t,dt,chk_poll)
 					-- feed visual progress
 					self:set_progress(time_rem / self._total_t)
 				end
-				self:set_secondary_text(time_format_func(time_rem))
+				if self._buff_settings.timer_enabled then
+					self:set_secondary_text(time_format_func(time_rem))
+				end
 			end
 		end
 	end
@@ -296,9 +300,9 @@ function BuffHandlerBase:get_timer_display_color(n)
 	if not self._buff_tweakdata.show_timer then return end
 	local color_dec
 	if self._buff_settings.use_timer_override then
-		color_dec = self._buff_settings.buff_color_value_normal
+		color_dec = self._buff_settings.buff_color_timer_normal
 	else	
-		color_dec = self._user_settings.buff_color_value_normal
+		color_dec = self._user_settings.buff_color_timer_normal
 	end
 	return self.decimal_to_color(color_dec)
 end
