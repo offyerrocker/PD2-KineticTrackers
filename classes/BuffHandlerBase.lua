@@ -97,7 +97,7 @@ function BuffHandlerBase:update(t,dt,chk_poll)
 		if self._end_t <= t then
 			-- indicate removal desired
 			self:set_progress(0)
-			if self._buff_settings.timer_enabled then
+			if self._buff_settings.timer_enabled and time_format_func then
 				self:set_secondary_text(time_format_func(0))
 			end
 			self._time_rem = 0
@@ -117,7 +117,7 @@ function BuffHandlerBase:update(t,dt,chk_poll)
 					-- feed visual progress
 					self:set_progress(time_rem / self._total_t)
 				end
-				if self._buff_settings.timer_enabled then
+				if self._buff_settings.timer_enabled and time_format_func then
 					self:set_secondary_text(time_format_func(time_rem))
 				end
 			end
@@ -172,6 +172,10 @@ end
 
 
 function BuffHandlerBase:recreate_gui(gui_index)
+	self._clbk_format_time = self:generate_timer_display_callback()
+	-- slightly inefficient in that this runs twice on init, 
+	-- but on the plus side it enables my laziness so i don't need to add a manual callback to update the timer format when the user tweaks any part of the timer format setting at all
+	
 	if self._gui_item then
 		self._gui_item:destroy()
 		self._gui_item = nil
