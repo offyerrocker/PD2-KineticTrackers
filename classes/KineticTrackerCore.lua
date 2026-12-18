@@ -588,7 +588,7 @@ end
 
 
 function KineticTrackerCore:ChangeBuffSetting(buff_name,setting_id,value)
-	self.buff_settings[buff_name][var_name] = item_value
+	self.buff_settings[buff_name][setting_id] = item_value
 							
 	self:OnBuffSettingsChanged(buff_name)
 end
