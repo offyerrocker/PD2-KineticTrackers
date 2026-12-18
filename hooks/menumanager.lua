@@ -165,8 +165,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 					local callback_name = "callback_" .. option_id
 					MenuCallbackHandler[callback_name] = function(self,item)
 						local item_value = item:value() == "on"
-						KineticTrackerCore.buff_settings[buff_name][var_name] = item_value
-						--managers.kinetictrackers._holder:RemoveBuff(buff_name) -- should hide buff instead of removing it
+						KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
 						KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
 					end
 					table.insert(submenu_option_items,1,{
@@ -279,11 +278,11 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 									KineticTrackerCore._colorpicker:Show({
 										color = KineticTrackerCore.decimal_to_color(KineticTrackerCore.buff_settings[buff_name][var_name]),
 										done_callback = function(color,palettes,success)
+											KineticTrackerCore:SetColorPickerPalettes(palettes)
+											KineticTrackerCore:SaveSettings()
 											if success then
 												KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,KineticTrackerCore.color_to_decimal(color))
 												
-												KineticTrackerCore:SetPaletteCodes(palettes)
-												KineticTrackerCore:SaveSettings()
 												KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
 											end
 										end,
@@ -319,11 +318,11 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 									KineticTrackerCore._colorpicker:Show({
 										color = KineticTrackerCore.decimal_to_color(KineticTrackerCore.buff_settings[buff_name][var_name]),
 										done_callback = function(color,palettes,success)
+											KineticTrackerCore:SetColorPickerPalettes(palettes)
+											KineticTrackerCore:SaveSettings()
 											if success then
 												KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,KineticTrackerCore.color_to_decimal(color))
 												
-												KineticTrackerCore:SetPaletteCodes(palettes)
-												KineticTrackerCore:SaveSettings()
 												KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
 											end
 										end,
@@ -595,11 +594,11 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 									KineticTrackerCore._colorpicker:Show({
 										color = KineticTrackerCore.decimal_to_color(KineticTrackerCore.buff_settings[buff_name][var_name]),
 										done_callback = function(color,palettes,success)
+											KineticTrackerCore:SetColorPickerPalettes(palettes)
+											KineticTrackerCore:SaveSettings()
 											if success then
 												KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,KineticTrackerCore.color_to_decimal(color))
 												
-												KineticTrackerCore:SetPaletteCodes(palettes)
-												KineticTrackerCore:SaveSettings()
 												KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
 											end
 										end,
@@ -793,7 +792,6 @@ Hooks:Add("MenuManagerBuildCustomMenus", "MenuManagerBuildCustomMenus_KineticTra
 		end
 	end
 end)
-
 
 
 Hooks:Add( "MenuManagerInitialize", "MenuManagerInitialize_KineticTrackers", function(menu_manager)

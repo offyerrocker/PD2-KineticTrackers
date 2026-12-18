@@ -686,7 +686,7 @@ end
 
 
 -------------------------------------------------------------
---*********************    Colorpicker stuff    *********************--
+--*********************    ColorPicker stuff    *********************--
 -------------------------------------------------------------
 
 function KineticTrackerCore:GetColorPickerPalettes()
@@ -699,23 +699,10 @@ end
 
 
 function KineticTrackerCore:SetColorPickerPalettes(palettes)
-	if not Colorpicker then return end
+	if not ColorPicker then return end
 	for k,color in pairs(palettes) do
-		self.settings.palettes[k] = tonumber("0x" .. color_str)
+		self.settings.palettes[k] = self.color_to_decimal(color)
 	end
-end
-
-
-function KineticTrackerCore:callback_on_colorpicker_created(colorpicker_menu)
-	self._colorpicker = colorpicker_menu
-end
-
-function KineticTrackerCore:callback_on_colorpicker_selected(colorpicker_menu)
-	--edit buff preview
-end
-
-function KineticTrackerCore:callback_on_colorpicker_confirmed(colorpicker_menu)
-	--edit buff preview, save settings
 end
 
 function KineticTrackerCore:callback_on_colorpicker_save_palettes(palettes)
@@ -740,7 +727,7 @@ function KineticTrackerCore:Setup()
 	self:LoadMainLanguage(lang_data)
 	
 	self:LoadSettings()
-	--self:InitColorPicker()
+	self:InitColorPicker()
 	
 	-- load buff modules; assume vanilla for the moment
 	self._buff_handlers._default = KineticTrackerCore:require("classes/BuffHandlerBase")
@@ -855,6 +842,36 @@ Hooks:Add("MenuUpdate","kinetictrackers_updatemenu",callback(KineticTrackerCore,
 -------------------------------------------------------------
 
 
+function KineticTrackerCore:InitColorPicker()
+	if _G.ColorPicker then 
+		if not self._colorpicker then 
+			local clbk_dummy = function() log("uhh that shouldn't have happened") end
+			-- since the colorpicker object is shared for all kt menu items, these callbacks will be defined individually per menu option
+			-- technically i think i wrote colorpicker to allow not defining them at all to start? eh better safe than sorry
+			
+			local params = {
+				palettes = self:GetColorPickerPalettes(),
+				done_callback = clbk_dummy,
+				changed_callback = clbk_dummy
+			}
+			self._colorpicker = ColorPicker:new("kinetictrackers",params,nil)
+		end
+	end
+end
+
+
+function KineticTrackerCore:callback_show_dialogue_missing_colorpicker()
+	local title = managers.localization:text("menu_kitr_missing_dependency_colorpicker_title")
+	local desc = managers.localization:text("menu_kitr_missing_dependency_colorpicker_desc")
+	QuickMenu:new(title,desc,
+		{
+			{
+				text = managers.localization:text("menu_ok")
+			}
+		},
+		true
+	)
+end
 
 
 -------------------------------------------------------------
