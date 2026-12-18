@@ -235,7 +235,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 											end
 										end,
 										changed_callback = function(color)
-											--KineticTrackerCore:UpdBuffPreviewColor(color)
+											KineticTrackerCore:OnBuffSettingsChanged(buff_name)
 										end
 									})
 								end
@@ -275,7 +275,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 											end
 										end,
 										changed_callback = function(color)
-											--KineticTrackerCore:UpdBuffPreviewColor(color)
+											KineticTrackerCore:OnBuffSettingsChanged(buff_name)
 										end
 									})
 								end
@@ -933,9 +933,9 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 					local callback_name = "callback_" .. option_id
 					MenuCallbackHandler[callback_name] = function(self,item)
 						local item_value = item:value() == "on"
-						KineticTrackerCore.buff_settings[buff_name][var_name] = item_value
+						KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
 						--managers.kinetictrackers._holder:RemoveBuff(buff_name) -- should hide buff instead of removing it
-						KineticTrackerCore:SaveBuffSettings()
+						KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
 					end
 					table.insert(submenu_option_items,1,{
 						type = "toggle",
@@ -962,8 +962,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 							local callback_name = "callback_" .. option_id
 							MenuCallbackHandler[callback_name] = function(self,item)
 								local item_value = tonumber(item:value())
-								KineticTrackerCore.buff_settings[buff_name][var_name] = item_value
-								KineticTrackerCore:SaveBuffSettings()
+								KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
+								KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
 							end
 							
 							table.insert(submenu_option_items,1,{
@@ -995,15 +995,15 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 										color = Color(KineticTrackerCore.buff_settings[buff_name][var_name]),
 										done_callback = function(color,palettes,success)
 											if success then
-												KineticTrackerCore.buff_settings[buff_name][var_name] = ColorPicker.color_to_hex(color)
+												KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,ColorPicker.color_to_hex(color))
 												
 												KineticTrackerCore:SetPaletteCodes(palettes)
 												KineticTrackerCore:SaveSettings()
-												KineticTrackerCore:SaveBuffSettings()
+												KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
 											end
 										end,
 										changed_callback = function(color)
-											--KineticTrackerCore:UpdBuffPreviewColor(color)
+											KineticTrackerCore:OnBuffSettingsChanged(buff_name)
 										end
 									})
 								end
@@ -1035,15 +1035,15 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 										color = Color(KineticTrackerCore.buff_settings[buff_name][var_name]),
 										done_callback = function(color,palettes,success)
 											if success then
-												KineticTrackerCore.buff_settings[buff_name][var_name] = ColorPicker.color_to_hex(color)
-												
+											
+												KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,ColorPicker.color_to_hex(color))
 												KineticTrackerCore:SetPaletteCodes(palettes)
 												KineticTrackerCore:SaveSettings()
-												KineticTrackerCore:SaveBuffSettings()
+												KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
 											end
 										end,
 										changed_callback = function(color)
-											--KineticTrackerCore:UpdBuffPreviewColor(color)
+											KineticTrackerCore:OnBuffSettingsChanged(buff_name)
 										end
 									})
 								end
@@ -1075,8 +1075,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 							local callback_name = "callback_" .. option_id
 							MenuCallbackHandler[callback_name] = function(self,item)
 								local item_value = tonumber(item:value())
-								KineticTrackerCore.buff_settings[buff_name][var_name] = item_value
-								KineticTrackerCore:SaveBuffSettings()
+								KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
+								KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
 							end
 							
 							table.insert(submenu_option_items,1,{
@@ -1111,8 +1111,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 						local callback_name = "callback_" .. option_id
 						MenuCallbackHandler[callback_name] = function(self,item)
 							local item_value = item:value() == "on"
-							KineticTrackerCore.buff_settings[buff_name][var_name] = item_value
-							KineticTrackerCore:SaveBuffSettings()
+							KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
+							KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
 						end
 						table.insert(submenu_option_items,1,{
 							type = "toggle",
@@ -1139,8 +1139,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 						local callback_name = "callback_" .. option_id
 						MenuCallbackHandler[callback_name] = function(self,item)
 							local item_value = item:value() == "on"
-							KineticTrackerCore.buff_settings[buff_name][var_name] = item_value
-							KineticTrackerCore:SaveBuffSettings()
+							KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
+							KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
 						end
 						table.insert(submenu_option_items,1,{
 							type = "toggle",
@@ -1161,13 +1161,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 						local callback_name = "callback_" .. option_id
 						MenuCallbackHandler[callback_name] = function(self,item)
 							local item_value = tonumber(item:value())
-							KineticTrackerCore.buff_settings[buff_name][var_name] = item_value
-							
-							if managers.kinetictrackers and managers.kinetictrackers._holder then
-								managers.kinetictrackers._holder:RecalculateTimerFormat(buff_name)
-							end
-							
-							KineticTrackerCore:SaveBuffSettings()
+							KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
+							KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
 						end
 					
 						table.insert(submenu_option_items,1,{
@@ -1192,13 +1187,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 						local callback_name = "callback_" .. option_id
 						MenuCallbackHandler[callback_name] = function(self,item)
 							local item_value = tonumber(item:value())
-							KineticTrackerCore.buff_settings[buff_name][var_name] = item_value
-							
-							if managers.kinetictrackers and managers.kinetictrackers._holder then
-								managers.kinetictrackers._holder:RecalculateTimerFormat(buff_name)
-							end
-							
-							KineticTrackerCore:SaveBuffSettings()
+							KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
+							KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
 						end
 						
 						table.insert(submenu_option_items,1,{
@@ -1224,8 +1214,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 						local callback_name = "callback_" .. option_id
 						MenuCallbackHandler[callback_name] = function(self,item)
 							local item_value = tonumber(item:value())
-							KineticTrackerCore.buff_settings[buff_name][var_name] = item_value
-							KineticTrackerCore:SaveBuffSettings()
+							KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
+							KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
 						end
 						
 						table.insert(submenu_option_items,1,{
@@ -1260,10 +1250,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 						local callback_name = "callback_" .. option_id
 						MenuCallbackHandler[callback_name] = function(self,item)
 							local item_value = tonumber(item:value())
-							KineticTrackerCore.buff_settings[buff_name][var_name] = item_value
-							KineticTrackerCore:SaveBuffSettings()
-							
-							KineticTrackerCore:UpdBuffPreviewFlash(buff_name)
+							KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
+							KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
 						end
 						
 						table.insert(submenu_option_items,1,{
@@ -1294,9 +1282,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 							local callback_name = "callback_" .. option_id
 							MenuCallbackHandler[callback_name] = function(self,item)
 								local item_value = tonumber(item:value())
-								KineticTrackerCore.buff_settings[buff_name][var_name] = item_value
-								KineticTrackerCore:SaveBuffSettings()
-								KineticTrackerCore:UpdBuffPreviewFlash(buff_name)
+								KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
+								KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
 							end
 							
 							table.insert(submenu_option_items,1,{
@@ -1328,10 +1315,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 							local callback_name = "callback_" .. option_id
 							MenuCallbackHandler[callback_name] = function(self,item)
 								local item_value = tonumber(item:value())
-								KineticTrackerCore.buff_settings[buff_name][var_name] = item_value
-								KineticTrackerCore:SaveBuffSettings()
-								
-								KineticTrackerCore:UpdBuffPreviewFlash(buff_name)
+								KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
+								KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
 							end
 							
 							table.insert(submenu_option_items,1,{

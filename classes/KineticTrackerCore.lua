@@ -151,12 +151,14 @@ KineticTrackerCore._buff_id_lookups = {
 	cooldown_upgrade = {}
 } -- lookup table for event to buff id
 
+KineticTrackerCore._buff_previews = {} -- menu previews 
 
--- these hold instances; just for reference
+-- just for reference
 KineticTrackerCore._done_menu_setup = nil -- bool; set to true after menu hooks (and module loading) is done
 KineticTrackerCore._done_l10n_load = nil
 KineticTrackerCore._window_instance = nil -- holds customize dialog instance
 KineticTrackerCore._event_handler = nil -- holds event handler instance
+KineticTrackerCore._preview_event_handler = nil -- holds the handler purely for menu previews
 -------------------------------------------------------------
 --*********************    Utils   *********************--
 -------------------------------------------------------------
@@ -392,7 +394,8 @@ function KineticTrackerCore:AddModule(module_data,module_path)
 		log("KineticTrackers: Invalid module!",debug.traceback())
 		return
 	end
-	self._buff_modules[module_data.id] = module_data
+	local module_id = module_data.id
+	self._buff_modules[module_id] = module_data
 	
 	if module_data.buff_tweakdata and type(module_data.buff_tweakdata) == "table" then
 		-- it's possible to have a module with no buffs
@@ -405,8 +408,10 @@ function KineticTrackerCore:AddModule(module_data,module_path)
 			if buff_data.desc_id then end
 			if buff_data.icon_data then end
 			
+			buff_data.module_id = module_id
+			
 			if self._buff_tweakdata[buff_id] then
-				self:Print("Buff tweakdata collision! Buff module: [",module_data.id,"] defines tweakdata for a buff that already exists, overwriting:",buff_id)
+				self:Print("Buff tweakdata collision! Buff module: [",module_id,"] defines tweakdata for a buff that already exists, overwriting:",buff_id)
 			end
 			self._buff_tweakdata[buff_id] = buff_data
 			
@@ -415,7 +420,7 @@ function KineticTrackerCore:AddModule(module_data,module_path)
 				if type(buff_data.sources.property) == "table" then
 					for _,property_id in pairs(buff_data.sources.property) do 
 						if self._buff_id_lookups.property[property_id] then
-							self:Print("Buff lookup collision! Buff module: [",module_data.id,"] defines a [property] buff that already exists, overwriting:",property_id)
+							self:Print("Buff lookup collision! Buff module: [",module_id,"] defines a [property] buff that already exists, overwriting:",property_id)
 						end
 						self._buff_id_lookups.property[property_id] = buff_id
 					end
@@ -423,7 +428,7 @@ function KineticTrackerCore:AddModule(module_data,module_path)
 				if type(buff_data.sources.temporary_property) == "table" then
 					for _,property_id in pairs(buff_data.sources.temporary_property) do 
 						if self._buff_id_lookups.temporary_property[property_id] then
-							self:Print("Buff lookup collision! Buff module: [",module_data.id,"] defines a [temporary_property] buff that already exists, overwriting:",property_id)
+							self:Print("Buff lookup collision! Buff module: [",module_id,"] defines a [temporary_property] buff that already exists, overwriting:",property_id)
 						end
 						self._buff_id_lookups.temporary_property[property_id] = buff_id
 					end
@@ -433,7 +438,7 @@ function KineticTrackerCore:AddModule(module_data,module_path)
 						self._buff_id_lookups.temporary_upgrade[upgrade_category] = self._buff_id_lookups.temporary_upgrade[upgrade_category] or {}
 						for _,upgrade_id in pairs(v) do 
 							if self._buff_id_lookups.temporary_upgrade[upgrade_category][upgrade_id] then
-								self:Print("Buff lookup collision! Buff module: [",module_data.id,"] defines a [temporary_upgrade] buff that already exists, overwriting:",upgrade_id)
+								self:Print("Buff lookup collision! Buff module: [",module_id,"] defines a [temporary_upgrade] buff that already exists, overwriting:",upgrade_id)
 							end
 							self._buff_id_lookups.temporary_upgrade[upgrade_category][upgrade_id] = buff_id
 						end
@@ -443,7 +448,7 @@ function KineticTrackerCore:AddModule(module_data,module_path)
 					for upgrade_category,upgrade_id in pairs(buff_data.sources.cooldown_upgrade) do 
 						self._buff_id_lookups.cooldown_upgrade[upgrade_category] = self._buff_id_lookups.cooldown_upgrade[upgrade_category] or {}
 						if self._buff_id_lookups.cooldown_upgrade[upgrade_category][upgrade_id] then
-							self:Print("Buff lookup collision! Buff module: [",module_data.id,"] defines a [cooldown_upgrade] buff that already exists, overwriting:",upgrade_id)
+							self:Print("Buff lookup collision! Buff module: [",module_id,"] defines a [cooldown_upgrade] buff that already exists, overwriting:",upgrade_id)
 						end
 						self._buff_id_lookups.cooldown_upgrade[upgrade_category][upgrade_id] = buff_id
 					end
@@ -459,17 +464,17 @@ function KineticTrackerCore:AddModule(module_data,module_path)
 		if module_data.handlers then
 			for buff_id,handler in pairs(module_data.handlers) do
 				if self._buff_handlers[buff_id] then
-					self:Print("Buff handler collision! Buff module: [",module_data.id,"] defines a handler that already exists, overwriting:",buff_id)
+					self:Print("Buff handler collision! Buff module: [",module_id,"] defines a handler that already exists, overwriting:",buff_id)
 				end
 				self._buff_handlers[buff_id] = handler
 			end
 		end
 		
 		-- generate default settings for the buffs defined in this module
-		local buff_settings = self:GenerateBuffSettings(module_data.buff_tweakdata,module_data.id)
+		local buff_settings = self:GenerateBuffSettings(module_data.buff_tweakdata,module_id)
 		for buff_id,data in pairs(buff_settings) do 
 			if self.buff_settings[buff_id] then
-				self:Print("Buff settings collision! Buff module: [",module_data.id,"] defines a settings for a buff that already exists, overwriting:",buff_id)
+				self:Print("Buff settings collision! Buff module: [",module_id,"] defines a settings for a buff that already exists, overwriting:",buff_id)
 			end
 			self.buff_settings[buff_id] = data
 		end
@@ -586,7 +591,8 @@ end
 
 -- recreate affected buffs or previews here
 function KineticTrackerCore:OnBuffSettingsChanged(buff_name)
-	-- self:UpdBuffPreviewFlash()
+	-- needs to update both the preview event handler and the regular event handler
+	self:CreateBuffPreview(buff_name)
 end
 
 -- since buff behavior can theoretically be entirely different between overhauls
@@ -704,18 +710,25 @@ function KineticTrackerCore:Setup()
 		end
 	end
 	
+	local is_in_game = game_state_machine and game_state_machine:verify_game_state(GameStateFilters.any_ingame) -- why is this not always instantiated???
+	--local should_upd_game = is_in_game
+	--local should_upd_menu = not is_in_game
+	self:Print("KineticTrackerCore:Setup() Is in game?",is_in_game)
+	
 	-- instantiate buff event listener (buffmanager)
 	local BuffManager = self:require("classes/BuffManager")
+	
 	local event_handler = BuffManager:new({
 		settings = self.settings,
 		buff_settings = self.buff_settings,
 		tweakdata = self._buff_tweakdata,
 		handler_classes = self._buff_handlers,
-		buff_lookups = self._buff_id_lookups
+		buff_lookups = self._buff_id_lookups,
+		is_in_game = is_in_game
 --		gui_classes = self._buff_guis
 	})
 	self._event_handler = event_handler
-	managers.kinetictrackers = event_handler	
+	managers.kinetictrackers = event_handler
 	self:AddUpdater("kinetictracker_update_handler",
 	--callback(event_handler,event_handler,"Update")
 	function(t,dt) 
@@ -726,7 +739,20 @@ function KineticTrackerCore:Setup()
 			self:Log(err,{color=Color.red})
 		end
 	end
-	,true,false,false,false)
+	,true,false,false)
+	
+	self._preview_event_handler = BuffManager:new({
+		settings = self.settings,
+		buff_settings = self.buff_settings,
+		tweakdata = self._buff_tweakdata,
+		handler_classes = self._buff_handlers,
+		buff_lookups = self._buff_id_lookups,
+		is_in_game = false
+--		gui_classes = self._buff_guis
+	})
+	-- don't add the updater here- only do that when the preview starts
+	
+	
 end
 
 
@@ -1223,19 +1249,143 @@ KineticTrackerCore.menu_data = {
 }
 
 
+
+function KineticTrackerCore:CreatePreviewPanel()
+	if not (self._preview_panel and alive(self._preview_panel)) then
+		local ws = managers.menu_component and managers.menu_component._fullscreen_ws
+		if ws then
+			self._preview_panel = ws:panel():panel({
+				name = "preview_panel",
+				layer = 1000
+			})
+			local preview_text = self._preview_panel:text({
+				name = "preview_text",
+				text = managers.localization:text("menu_kitr_preview_buff_title"),
+				font = tweak_data.hud.medium_font,
+				font_size = tweak_data.hud.medium_font,
+				align = "left",
+				vertical = "top",
+				valign = "grow",
+				halign = "grow",
+				color = Color.white,
+				blend_mode = "normal",
+				x = 550,
+				y = 24,
+				alpha = 1,
+				layer = 2
+			})
+			-- todo create keybind prompt "press X to start/stop click+drag customization"
+			
+			preview_text:animate(function(o)
+				local t = 0
+				while true do 
+					t = t + coroutine.yield()
+					o:set_alpha((3+math.cos(t * 180))/4)
+				end
+			end)
+			
+			local preview_bg = self._preview_panel:rect({
+				name = "preview_bg",
+				color = Color.black,
+				alpha = 0.66,
+				w = 0,
+				h = 0
+			})
+			local x,y,w,h = preview_text:text_rect()
+			local wmargin = 6
+			local hmargin = 4
+			preview_bg:set_size(w+wmargin+wmargin,h+hmargin+hmargin)
+			preview_bg:set_position(x-wmargin,y-hmargin)
+			
+			local blur_bg = self._preview_panel:bitmap({
+				name = "blur_bg",
+				color = Color.white,
+				layer = 0,
+				w = self._preview_panel:w(),
+				h = self._preview_panel:h(),
+				valign = "grow",
+				halign = "grow",
+				texture = "guis/textures/test_blur_df",
+				render_template = "VertexColorTexturedBlur3D",
+				visible = false -- only show when customizing area
+			})
+			
+		end
+	end
+	return self._preview_panel
+end
+
+function KineticTrackerCore:RemovePreviewPanel()
+	if self._preview_panel and alive(self._preview_panel) then
+		self._preview_panel:parent():remove(self._preview_panel)
+	end
+	self._preview_panel = nil
+end
+
+
 function KineticTrackerCore:callback_on_buffmenu_focus_changed(buff_id,menucallbackhandler,focus)
 	if focus then
 		local buff_preview_panel = self:CreatePreviewPanel()
 		if alive(buff_preview_panel) then
-			self:CreateBuffPreview(buff_id,buff_preview_panel)
+			if self._preview_event_handler then
+				self._preview_event_handler:SetPanel(buff_preview_panel)
+				self._preview_event_handler:RecreateBuffGuis()
+				self:AddUpdater("previeweventhandler_upd",callback(self._preview_event_handler,self._preview_event_handler,"Update"),false,false,true)
+				self:CreateBuffPreview(buff_id)
+			else
+				self:Log("Could not create buff preview - BuffManager is not instantiated!",{color=Color.red})
+			end
 		end
 	else
-		self:RemoveBuffPreview(buff_id)
+		if self._preview_event_handler then
+			self._preview_event_handler:ClearBuffs()
+			self._preview_event_handler:RemovePanel()
+		end
+		self:RemovePreviewPanel()
+		self:RemoveUpdater("previeweventhandler_upd",true,true,true)
 	end
-	--]]
 end
 
 
+function KineticTrackerCore:CreateBuffPreview(buff_id,peer_id)
+	if self._preview_event_handler then
+		local settings = self.settings
+		local buff_tweakdata = self._buff_tweakdata[buff_id]
+		local buff_settings = self.buff_settings[buff_id]
+		
+		local preview_data = buff_tweakdata.preview_data or {}
+		local preview_values = {user_data = preview_data.user_data}
+		
+		local menu_options = buff_tweakdata.menu_options
+		if menu_options then
+			preview_values.value = preview_data.value or menu_options.value_threshold_upper and menu_options.value_threshold_upper.max or 1
+			if buff_tweakdata.show_timer then
+				local total_t = preview_data.total_t or menu_options.timer_flashing_threshold and menu_options.timer_flashing_threshold.max or 10
+				preview_values.total_t = total_t
+				preview_values.end_t = Application:time() + total_t
+			end
+		end
+		
+		if not buff_settings.enabled then
+			self._preview_event_handler:RemoveBuff(buff_id,peer_id,false)
+			return
+		end
+		-- if self._preview_event_handler:GetBuff(buff_id,peer_id) then end
+		
+		self._preview_event_handler:AddBuff(
+			buff_id,
+			{
+				value = preview_values.value,
+				end_t = preview_values.end_t,
+				total_t = preview_values.total_t,
+				user_data = preview_values.user_data,
+				visible = true
+			},
+			false,
+			peer_id or preview_values.peer_id
+		)
+	end
+end
 
 
 

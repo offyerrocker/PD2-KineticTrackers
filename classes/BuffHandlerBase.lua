@@ -47,17 +47,18 @@ end
 
 function BuffHandlerBase:init(data)
 	self._id = data.id -- buff tweakdata id lookup
-	self._value = data.value
-	self._end_t = data.end_t
-	self._total_t = data.total_t
-	self._time_rem = self._total_t
-	self._peer_id = data.peer_id
-	self._user_data = data.user_data
+	self._value = data.value -- this value should only be a primitive; ideally a number
+	self._end_t = data.end_t -- float
+	self._total_t = data.total_t -- float
+	self._time_rem = self._total_t -- float
+	self._peer_id = data.peer_id -- int
+	self._user_data = data.user_data -- any userdata that a custom handler might want to store; not used by the default handler
 	self._visible = data.visible or false
+	
 	self._buff_settings = data.buff_settings
 	self._user_settings = data.user_settings
 	self._buff_tweakdata = data.buff_tweakdata
-	
+	self._manager = data.manager
 	
 	self._format_str = data.buff_tweakdata.format_str or "%s"
 	self._clbk_format_time = self:generate_timer_display_callback()
@@ -81,7 +82,11 @@ end
 
 -- generic timer-based buff;
 -- special behavior (eg. state checks like sicario in-smoke status) should be implemented as a child class with a method overload
-function BuffHandlerBase:update(t,dt)
+function BuffHandlerBase:update(t,dt,chk_poll)
+	if chk_poll and self:upd_poll_value(t,dt) then
+		return true
+	end
+	
 	if self._end_t then
 		local time_format_func = self._clbk_format_time
 		if self._end_t <= t then
@@ -109,6 +114,18 @@ function BuffHandlerBase:update(t,dt)
 			end
 		end
 	end
+end
+
+-- manually fetch/calculate values from the game, for cases where the buff's values are normally handled by an updater and polled on relevant event
+-- eg. biker, which has stacks stored extraneously with per-stack timers;
+-- coroutine-based buffs still need to be guessed or have their coroutine functions overloaded
+-- note: only called in-game, not in-menu. 
+-- this is the only method in the base class that is safe to call or access other game instance methods or members
+
+-- return true if the buff has expired, which triggers removal
+function BuffHandlerBase:upd_poll_value(t,dt)
+	-- empty by default; should be overridden for special behaviors
+	return nil
 end
 
 function BuffHandlerBase:is_value_full()
@@ -313,6 +330,7 @@ function BuffHandlerBase:pre_destroy()
 		self._gui_item:destroy()
 		self._gui_item = nil
 	end
+	self._manager = nil
 	self._clbk_format_time = nil
 end
 

@@ -36,6 +36,8 @@ function BuffManager:init(params)
 	
 	self._buffhandler_baseclass = assert(self._handlers._default or KineticTrackerCore:require("classes/BuffHandlerBase"),"BuffHandlerBase class missing!")
 	
+	self._is_in_game = params.is_in_game
+	
 	-- active buffs
 	self._buffs = {}
 end
@@ -53,11 +55,27 @@ function BuffManager:Print(...)
 end
 
 
-function BuffManager:CreatePanel(panel)
+function BuffManager:SetPanel(panel)
 	if panel and alive(panel) and not alive(self._panel) then
 		self._panel = panel:panel({
 			name = "tracker_display_panel"
 		})
+	end
+end
+
+-- caution: dangerous to call this while buffs are active!
+-- empty all buffs before using, or call recreation of all buff guis after using (BEFORE NEXT UPD FRAME)
+function BuffManager:RemovePanel()
+	if alive(self._panel) then
+		self._panel:parent():remove(self._panel)
+		self._panel = nil
+	end
+end
+
+-- triggers all instantiated buffs to destroy and recreate their gui objects
+function BuffManager:RecreateBuffGuis()
+	for buff_id,buff in pairs(self._buffs) do 
+		buff:recreate_gui(1) -- todo get buff style from settings
 	end
 end
 
@@ -102,7 +120,7 @@ function BuffManager:_AddBuff(id,params,skip_sort,peer_id)
 	local existing_buff = self:GetBuff(id,peer_id)
 	if existing_buff then 
 		self:_SetBuff(existing_buff,params,true)
-		return
+		return -- don't return existing bc we don't want to return add a duplicate entry in AddBuff()
 	end
 	
 	local handler_class = self._handlers[id] or self._buffhandler_baseclass
@@ -129,6 +147,7 @@ function BuffManager:_AddBuff(id,params,skip_sort,peer_id)
 		buff_tweakdata = buff_tweakdata,
 		buff_settings = buff_settings,
 		user_settings = settings,
+		manager = self,
 		c_x = c_x,
 		c_y = c_y,
 		panel = self._panel
@@ -214,6 +233,15 @@ function BuffManager:GetBuff(id,peer_id)
 	end
 end
 
+
+function BuffManager:ClearBuffs()
+	for i,buff in pairs(self._buffs) do 
+		self:_RemoveBuff(buff)
+		self._buffs[i] = nil
+	end
+	
+	-- could sort here but tbh what's the point lol
+end
 
 function BuffManager:SortBuffs()
 	local get_xy = self:get_align_callbacks(self._settings.buffs_orientation)
