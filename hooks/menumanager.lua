@@ -366,12 +366,18 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 					
 				end
 				
-				
 				-- timer display options
 				if buff_data.show_timer then 
 					-- todo flashing option?
 
 					
+					table.insert(submenu_option_items,1,{
+						type = "divider",
+						id = menu_id .. "_divider_1",
+						size = 16,
+						menu_id = parent_menu_id
+					})
+				
 					-- insert toggle for timer enabled
 					do 
 						local var_name = "timer_enabled"
@@ -395,14 +401,12 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 					
 					table.insert(submenu_option_items,1,{
 						type = "divider",
-						id = menu_id .. "_divider_1",
-						size = 16,
+						id = menu_id .. "_divider_2",
+						size = 4,
 						menu_id = parent_menu_id
 					})
 					
 					-- insert toggle for override timer format
-					-- TODO this should enable/disable the other time options:
-					-- format, precision, precision threshold, flashing mode, flashing threshold, flashing speed
 					do 
 						local var_name = "use_timer_override"
 						local option_id = menu_id .. "_timer_override"
@@ -529,7 +533,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 					
 					table.insert(submenu_option_items,1,{
 						type = "divider",
-						id = menu_id .. "_divider_2",
+						id = menu_id .. "_divider_3",
 						size = 6,
 						menu_id = parent_menu_id
 					})
