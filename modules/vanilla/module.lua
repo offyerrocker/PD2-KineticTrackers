@@ -311,7 +311,8 @@ local data = {
 		ecm_jammer = { --(ecm jammer timer)
 			menu_source = "general",
 			sources = nil,
-			name_id = "kitr_buff_ecm_jammer_title",
+			text_id = "kitr_buff_ecm_jammer_title",
+			desc_id = "kitr_buff_ecm_jammer_desc",
 			show_timer = true,
 			show_value = false,
 			--[[
