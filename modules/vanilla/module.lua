@@ -97,8 +97,8 @@ local data = {
 			menu_options = {
 				enabled = true,
 				value_inherit_global = false,
-				buff_color_value_normal = "76d2e2",
-				buff_color_value_full = "3cd2ed",
+				buff_color_value_normal = 7787234, --"76d2e2",
+				buff_color_value_full = 3986157, --"3cd2ed",
 				value_threshold_lower = {
 					min = 0,
 					max = 100,
@@ -140,8 +140,8 @@ local data = {
 			menu_options = {
 				enabled = true,
 				value_inherit_global = false,
-				buff_color_value_normal = "76d2e2",
-				buff_color_value_full = "3cd2ed",
+				buff_color_value_normal = 7787234, --"76d2e2",
+				buff_color_value_full = 3986157, --"3cd2ed",
 				value_threshold_lower = {
 					default_value = 0,
 					min = -1,
@@ -1617,7 +1617,6 @@ end
 local BuffHandlerBullseye = new_handler("bullseye")
 function BuffHandlerBullseye:init(...)
 	BuffHandlerBullseye.super.init(self,...)
-	
 end
 
 local BuffHandlerCombatMedic = new_handler("combat_medic")
