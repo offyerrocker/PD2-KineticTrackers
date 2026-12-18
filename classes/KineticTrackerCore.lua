@@ -4,8 +4,6 @@
 TODO
 
 
--- refresh stale BuffHandlerBase._clbk_format_time after settings changed
-
 -- customize dialog
 -- figure out how style addons will work
 
@@ -19,6 +17,7 @@ TODO
 
 
 
+- custom menu options, eg. for buffs that should logically be grouped together, eg. "disable x buff when y buff is active"
 
 
 
@@ -30,13 +29,6 @@ NOTES
 	event handler gets buff id from data ->
 	event handler creates buffhandler instance ->
 	buffhandler.init() or generic_buffhandler.init()
-
-
-
-	need to solve: how to validate buff before creating instance?
-	.validate() static method or similar?
-
-
 
 
 
