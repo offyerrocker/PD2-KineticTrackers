@@ -157,14 +157,14 @@ end
 
 function BuffManager:RemoveBuff(id,peer_id,skip_sort)
 	local check_peer_id = peer_id ~= nil
-	for i,buff_data in pairs(self._buffs) do 
-		if buff_data._id == id and (not check_peer_id or peer_id == buff_data._peer_id) then 
-			self:_RemoveBuff(buff_data)
+	for i,buff in pairs(self._buffs) do 
+		if buff._id == id and (not check_peer_id or peer_id == buff._peer_id) then 
+			self:_RemoveBuff(buff)
 			table.remove(self._buffs,i)
 			if not skip_sort then
 				self:SortBuffs()
 			end
-			return buff_data
+			return buff
 		end
 	end
 end
@@ -262,7 +262,7 @@ function BuffManager:SortBuffs()
 end
 
 function BuffManager:Update(t,dt)
-	Console:SetTracker(string.format("%0.2f",t),1)
+--	Console:SetTracker(string.format("%0.2f",t),1)
 	local do_sort = false
 	for i=#self._buffs,1,-1 do 
 		local buff = self._buffs[i]
