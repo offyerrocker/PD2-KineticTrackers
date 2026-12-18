@@ -45,7 +45,7 @@
 	"menu_kitr_buff_option_generic_toggle_enabled_desc" : "If enabled, this buff can appear on your buff tracker.",
 	
 	"menu_kitr_buff_option_generic_slider_value_threshold_lower_title" : "Visibility Threshold",
-	"menu_kitr_buff_option_generic_slider_value_threshold_lower_desc" : "The buff will only display if above this value",
+	"menu_kitr_buff_option_generic_slider_value_threshold_lower_desc" : "The buff will only display if the buff value is above this amount/percentage.",
 	
 	"menu_kitr_buff_option_generic_slider_value_threshold_upper_title" : "Highlight Threshold",
 	"menu_kitr_buff_option_generic_slider_value_threshold_upper_desc" : "The color of the buff's \"value\" text will change when above this threshold.",

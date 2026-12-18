@@ -255,6 +255,22 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 							local item_value = item:value() == "on"
 							KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
 							KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
+							
+							local menu = MenuHelper:GetMenu(parent_menu_id)
+							local items = menu and menu:items() 
+							if items then
+								local subitems = {
+									[menu_id .. "_set_buff_color_value_normal"] = true,
+									[menu_id .. "_set_buff_color_value_full"] = true
+								}
+								for _,item in pairs(items) do
+									local item_name = item:parameters().name
+									if subitems[item_name] then
+										item:set_enabled(item_value)
+									end
+								end
+							end
+							
 						end
 						table.insert(submenu_option_items,1,{
 							type = "toggle",
@@ -302,6 +318,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 							title = "menu_kitr_buff_option_generic_colorpicker_set_buff_value_normal_title",
 							desc = "menu_kitr_buff_option_generic_colorpicker_set_buff_value_normal_desc",
 							callback = callback_name,
+							disabled = not buff_display_setting.use_value_color_override,
 							menu_id = parent_menu_id
 						})
 					end
@@ -342,6 +359,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 							title = "menu_kitr_buff_option_generic_colorpicker_set_buff_value_full_title",
 							desc = "menu_kitr_buff_option_generic_colorpicker_set_buff_value_full_desc",
 							callback = callback_name,
+							disabled = not buff_display_setting.use_value_color_override,
 							menu_id = parent_menu_id
 						})
 					end
@@ -393,6 +411,25 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 							local item_value = item:value() == "on"
 							KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
 							KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
+							local menu = MenuHelper:GetMenu(parent_menu_id)
+							local items = menu and menu:items() 
+							if items then
+								local subitems = {
+									[menu_id .. "_timer_minutes_display"] = true,
+									[menu_id .. "_timer_precision_places"] = true,
+									[menu_id .. "_timer_precision_threshold"] = true,
+									[menu_id .. "_timer_flashing_mode"] = true,
+									[menu_id .. "_timer_flashing_threshold"] = true,
+									[menu_id .. "_timer_flashing_speed"] = true,
+									[menu_id .. "_set_buff_color_timer_normal"] = true
+								}
+								for _,item in pairs(items) do
+									local item_name = item:parameters().name
+									if subitems[item_name] then
+										item:set_enabled(item_value)
+									end
+								end
+							end
 						end
 						table.insert(submenu_option_items,1,{
 							type = "toggle",
@@ -426,6 +463,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 								"menu_kitr_timer_display_minutes",
 								"menu_kitr_timer_display_seconds"
 							},
+							disabled = not buff_display_setting.use_timer_override,
 							value = buff_display_setting[var_name] or 1,
 							menu_id = parent_menu_id
 						})
@@ -453,6 +491,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 								"menu_kitr_buff_option_generic_multiplechoice_timer_precision_one", -- 1 (eg: 12.3)
 								"menu_kitr_buff_option_generic_multiplechoice_timer_precision_two" -- 2 (eg: 12.34)
 							},
+							disabled = not buff_display_setting.use_timer_override,
 							value = buff_display_setting[var_name] or 1,
 							menu_id = parent_menu_id
 						})
@@ -482,6 +521,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 								"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_ten",
 								"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_always"
 							},
+							disabled = not buff_display_setting.use_timer_override,
 							value = buff_display_setting[var_name] or 1,
 							menu_id = parent_menu_id
 						})
@@ -516,6 +556,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 								"menu_kitr_timer_flashing_mode_always",
 								"menu_kitr_timer_flashing_mode_never"
 							},
+							disabled = not buff_display_setting.use_timer_override,
 							value = buff_display_setting[var_name],
 							menu_id = parent_menu_id
 						})
@@ -545,6 +586,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 								max = buff_menu_option.max or 1,
 								step = buff_menu_option.step or 1,
 								show_value = true,
+								disabled = not buff_display_setting.use_timer_override,
 								menu_id = parent_menu_id
 							})
 						end
@@ -578,6 +620,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 								max = buff_menu_option.max or 1,
 								step = buff_menu_option.step or 1,
 								show_value = true,
+								disabled = not buff_display_setting.use_timer_override,
 								menu_id = parent_menu_id
 							})
 						end
@@ -618,6 +661,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 							title = "menu_kitr_buff_option_generic_colorpicker_set_buff_timer_normal_title",
 							desc = "menu_kitr_buff_option_generic_colorpicker_set_buff_timer_normal_desc",
 							callback = callback_name,
+							disabled = not buff_display_setting.use_timer_override,
 							menu_id = parent_menu_id
 						})
 					end
