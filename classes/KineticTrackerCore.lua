@@ -668,7 +668,7 @@ end
 --*********************    Colorpicker stuff    *********************--
 -------------------------------------------------------------
 
-function KineticTrackerCore:GetPalettes()
+function KineticTrackerCore:GetColorPickerPalettes()
 	local palettes = {}
 	for i,color_dec in ipairs(self.settings.palettes) do 
 		palettes[i] = self.decimal_to_color(color_dec)
@@ -677,7 +677,7 @@ function KineticTrackerCore:GetPalettes()
 end
 
 
-function KineticTrackerCore:SetPalettes(palettes)
+function KineticTrackerCore:SetColorPickerPalettes(palettes)
 	if not Colorpicker then return end
 	for k,color in pairs(palettes) do
 		self.settings.palettes[k] = tonumber("0x" .. color_str)
@@ -689,6 +689,10 @@ end
 
 
 
+
+-------------------------------------------------------------
+--*********************    Setup    *********************--
+-------------------------------------------------------------
 
 function KineticTrackerCore:Setup()
 	local _,lang_data = self:GetMainLanguageFiles()
@@ -754,8 +758,6 @@ function KineticTrackerCore:Setup()
 	
 	
 end
-
-
 
 function KineticTrackerCore:AddUpdater(id,cb,unpaused,paused,menu)
 	if unpaused then
@@ -1358,7 +1360,7 @@ function KineticTrackerCore:CreateBuffPreview(buff_id,peer_id)
 		
 		local menu_options = buff_tweakdata.menu_options
 		if menu_options then
-			preview_values.value = preview_data.value or menu_options.value_threshold_upper and menu_options.value_threshold_upper.max or 1
+			preview_values.value = preview_data.value or (menu_options.value_threshold_upper and menu_options.value_threshold_upper.max) or (menu_options.value_threshold_lower and menu_options.value_threshold_lower.max) or 1
 			if buff_tweakdata.show_timer then
 				local total_t = preview_data.total_t or menu_options.timer_flashing_threshold and menu_options.timer_flashing_threshold.max or 10
 				preview_values.total_t = total_t

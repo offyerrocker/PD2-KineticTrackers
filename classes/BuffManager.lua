@@ -16,6 +16,14 @@ BuffManager.ALIGNMENT = {
 	RIGHT_BOTTOM = 12 -- anchored right, bottom aligned (fill bottom to top)
 }
 
+
+BuffManager.BUFF_STATES = {
+	RESUME = 1, -- please do nothing to the cook
+	CHANGE = 2, -- on state change; trigger a sort
+	REMOVE = 3  -- remove buff queued
+}
+
+
 -- event handler/listener for various buff procs;
 -- receives buff data, parses it, and gives the processed buff data to the buff instance
 
@@ -86,13 +94,12 @@ function BuffManager:AddBuff(id,params,skip_sort,peer_id)
 		return
 	end
 	
-	--self._format_timer_funcs[id] = self._format_timer_funcs[id] or self.get_format_time_func(self._buff_settings[id],self._settings)
-	
 	table.insert(self._buffs,priority,new_buff)
 	
 	if not skip_sort then
 		self:SortBuffs()
 	end
+	return new_buff
 end
 
 function BuffManager:_AddBuff(id,params,skip_sort,peer_id)
@@ -194,7 +201,7 @@ end
 
 function BuffManager:_SetBuff(buff,params,skip_sort)
 	if params.user_data ~= nil then
-		buff._user_data = params.user_data
+		buff:set_user_data(params.user_data)
 	end
 	
 	if params.value ~= nil then
@@ -203,10 +210,10 @@ function BuffManager:_SetBuff(buff,params,skip_sort)
 	
 	--if setting the timer, assume it will be handled in the next update frame
 	if params.end_t ~= nil then
-		buff._end_t = params.end_t
+		buff:set_end_t(params.end_t)
 	end
 	if params.total_t ~= nil then
-		buff._total_t = params.total_t
+		buff:set_total_t(params.total_t)
 	end
 	
 	if not skip_sort then
@@ -294,9 +301,17 @@ function BuffManager:Update(t,dt)
 	local do_sort = false
 	for i=#self._buffs,1,-1 do 
 		local buff = self._buffs[i]
-		if buff:update(t,dt) then
+		local state = buff:update(t,dt)
+		if state == self.BUFF_STATES.RESUME then
+			-- nothing; buff is already hidden or shown, state not changed
+		elseif state == self.BUFF_STATES.REMOVE then
+			-- buff is done, so remove it
 			buff:pre_destroy()
 			table.remove(self._buffs,i)
+			do_sort = true
+		elseif state == self.BUFF_STATES.CHANGE then
+			-- buff was hidden or shown on this frame after being previously shown or hidden (respectively)
+			-- so update the buff order here
 			do_sort = true
 		end
 	end

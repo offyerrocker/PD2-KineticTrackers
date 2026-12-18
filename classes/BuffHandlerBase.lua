@@ -14,6 +14,8 @@ BuffHandlerBase._buff_guis = {
 }
 
 
+BuffHandlerBase.decimal_to_color = KineticTrackerCore.decimal_to_color
+
 function BuffHandlerBase.get_specialization_icon_data_by_tier(spec,tier,no_fallback)
 	local sm = managers.skilltree
 	local st = tweak_data.skilltree
@@ -83,8 +85,11 @@ end
 -- generic timer-based buff;
 -- special behavior (eg. state checks like sicario in-smoke status) should be implemented as a child class with a method overload
 function BuffHandlerBase:update(t,dt,chk_poll)
-	if chk_poll and self:upd_poll_value(t,dt) then
-		return true
+	if chk_poll then
+		local state = self:upd_poll_value(t,dt)
+		if state then 
+			return state
+		end
 	end
 	
 	if self._end_t then
@@ -94,7 +99,7 @@ function BuffHandlerBase:update(t,dt,chk_poll)
 			self:set_progress(0)
 			self:set_secondary_text(time_format_func(0))
 			self._time_rem = 0
-			return true
+			return self._manager.BUFF_STATES.REMOVE
 		else
 			if self._gui_item then
 				local time_rem = math.max(self._end_t - t,0)
@@ -114,6 +119,16 @@ function BuffHandlerBase:update(t,dt,chk_poll)
 			end
 		end
 	end
+	
+	if self._buff_tweakdata.show_value then
+		local at_min = self:is_value_at_threshold_minimum()
+		if self:visible() ~= at_min then
+			self:set_visible(at_min)
+			return self._manager.BUFF_STATES.CHANGE
+		end
+	end
+	
+	return self._manager.BUFF_STATES.RESUME
 end
 
 -- manually fetch/calculate values from the game, for cases where the buff's values are normally handled by an updater and polled on relevant event
@@ -128,15 +143,20 @@ function BuffHandlerBase:upd_poll_value(t,dt)
 	return nil
 end
 
-function BuffHandlerBase:is_value_full()
+function BuffHandlerBase:is_value_at_threshold_maximum()
 	local value = self._value
 	local display_settings = self._buff_settings
 	return
-		value and type(value) ~= "number"
-		and
-			(not display_settings.value_threshold_lower or value > display_settings.value_threshold_lower)
-		and
-			(not display_settings.value_threshold_upper or value <= display_settings.value_threshold_upper)
+		value and type(value) == "number"
+		and (not display_settings.value_threshold_upper or value >= display_settings.value_threshold_upper)
+end
+
+function BuffHandlerBase:is_value_at_threshold_minimum()
+	local value = self._value
+	local display_settings = self._buff_settings
+	return
+		value and type(value) == "number"
+		and (not display_settings.value_threshold_lower or value > display_settings.value_threshold_lower)
 end
 
 -- called on change in value, or when timer reaches 0;
@@ -156,19 +176,9 @@ function BuffHandlerBase:recreate_gui(gui_index)
 	local buff_tweakdata = self._buff_tweakdata
 	local buff_settings = self._buff_settings
 	local is_aced = buff_tweakdata.is_aced
-	local value_color_dec
-	if self:is_value_full() then
-		value_color_dec = buff_settings.buff_color_value_full
-	else
-		value_color_dec = buff_settings.buff_color_value_normal
-	end
 	
-	local timer_color_dec
-	if buff_tweakdata.is_cooldown then
-		timer_color_dec = buff_settings.buff_color_timer_cooldown
-	else	
-		timer_color_dec = buff_settings.buff_color_timer_normal
-	end
+	local value_color = buff_tweakdata.show_value and self:get_value_display_color(self._value)
+	local timer_color = buff_tweakdata.show_timer and self:get_timer_display_color(self._time_rem)
 	
 	local icon_data = buff_tweakdata.icon_data
 	local texture_data = {}
@@ -191,8 +201,8 @@ function BuffHandlerBase:recreate_gui(gui_index)
 		primary_text = self._primary_text,
 		secondary_text = self._secondary_text,
 		aced = is_aced,
-		primary_color_dec = value_color_dec,
-		secondary_color_dec = timer_color_dec,
+		primary_color = value_color,
+		secondary_color = timer_color,
 		progress = self._progress,
 		texture_data = texture_data,
 		visible = self._visible
@@ -258,6 +268,30 @@ function BuffHandlerBase:get_value_display_string(value)
 	return ""
 end
 
+-- returns Color
+function BuffHandlerBase:get_value_display_color(value)
+	if not self._buff_tweakdata.show_value then return end
+	local color_dec
+	if self:is_value_at_threshold_maximum() then
+		color_dec = self._buff_settings.buff_color_value_full
+	else
+		color_dec = self._buff_settings.buff_color_value_normal
+	end
+	return self.decimal_to_color(color_dec)
+end
+
+-- returns Color
+function BuffHandlerBase:get_timer_display_color(n)
+	if not self._buff_tweakdata.show_timer then return end
+	local color_dec
+	if self._buff_tweakdata.is_cooldown then
+		color_dec = self._buff_settings.buff_color_timer_cooldown
+	else	
+		color_dec = self._buff_settings.buff_color_timer_normal
+	end
+	return self.decimal_to_color(color_dec)
+end
+
 function BuffHandlerBase:set_name_text(s,...) -- buff name text
 	self._name_text = s
 	if self._gui_item then
@@ -265,17 +299,45 @@ function BuffHandlerBase:set_name_text(s,...) -- buff name text
 	end
 end
 
-function BuffHandlerBase:set_primary_text(s,...) -- stack text
+--[[
+function BuffHandlerBase:set_name_text_color(color,...)
+	self._name_text = s
+	if self._gui_item then
+		self._gui_item:set_name_text(color,...)
+	end
+end
+--]]
+
+
+function BuffHandlerBase:set_primary_text(s,color,...) -- stack text
 	self._primary_text = s
 	if self._gui_item then
 		self._gui_item:set_primary_text(s,...)
+		if color then
+			self._gui_item:set_primary_text_color(color)
+		end
 	end
 end
 
-function BuffHandlerBase:set_secondary_text(s,...) -- timer text
+function BuffHandlerBase:set_primary_text_color(color,...)
+	if self._gui_item then
+		self._gui_item:set_primary_text_color(color,...)
+	end
+end
+
+function BuffHandlerBase:set_secondary_text(s,color,...) -- timer text
 	self._secondary_text = s
 	if self._gui_item then
 		self._gui_item:set_secondary_text(s,...)
+		if color then
+			self._gui_item:set_secondary_text_color(color)
+		end
+	end
+end
+
+function BuffHandlerBase:set_secondary_text_color(color,...)
+	if self._gui_item then
+		self._gui_item:set_secondary_text_color(color,...)
 	end
 end
 
@@ -284,6 +346,29 @@ function BuffHandlerBase:set_progress(n,...)
 	if self._gui_item then
 		self._gui_item:set_progress(n,...)
 	end
+end
+
+function BuffHandlerBase:set_value(value)
+	if value ~= self._value then
+		self:_set_value(value)
+		self:set_primary_text(self:get_value_display_string(value),self:get_value_display_color(value))
+	end
+end
+
+function BuffHandlerBase:_set_value(value)
+	self._value = value
+end
+
+function BuffHandlerBase:set_end_t(end_t)
+	self._end_t = end_t
+end
+
+function BuffHandlerBase:set_total_t(total_t)
+	self._total_t = total_t
+end
+
+function BuffHandlerBase:set_user_data(user_data)
+	self._user_data = user_data
 end
 
 function BuffHandlerBase:set_visible(state)
@@ -318,12 +403,6 @@ end
 function BuffHandlerBase:gui_item()
 	return self._gui_item
 end
-
-function BuffHandlerBase:set_value(value)
-	self._value = value
-	self:set_primary_text(self:get_value_display_string(value))
-end
-
 
 function BuffHandlerBase:pre_destroy()
 	if self._gui_item then

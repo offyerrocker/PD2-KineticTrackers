@@ -2,8 +2,6 @@
 --local
 BuffItemGui = blt_class()
 
-BuffItemGui.decimal_to_color = KineticTrackerCore.decimal_to_color
-
 BuffItemGui.STYLE = {
 	panel_width = 256,
 	panel_height = 32,
@@ -43,7 +41,7 @@ BuffItemGui.STYLE = {
 	margin_medium = 4
 }
 
-BuffItemGui.COLOR_PAYDAY_BLUE = 4170488 --Color(63/255,162/255,248/255) -- aka 3fa2f8
+BuffItemGui.COLOR_PAYDAY_BLUE = Color("3fa2f8") -- 4170488 --Color(63/255,162/255,248/255) -- aka 3fa2f8 -- aka 4170488
 
 function BuffItemGui:init(id,params,parent_panel)
 	self._animthread_sort = nil
@@ -60,8 +58,8 @@ function BuffItemGui:recreate_panel(id,params,parent_panel)
 	local style = self.STYLE
 	local icon_color = Color.white -- or params.icon_color
 	local name_color = Color.white -- or params.name_color
-	local primary_color = self.decimal_to_color(params.primary_color_dec or self.COLOR_PAYDAY_BLUE)
-	local secondary_color = self.decimal_to_color(params.secondary_color_dec or self.COLOR_PAYDAY_BLUE)
+	local primary_color = params.primary_color or self.COLOR_PAYDAY_BLUE
+	local secondary_color = params.secondary_color or self.COLOR_PAYDAY_BLUE
 	local texture,texture_rect
 	
 	local name_text = params.name_text

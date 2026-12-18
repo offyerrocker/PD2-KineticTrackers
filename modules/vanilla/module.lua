@@ -266,7 +266,13 @@ local data = {
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = true
+				enabled = true,
+				value_threshold_lower = {
+					default_value = 0,
+					min = 0,
+					max = 10,
+					step = 1
+				}
 			}
 		},
 		health_regen = { --general fixed health regen (heal % of max health)
@@ -307,7 +313,7 @@ local data = {
 				value_threshold_lower = {
 					default_value = 0,
 					min = 0,
-					max = 10,
+					max = 100,
 					step = 1
 				}
 			}
@@ -316,8 +322,8 @@ local data = {
 			menu_source = "general",
 			sources = nil,
 			name_id = "kitr_buff_ecm_jammer_title",
-			show_timer = false,
-			show_value = true,
+			show_timer = true,
+			show_value = false,
 			--[[
 			upd_func = function(t,dt,values,display_setting,buff_data)
 				local threshold = display_setting.value_threshold
