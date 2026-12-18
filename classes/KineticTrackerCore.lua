@@ -4,6 +4,8 @@
 TODO
 
 
+-- refresh stale BuffHandlerBase._clbk_format_time after settings changed
+
 -- customize dialog
 -- figure out how style addons will work
 
@@ -116,10 +118,10 @@ KineticTrackerCore.default_settings = {
 --	toast_style = 1, -- 1: icon only, 2: icon and text
 	
 	
-	buff_color_value_normal = 16777215, -- "ffffff", -- value label color default
-	buff_color_value_full = 16766720, --"ffd700", -- value label color when the value has reached its max
-	buff_color_timer_normal = 16777215, -- "ffffff", -- timer label color default
-	buff_color_timer_cooldown = 16732240, --"ff5050", -- timer label color when the buff is a cooldown (or is a negative trait such as winters/flashbang)
+	buff_color_value_normal = 0xffffff, -- value label color default
+	buff_color_value_full = 0xffd700, -- value label color when the value has reached its max
+	buff_color_timer_normal = 0xffffff, -- timer label color default
+	buff_color_timer_cooldown = 0xff5050, -- timer label color when the buff is a cooldown (or is a negative trait such as winters/flashbang)
 	
 	
 	-- fallback settings for buffs (can optionally be overridden by individual buff settings)
@@ -473,7 +475,7 @@ function KineticTrackerCore:AddModule(module_data,module_path)
 		-- generate default settings for the buffs defined in this module
 		local buff_settings = self:GenerateBuffSettings(module_data.buff_tweakdata,module_id)
 		for buff_id,data in pairs(buff_settings) do 
-			if self.buff_settings[buff_id] then
+			if self.buff_settings[buff_id] and self.buff_settings[buff_id].module_id ~= module_id then
 				self:Print("Buff settings collision! Buff module: [",module_id,"] defines a settings for a buff that already exists, overwriting:",buff_id)
 			end
 			self.buff_settings[buff_id] = data
@@ -533,22 +535,24 @@ function KineticTrackerCore:ResetSettings(category,skip_save)
 	end
 end
 
-function KineticTrackerCore:SaveBuffSettings(module_name)
+function KineticTrackerCore:SaveBuffSettings(module_id)
 	-- gather all buffs from the specified module
 	-- and save them all in the settings file dedicated to that module;
 	-- ignore buffs from other modules or they will clog up the settings file and cause data duplication problems
-	local module_data = self._buff_modules[module_name]
+	local module_data = self._buff_modules[module_id]
 	local buff_settings = {
 		selected_language = module_data.selected_l10n_file,
 		buffs = {}
 	}
 	for buff_id,data in pairs(self.buff_settings) do
-		if data.module_id == module_name then
-			buff_settings.buffs[buff_id] = data
+		if data.module_id == module_id then
+			local _data = table.deep_map_copy(data)
+			_data.module_id = nil -- don't need to save this, it's redundant when the module id is implicit in the file
+			buff_settings.buffs[buff_id] = _data
 		end
 	end
 	
-	local save_path = self._save_path_base .. string.gsub(KineticTrackerCore._save_path_buff_template,"$module",module_name)
+	local save_path = self._save_path_base .. string.gsub(KineticTrackerCore._save_path_buff_template,"$module",module_id)
 	local file = io.open(save_path,"w+")
 	if file then
 		file:write(json.encode(buff_settings))
@@ -556,9 +560,9 @@ function KineticTrackerCore:SaveBuffSettings(module_name)
 	end
 end
 
-function KineticTrackerCore:LoadBuffSettings(module_name)
+function KineticTrackerCore:LoadBuffSettings(module_id)
 	local success,err = blt.pcall(function() 
-		local save_path = self._save_path_base .. string.gsub(KineticTrackerCore._save_path_buff_template,"$module",module_name)
+		local save_path = self._save_path_base .. string.gsub(KineticTrackerCore._save_path_buff_template,"$module",module_id)
 		local file = io.open(save_path, "r")
 		if file then
 			local serialized_data = json.decode(file:read("*all"))
@@ -566,15 +570,15 @@ function KineticTrackerCore:LoadBuffSettings(module_name)
 			
 			if serialized_data.buffs then
 				for buff_id, buff_data in pairs(serialized_data.buffs) do
-					buff_data.module_id = buff_data.module_id or module_name
 					self.buff_settings[buff_id] = buff_data
+					buff_data.module_id = module_id
 				end
 			end
 			if serialized_data.selected_language then
-				self._buff_modules[module_name].selected_l10n_file = serialized_data.selected_language
+				self._buff_modules[module_id].selected_l10n_file = serialized_data.selected_language
 			end
 		else
-			self:SaveBuffSettings(module_name)
+			self:SaveBuffSettings(module_id)
 		end
 	end)
 	if not success then
@@ -590,9 +594,9 @@ function KineticTrackerCore:ChangeBuffSetting(buff_name,setting_id,value)
 end
 
 -- recreate affected buffs or previews here
-function KineticTrackerCore:OnBuffSettingsChanged(buff_name)
+function KineticTrackerCore:OnBuffSettingsChanged(buff_name,force_recreate)
 	-- needs to update both the preview event handler and the regular event handler
-	self:CreateBuffPreview(buff_name)
+	self:CreateBuffPreview(buff_name,nil,force_recreate)
 end
 
 -- since buff behavior can theoretically be entirely different between overhauls
@@ -630,26 +634,44 @@ function KineticTrackerCore:GenerateBuffSettings(buff_tweakdata,module_id)
 			set_default_value(buff_setting,buff_data,"enabled")
 			
 			if buff_data.show_value then 
-				buff_setting.value_inherit_global = buff_data.menu_options.value_inherit_global
-			
-				set_default_value(buff_setting,buff_data,"value_threshold_lower")
-				set_default_value(buff_setting,buff_data,"value_threshold_upper")
-				
+				buff_setting.use_value_color_override = buff_data.menu_options.use_value_color_override and true or false
 				set_default_value(buff_setting,buff_data,"buff_color_value_normal")
-				set_default_value(buff_setting,buff_data,"buff_color_value_full")
+				if buff_data.menu_options.value_threshold_upper then
+					assert(type(buff_data.menu_options.value_threshold_upper) == "table",string.format("KineticTrackerCore: Invalid value_threshold_upper, module [%s], buff_id [%s]: Must be table",module_id,buff_id))
+					set_default_value(buff_setting,buff_data,"buff_color_value_full")
+					set_default_value(buff_setting,buff_data,"value_threshold_upper") -- minimum for value to use "full" color
+				end
+				if buff_data.menu_options.value_threshold_lower then
+					assert(type(buff_data.menu_options.value_threshold_lower) == "table",string.format("KineticTrackerCore: Invalid value_threshold_lower, module [%s], buff_id [%s]: Must be table",module_id,buff_id))
+					set_default_value(buff_setting,buff_data,"value_threshold_lower") -- minimum for value to show up
+				end
+				
+				
 			end
 			
 			if buff_data.show_timer then
 				set_default_value(buff_setting,buff_data,"timer_enabled")
-				buff_setting.timer_inherit_global = (buff_data.menu_options.timer_inherit_global == nil and true) or buff_data.menu_options.timer_inherit_global
+				buff_setting.use_timer_override = buff_data.menu_options.use_timer_override and true or false -- override global timer settings
+				if buff_data.is_cooldown then
+					buff_setting.buff_color_timer_normal = default_settings.buff_color_timer_cooldown
+				else
+					buff_setting.buff_color_timer_normal = default_settings.buff_color_timer_normal
+				end
+				
+			
+				buff_setting.use_timer_override = buff_data.menu_options.use_timer_override and true or false -- override global timer settings
 				set_default_value(buff_setting,buff_data,"timer_minutes_display")
 				set_default_value(buff_setting,buff_data,"timer_precision_places")
 				set_default_value(buff_setting,buff_data,"timer_precision_threshold")
+				
 				set_default_value(buff_setting,buff_data,"timer_flashing_mode")
-				set_default_value(buff_setting,buff_data,"timer_flashing_threshold")
+				
+				if buff_data.menu_options.timer_flashing_threshold then
+					assert(type(buff_data.menu_options.timer_flashing_threshold) == "table",string.format("KineticTrackerCore: Invalid timer_flashing_threshold, module [%s], buff_id [%s]: Must be table",module_id,buff_id))
+					set_default_value(buff_setting,buff_data,"timer_flashing_threshold")
+				end
 				set_default_value(buff_setting,buff_data,"timer_flashing_speed")
-				set_default_value(buff_setting,buff_data,"buff_color_timer_normal")
-				set_default_value(buff_setting,buff_data,"buff_color_timer_cooldown")
+				
 			end
 			
 			buff_settings[buff_id] = buff_setting
@@ -682,6 +704,26 @@ function KineticTrackerCore:SetColorPickerPalettes(palettes)
 	for k,color in pairs(palettes) do
 		self.settings.palettes[k] = tonumber("0x" .. color_str)
 	end
+end
+
+
+function KineticTrackerCore:callback_on_colorpicker_created(colorpicker_menu)
+	self._colorpicker = colorpicker_menu
+end
+
+function KineticTrackerCore:callback_on_colorpicker_selected(colorpicker_menu)
+	--edit buff preview
+end
+
+function KineticTrackerCore:callback_on_colorpicker_confirmed(colorpicker_menu)
+	--edit buff preview, save settings
+end
+
+function KineticTrackerCore:callback_on_colorpicker_save_palettes(palettes)
+	for i,col_str in pairs(palettes) do 
+		self.settings.palettes[i] = col_str
+	end
+	self:SaveSettings()
 end
 
 
@@ -723,7 +765,7 @@ function KineticTrackerCore:Setup()
 	local BuffManager = self:require("classes/BuffManager")
 	
 	local event_handler = BuffManager:new({
-		settings = self.settings,
+		user_settings = self.settings,
 		buff_settings = self.buff_settings,
 		tweakdata = self._buff_tweakdata,
 		handler_classes = self._buff_handlers,
@@ -746,7 +788,7 @@ function KineticTrackerCore:Setup()
 	,true,false,false)
 	
 	self._preview_event_handler = BuffManager:new({
-		settings = self.settings,
+		user_settings = self.settings,
 		buff_settings = self.buff_settings,
 		tweakdata = self._buff_tweakdata,
 		handler_classes = self._buff_handlers,
@@ -1349,7 +1391,7 @@ function KineticTrackerCore:callback_on_buffmenu_focus_changed(buff_id,menucallb
 end
 
 
-function KineticTrackerCore:CreateBuffPreview(buff_id,peer_id)
+function KineticTrackerCore:CreateBuffPreview(buff_id,peer_id,force_recreate)
 	if self._preview_event_handler then
 		local settings = self.settings
 		local buff_tweakdata = self._buff_tweakdata[buff_id]
@@ -1374,7 +1416,7 @@ function KineticTrackerCore:CreateBuffPreview(buff_id,peer_id)
 		end
 		-- if self._preview_event_handler:GetBuff(buff_id,peer_id) then end
 		
-		self._preview_event_handler:AddBuff(
+		local new_buff = self._preview_event_handler:AddBuff(
 			buff_id,
 			{
 				value = preview_values.value,
@@ -1386,6 +1428,15 @@ function KineticTrackerCore:CreateBuffPreview(buff_id,peer_id)
 			false,
 			peer_id or preview_values.peer_id
 		)
+		
+		if force_recreate and not new_buff then
+			-- if buff already existed, recreate it to reflect a change in color
+			local buff = self._preview_event_handler:GetBuff(buff_id,peer_id)
+			if buff then
+				buff:recreate_gui(1) -- todo get style index
+			end
+		end
+		
 	end
 end
 

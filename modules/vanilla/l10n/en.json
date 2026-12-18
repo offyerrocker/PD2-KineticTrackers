@@ -30,54 +30,16 @@
 	"menu_kitr_buff_inspire_aced_cooldown_desc" : "Cooldown timer for long distance revives",
 	"menu_kitr_buff_combat_medic_desc" : "Damage resistance during/after reviving",
 	
-	"menu_kitr_buff_option_generic_toggle_enabled_title" : "Enabled",
-	"menu_kitr_buff_option_generic_toggle_enabled_desc" : "If enabled, this buff can visually appear on your buff tracker.",
-	"menu_kitr_buff_option_generic_toggle_timer_title" : "Show Timer",
-	"menu_kitr_buff_option_generic_toggle_timer_desc" : "If enabled, this buff can display its timer.",
 	
-	"menu_kitr_buff_option_generic_slider_value_threshold_title" : "Minimum Value",
-	"menu_kitr_buff_option_generic_slider_value_threshold_desc" : "The buff will only display if above this value",
+	"kitr_buff_hacker_pecm_jammer_title" : "Pocket ECM Jammer",
+	"kitr_buff_hacker_pecm_feedback_title" : "Pocket ECM Feedback",
 	
-	"menu_kitr_buff_option_generic_multiplechoice_timer_display_minutes_title" : "Time Display",
-	"menu_kitr_buff_option_generic_multiplechoice_timer_display_minutes_desc" : "Change how buff timers are displayed",
+	"kitr_buff_ecm_jammer_title" : "ECM Jammer",
+	"kitr_buff_ecm_feedback_title" : "ECM Feedback",
 	
-	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_title" : "Timer Precision Threshold",
-	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_desc" : "Choose when to show decimal precision for timers",
-	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_never" : "Never",
-	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_three" : "< 3s",
-	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_five" : "< 5s",
-	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_ten" : "< 10s",
-	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_always" : "Always",
+	"kitr_buff_copycat_primarykills_title" : "Tactical Reload (Primary Kills)",
+	"kitr_buff_copycat_secondarykills_title" : "Tactical Reload (Secondary Kills)",
 	
-	"menu_kitr_buff_option_generic_toggle_inherit_global_timer_settings_title" : "Inherit global settings",
-	"menu_kitr_buff_option_generic_toggle_inherit_global_timer_settings_desc" : "If enabled, the global settings will be used instead of the below settings.",
-	
-	"menu_kitr_buff_option_generic_colorpicker_set_buff_value_full_title" : "Set text color (Full)",
-	"menu_kitr_buff_option_generic_colorpicker_set_buff_value_full_desc" : "The stack/value counter will be this color when at or above the maximum/threshold.",
-	"menu_kitr_buff_option_generic_colorpicker_set_buff_value_normal_title" : "Set text color (Normal)",
-	"menu_kitr_buff_option_generic_colorpicker_set_buff_value_normal_desc" : "The stack/value counter will be this color when below the maximum/threshold.",
-	
-	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_title" : "Decimal Precision",
-	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_desc" : "Choose how many decimal places of time to show",
-	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_zero" : "0 (Integer)",
-	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_one" : "1",
-	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_two" : "2",
-	
-	"menu_kitr_timer_flashing_mode_below_threshold" : "When Below Threshold",
-	"menu_kitr_timer_flashing_mode_always" : "Always Flash",
-	"menu_kitr_timer_flashing_mode_never" : "Never Flash",
-	
-	"menu_kitr_timer_display_minutes" : "Seconds Only",
-	"menu_kitr_timer_display_seconds" : "Minutes and Seconds",
-	
-	"menu_kitr_buff_option_generic_multiplechoice_timer_flashing_mode_title" : "Timer Flashing",
-	"menu_kitr_buff_option_generic_multiplechoice_timer_flashing_mode_desc" : "Change if/when the buff should flash.",
-	
-	"menu_kitr_buff_option_generic_multiplechoice_timer_flashing_speed_title" : "Buff Flashing Speed",
-	"menu_kitr_buff_option_generic_multiplechoice_timer_flashing_speed_desc" : "Change how fast the buff flashes",
-	
-	"menu_kitr_buff_option_generic_multiplechoice_timer_flashing_threshold_title" : "Buff Flashing Threshold",
-	"menu_kitr_buff_option_generic_multiplechoice_timer_flashing_threshold_desc" : "Set the timer threshold below which the buff will flash",
 	
 	
 	"menu_kitr_buff_option_generic_button_set_color_title" : "Customize Color...",
@@ -106,19 +68,6 @@
 	"menu_kitr_bottom" : "Bottom",
 	"menu_kitr_center" : "Center",
 	
-	"menu_kitr_preview_buff_title" : "PREVIEW",
 	
-	
-	"menu_kitr_missing_dependency_colorpicker_title" : "Missing Color Picker Dependency"
-	"menu_kitr_missing_dependency_colorpicker_desc" : "You must have Color Picker installed to use this feature. Get it here: https://modwork.shop/29641",
-	
-	"kitr_buff_hacker_pecm_jammer_title" : "Pocket ECM Jammer",
-	"kitr_buff_hacker_pecm_feedback_title" : "Pocket ECM Feedback",
-	
-	"kitr_buff_ecm_jammer_title" : "ECM Jammer",
-	"kitr_buff_ecm_feedback_title" : "ECM Feedback",
-	
-	"kitr_buff_copycat_primarykills_title" : "Tactical Reload (Primary Kills)",
-	"kitr_buff_copycat_secondarykills_title" : "Tactical Reload (Secondary Kills)"
 	
 }

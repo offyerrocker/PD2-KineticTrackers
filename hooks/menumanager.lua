@@ -144,7 +144,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 				local submenu_option_items = {}
 				
 				
-				--insert "text" via disabled button
+				-- insert button for "header" (unclickable)
 				do
 					local option_id = menu_id .. "_header_label"
 					table.insert(submenu_option_items,1,{
@@ -158,7 +158,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 					--callback not necessary
 				end
 				
-				--insert buff main enabled toggle
+				-- insert toggle for buff enabled
 				do 
 					local var_name = "enabled"
 					local option_id = menu_id .. "_toggle_enabled"
@@ -181,28 +181,26 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 				end
 
 				if buff_data.show_value then
-				
-					--insert value threshold check
+					
+					-- insert slider for value lower threshold check
 					do
-						local var_name = "value_upper_threshold"
+						--todo this needs a better indication of when there is a display value
+						local var_name = "value_threshold_lower"
 						local buff_menu_option = buff_menu_options[var_name]
 						if buff_menu_option then
-							if type(buff_menu_option) ~= "table" then
-								buff_menu_option = DEFAULT_SLIDER_PARAMS
-							end
-							local option_id = menu_id .. "_value_threshold"
+							local option_id = menu_id .. "_value_threshold_lower"
 							local callback_name = "callback_" .. option_id
 							MenuCallbackHandler[callback_name] = function(self,item)
 								local item_value = tonumber(item:value())
-								KineticTrackerCore.buff_settings[buff_name][var_name] = item_value
+								KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
 								KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
 							end
 							
 							table.insert(submenu_option_items,1,{
 								type = "slider",
 								id = option_id,
-								title = "menu_kitr_buff_option_generic_slider_value_threshold_title",
-								desc = "menu_kitr_buff_option_generic_slider_value_threshold_desc",
+								title = "menu_kitr_buff_option_generic_slider_value_threshold_lower_title",
+								desc = "menu_kitr_buff_option_generic_slider_value_threshold_lower_desc",
 								callback = callback_name,
 								value = buff_display_setting[var_name],
 								min = buff_menu_option.min or 0,
@@ -216,7 +214,62 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 						end
 					end
 					
-					do 
+					
+					-- insert slider for value upper threshold check
+					do
+						local var_name = "value_threshold_upper"
+						local buff_menu_option = buff_menu_options[var_name]
+						if buff_menu_option then
+							local option_id = menu_id .. "_value_threshold"
+							local callback_name = "callback_" .. option_id
+							MenuCallbackHandler[callback_name] = function(self,item)
+								local item_value = tonumber(item:value())
+								KineticTrackerCore.buff_settings[buff_name][var_name] = item_value
+								KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
+							end
+							
+							table.insert(submenu_option_items,1,{
+								type = "slider",
+								id = option_id,
+								title = "menu_kitr_buff_option_generic_slider_value_threshold_upper_title",
+								desc = "menu_kitr_buff_option_generic_slider_value_threshold_upper_desc",
+								callback = callback_name,
+								value = buff_display_setting[var_name],
+								min = buff_menu_option.min or 0,
+								max = buff_menu_option.max or 1,
+								step = buff_menu_option.step or 0.1,
+								show_value = true,
+								menu_id = parent_menu_id
+							})
+							--insert value display options?
+							--stack, mul, or other
+						end
+					end
+					
+					-- insert toggle for color override check
+					do
+						local var_name = "use_value_color_override"
+						local option_id = menu_id .. "_use_value_color_override"
+						local callback_name = "callback_" .. option_id
+						
+						MenuCallbackHandler[callback_name] = function(self,item)
+							local item_value = item:value() == "on"
+							KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
+							KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
+						end
+						table.insert(submenu_option_items,1,{
+							type = "toggle",
+							id = option_id,
+							title = "menu_kitr_buff_option_generic_toggle_value_color_override_enabled_title",
+							desc = "menu_kitr_buff_option_generic_toggle_value_color_override_enabled_desc",
+							callback = callback_name,
+							value = buff_display_setting[var_name],
+							menu_id = parent_menu_id
+						})
+					end
+					
+					-- insert button for colorpicker normal value color
+					do
 						local var_name = "buff_color_value_normal"
 						local option_id = menu_id .. "_set_buff_color_value_normal"
 						local callback_name = "callback_" .. option_id
@@ -235,7 +288,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 											end
 										end,
 										changed_callback = function(color)
-											KineticTrackerCore:OnBuffSettingsChanged(buff_name)
+											KineticTrackerCore:OnBuffSettingsChanged(buff_name,true)
 										end
 									})
 								end
@@ -253,10 +306,10 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 							menu_id = parent_menu_id
 						})
 					end
-						
-					-- buff value full
-					-- only show if there is an upper threshold setting (representing the fact that the value has a meaningful upper limit)
+					
+					-- insert button for colorpicker full value color
 					if buff_display_setting.value_threshold_upper then
+						-- only show if there is an upper threshold setting (representing the fact that the value has a meaningful upper limit)
 						local var_name = "buff_color_value_full"
 						local option_id = menu_id .. "_set_buff_color_value_full"
 						local callback_name = "callback_" .. option_id
@@ -275,7 +328,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 											end
 										end,
 										changed_callback = function(color)
-											KineticTrackerCore:OnBuffSettingsChanged(buff_name)
+											KineticTrackerCore:OnBuffSettingsChanged(buff_name,true)
 										end
 									})
 								end
@@ -294,49 +347,15 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 						})
 					end
 					
-					--insert value threshold check
-					do
-						--todo this needs a better indication of when there is a display value
-						local var_name = "value_threshold_lower"
-						local buff_menu_option = buff_menu_options[var_name]
-						if buff_menu_option then
-							if type(buff_menu_option) ~= "table" then
-								buff_menu_option = DEFAULT_SLIDER_PARAMS
-							end
-							local option_id = menu_id .. "_value_threshold_lower"
-							local callback_name = "callback_" .. option_id
-							MenuCallbackHandler[callback_name] = function(self,item)
-								local item_value = tonumber(item:value())
-								KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
-								KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
-							end
-							
-							table.insert(submenu_option_items,1,{
-								type = "slider",
-								id = option_id,
-								title = "menu_kitr_buff_option_generic_slider_value_threshold_title",
-								desc = "menu_kitr_buff_option_generic_slider_value_threshold_desc",
-								callback = callback_name,
-								value = buff_display_setting[var_name],
-								min = buff_menu_option.min or 0,
-								max = buff_menu_option.max or 1,
-								step = buff_menu_option.step or 0.1,
-								show_value = true,
-								menu_id = parent_menu_id
-							})
-							--insert value display options?
-							--stack, mul, or other
-						end
-					end
 				end
 				
 				
+				-- timer display options
 				if buff_data.show_timer then 
-					--insert timer display options
-					--insert flashing option?
+					-- todo flashing option?
 
 					
-					--insert timer enabled toggle
+					-- insert toggle for timer enabled
 					do 
 						local var_name = "timer_enabled"
 						local option_id = menu_id .. "_timer_enabled"
@@ -364,10 +383,12 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 						menu_id = parent_menu_id
 					})
 					
-					-- insert inherit global toggle
+					-- insert toggle for override timer format
+					-- TODO this should enable/disable the other time options:
+					-- format, precision, precision threshold, flashing mode, flashing threshold, flashing speed
 					do 
-						local var_name = "timer_inherit_global"
-						local option_id = menu_id .. "_timer_inherit_global"
+						local var_name = "use_timer_override"
+						local option_id = menu_id .. "_timer_override"
 						local callback_name = "callback_" .. option_id
 						MenuCallbackHandler[callback_name] = function(self,item)
 							local item_value = item:value() == "on"
@@ -377,14 +398,13 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 						table.insert(submenu_option_items,1,{
 							type = "toggle",
 							id = option_id,
-							title = "menu_kitr_buff_option_generic_toggle_inherit_global_timer_settings_title",
-							desc = "menu_kitr_buff_option_generic_toggle_inherit_global_timer_settings_desc",
+							title = "menu_kitr_buff_option_generic_toggle_timer_override_enabled_title",
+							desc = "menu_kitr_buff_option_generic_toggle_timer_override_enabled_desc",
 							callback = callback_name,
 							value = buff_display_setting[var_name],
 							menu_id = parent_menu_id
 						})
 					end
-					
 					
 					--insert timer format
 					do 
@@ -412,7 +432,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 						})
 					end
 
-					--insert timer precision
+					--insert timer normal precision
 					do 
 						local var_name = "timer_precision_places"
 						local option_id = menu_id .. "_timer_precision_places"
@@ -471,7 +491,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 					table.insert(submenu_option_items,1,{
 						type = "divider",
 						id = menu_id .. "_divider_2",
-						size = 12,
+						size = 6,
 						menu_id = parent_menu_id
 					})
 					
@@ -507,9 +527,6 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 						local var_name = "timer_flashing_threshold"
 						local buff_menu_option = buff_menu_options[var_name]
 						if buff_menu_option then
-							if type(buff_menu_option) ~= "table" then
-								buff_menu_option = DEFAULT_SLIDER_PARAMS
-							end
 							local option_id = menu_id .. "_timer_flashing_threshold"
 							local callback_name = "callback_" .. option_id
 							MenuCallbackHandler[callback_name] = function(self,item)
@@ -566,6 +583,46 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 							})
 						end
 					end
+					
+					-- insert button for colorpicker timer color
+					do
+						local var_name = "buff_color_timer_normal"
+						local option_id = menu_id .. "_set_buff_color_timer_normal"
+						local callback_name = "callback_" .. option_id
+						MenuCallbackHandler[callback_name] = function(self,item)
+							if ColorPicker then 
+								if KineticTrackerCore._colorpicker then 
+									KineticTrackerCore._colorpicker:Show({
+										color = KineticTrackerCore.decimal_to_color(KineticTrackerCore.buff_settings[buff_name][var_name]),
+										done_callback = function(color,palettes,success)
+											if success then
+												KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,KineticTrackerCore.color_to_decimal(color))
+												
+												KineticTrackerCore:SetPaletteCodes(palettes)
+												KineticTrackerCore:SaveSettings()
+												KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
+											end
+										end,
+										changed_callback = function(color)
+											KineticTrackerCore:OnBuffSettingsChanged(buff_name,true)
+										end
+									})
+								end
+							else
+								KineticTrackerCore:callback_show_dialogue_missing_colorpicker()
+							end
+						end
+						
+						table.insert(submenu_option_items,1,{
+							type = "button",
+							id = option_id,
+							title = "menu_kitr_buff_option_generic_colorpicker_set_buff_timer_normal_title",
+							desc = "menu_kitr_buff_option_generic_colorpicker_set_buff_timer_normal_desc",
+							callback = callback_name,
+							menu_id = parent_menu_id
+						})
+					end
+					
 				end
 				
 				for i,submenu_option_data in ipairs(submenu_option_items) do 
@@ -611,6 +668,10 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 	end
 	
 	
+	
+	
+	----------------------------------------------------------------------------------------------
+	-- language settings below
 	local selected_index,_ = KineticTrackerCore:GetMainLanguageFiles()
 	
 	local lang_items = {}
@@ -626,7 +687,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 		items = lang_items,
 		value = selected_index or 1,
 		menu_id = "menu_kitr_language",
-		priority = 1
+		priority = 2
 	})
 	MenuCallbackHandler.callback_kitr_language_selection = function(self,item)
 		local lang_index = tonumber(item:value())

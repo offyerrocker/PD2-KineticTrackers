@@ -121,10 +121,12 @@ function BuffHandlerBase:update(t,dt,chk_poll)
 	end
 	
 	if self._buff_tweakdata.show_value then
-		local at_min = self:is_value_at_threshold_minimum()
-		if self:visible() ~= at_min then
-			self:set_visible(at_min)
-			return self._manager.BUFF_STATES.CHANGE
+		if self._buff_settings.value_threshold_lower then
+			local at_min = self:is_value_at_threshold_minimum()
+			if self:visible() ~= at_min then
+				self:set_visible(at_min)
+				return self._manager.BUFF_STATES.CHANGE
+			end
 		end
 	end
 	
@@ -148,7 +150,7 @@ function BuffHandlerBase:is_value_at_threshold_maximum()
 	local display_settings = self._buff_settings
 	return
 		value and type(value) == "number"
-		and (not display_settings.value_threshold_upper or value >= display_settings.value_threshold_upper)
+		and (display_settings.value_threshold_upper and value >= display_settings.value_threshold_upper)
 end
 
 function BuffHandlerBase:is_value_at_threshold_minimum()
@@ -156,7 +158,7 @@ function BuffHandlerBase:is_value_at_threshold_minimum()
 	local display_settings = self._buff_settings
 	return
 		value and type(value) == "number"
-		and (not display_settings.value_threshold_lower or value > display_settings.value_threshold_lower)
+		and (display_settings.value_threshold_lower and value > display_settings.value_threshold_lower)
 end
 
 -- called on change in value, or when timer reaches 0;
@@ -218,14 +220,14 @@ function BuffHandlerBase:generate_timer_display_callback()
 	local user_settings = self._user_settings
 	local precision,precision_threshold,show_minutes
 	
-	if buff_settings.timer_inherit_global then
-		precision = self.TIMER_SETTING_PRECISION_PLACES_LOOKUP[user_settings.global_timer_precision_places or 0] or 0
-		precision_threshold = self.TIMER_SETTING_PRECISION_THRESHOLD_LOOKUP[user_settings.global_timer_precision_threshold or 0] or 0
-		show_minutes = user_settings.global_timer_minutes_display == 2
-	else
+	if buff_settings.use_timer_override then
 		precision = self.TIMER_SETTING_PRECISION_PLACES_LOOKUP[buff_settings.timer_precision_places or 0] or 0
 		precision_threshold = self.TIMER_SETTING_PRECISION_THRESHOLD_LOOKUP[buff_settings.timer_precision_threshold or 0] or 0
 		show_minutes = buff_settings.timer_minutes_display == 2
+	else
+		precision = self.TIMER_SETTING_PRECISION_PLACES_LOOKUP[user_settings.global_timer_precision_places or 0] or 0
+		precision_threshold = self.TIMER_SETTING_PRECISION_THRESHOLD_LOOKUP[user_settings.global_timer_precision_threshold or 0] or 0
+		show_minutes = user_settings.global_timer_minutes_display == 2
 	end
 	
 	local _seconds_format = ".%0" .. string.format("%i",precision) .."i"
@@ -271,11 +273,20 @@ end
 -- returns Color
 function BuffHandlerBase:get_value_display_color(value)
 	if not self._buff_tweakdata.show_value then return end
+	
 	local color_dec
-	if self:is_value_at_threshold_maximum() then
-		color_dec = self._buff_settings.buff_color_value_full
+	if self._buff_settings.use_value_color_override then -- overrides global settings
+		if self:is_value_at_threshold_maximum() then
+			color_dec = self._buff_settings.buff_color_value_full
+		else
+			color_dec = self._buff_settings.buff_color_value_normal
+		end
 	else
-		color_dec = self._buff_settings.buff_color_value_normal
+		if self:is_value_at_threshold_maximum() then
+			color_dec = self._user_settings.buff_color_value_full
+		else
+			color_dec = self._user_settings.buff_color_value_normal
+		end
 	end
 	return self.decimal_to_color(color_dec)
 end
@@ -284,10 +295,10 @@ end
 function BuffHandlerBase:get_timer_display_color(n)
 	if not self._buff_tweakdata.show_timer then return end
 	local color_dec
-	if self._buff_tweakdata.is_cooldown then
-		color_dec = self._buff_settings.buff_color_timer_cooldown
+	if self._buff_settings.use_timer_override then
+		color_dec = self._buff_settings.buff_color_value_normal
 	else	
-		color_dec = self._buff_settings.buff_color_timer_normal
+		color_dec = self._user_settings.buff_color_value_normal
 	end
 	return self.decimal_to_color(color_dec)
 end

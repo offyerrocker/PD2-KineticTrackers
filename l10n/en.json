@@ -12,6 +12,10 @@
 	"menu_kitr_buff_generic_aced_suffix" : "Aced",
 	"menu_kitr_buff_generic_basic_suffix" : "Basic",
 	
+	"menu_kitr_missing_dependency_colorpicker_title" : "Missing Dependency",
+	"menu_kitr_missing_dependency_colorpicker_desc" : "You must have Color Picker installed to use this feature. Get it here: https://modworkshop.net/mod/29641",
+	
+	"menu_kitr_preview_buff_title" : "PREVIEW",
 	"menu_kitr_toggle_customize_hud_title" : "Toggle Customize HUD Mode",
 	"menu_kitr_toggle_customize_hud_desc" : "Lets you click and drag to move/resize buff elements.",
 	
@@ -35,5 +39,65 @@
 	"menu_kitr_buff_category_perk_desc" : "Edit Perk Deck Options",
 	"menu_kitr_buff_category_perkdeck_generic_desc" : "Edit the buffs from this perk deck",
 
-	"menu_kitr_buff_entry_generic_desc" : "Edit how this buff displays"
+	"menu_kitr_buff_entry_generic_desc" : "Edit how this buff displays",
+	
+	"menu_kitr_buff_option_generic_toggle_enabled_title" : "Enabled",
+	"menu_kitr_buff_option_generic_toggle_enabled_desc" : "If enabled, this buff can appear on your buff tracker.",
+	
+	"menu_kitr_buff_option_generic_slider_value_threshold_lower_title" : "Visibility Threshold",
+	"menu_kitr_buff_option_generic_slider_value_threshold_lower_desc" : "The buff will only display if above this value",
+	
+	"menu_kitr_buff_option_generic_slider_value_threshold_upper_title" : "Highlight Threshold",
+	"menu_kitr_buff_option_generic_slider_value_threshold_upper_desc" : "The color of the buff's \"value\" text will change when above this threshold.",
+	
+	"menu_kitr_buff_option_generic_toggle_value_color_override_enabled_title" : "Override global value settings",
+	"menu_kitr_buff_option_generic_toggle_value_color_override_enabled_desc" : "If enabled, allows you to change the color settings for this buff.\nIf disabled, uses your global value color setting instead.",
+	
+	"menu_kitr_buff_option_generic_colorpicker_set_buff_value_normal_title" : "Set text color (Normal)",
+	"menu_kitr_buff_option_generic_colorpicker_set_buff_value_normal_desc" : "The stack/value counter will be this color under normal circumstances.",
+	"menu_kitr_buff_option_generic_colorpicker_set_buff_value_full_title" : "Set text color (Highlight)",
+	"menu_kitr_buff_option_generic_colorpicker_set_buff_value_full_desc" : "The stack/value counter will be this color when at or above the maximum/threshold.",
+	
+	"menu_kitr_buff_option_generic_toggle_timer_title" : "Show Timer",
+	"menu_kitr_buff_option_generic_toggle_timer_desc" : "If enabled, this buff can display its timer.",
+	
+	"menu_kitr_buff_option_generic_toggle_timer_override_enabled_title" : "Override global timer settings",
+	"menu_kitr_buff_option_generic_toggle_timer_override_enabled_desc" : "If enabled, allows you to change the timer display settings for this buff.\nIf disabled, uses your global timer settings instead.",
+	
+	"menu_kitr_buff_option_generic_multiplechoice_timer_display_minutes_title" : "Time Display",
+	"menu_kitr_buff_option_generic_multiplechoice_timer_display_minutes_desc" : "Change how buff timers are displayed",
+	"menu_kitr_timer_display_minutes" : "Seconds Only",
+	"menu_kitr_timer_display_seconds" : "Minutes and Seconds",
+	
+	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_title" : "Decimal Precision",
+	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_desc" : "Choose how many decimal places of time to show",
+	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_zero" : "0 (Integer)",
+	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_one" : "1",
+	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_two" : "2",
+	
+	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_title" : "Timer Precision Threshold",
+	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_desc" : "Choose when to show decimal precision for timers",
+	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_never" : "Never",
+	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_three" : "< 3s",
+	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_five" : "< 5s",
+	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_ten" : "< 10s",
+	"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_always" : "Always",
+	
+	"menu_kitr_buff_option_generic_multiplechoice_timer_flashing_mode_title" : "Timer Flashing",
+	"menu_kitr_buff_option_generic_multiplechoice_timer_flashing_mode_desc" : "Change if/when the buff should flash.",
+	
+	"menu_kitr_timer_flashing_mode_below_threshold" : "When Below Threshold",
+	"menu_kitr_timer_flashing_mode_always" : "Always Flash",
+	"menu_kitr_timer_flashing_mode_never" : "Never Flash",
+	
+	"menu_kitr_buff_option_generic_multiplechoice_timer_flashing_threshold_title" : "Buff Flashing Threshold",
+	"menu_kitr_buff_option_generic_multiplechoice_timer_flashing_threshold_desc" : "Set the timer threshold below which the buff will flash",
+	
+	"menu_kitr_buff_option_generic_multiplechoice_timer_flashing_speed_title" : "Buff Flashing Speed",
+	"menu_kitr_buff_option_generic_multiplechoice_timer_flashing_speed_desc" : "Change how fast the buff flashes",
+	
+	"menu_kitr_buff_option_generic_colorpicker_set_buff_timer_normal_title" : "Timer Color",
+	"menu_kitr_buff_option_generic_colorpicker_set_buff_timer_normal_desc" : "Set the color of the timer text."
+	
+	
 }

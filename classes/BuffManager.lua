@@ -30,7 +30,7 @@ BuffManager.BUFF_STATES = {
 function BuffManager:init(params)
 	
 	-- general user settings
-	self._settings = params.settings
+	self._settings = params.user_settings
 	
 	-- buff-specific settings
 	self._buff_settings = params.buff_settings
@@ -601,20 +601,9 @@ end
 
 -- Cooldown upgrade events
 
--- i'm not sure where this one would ever be used, so it's commented out
 function BuffManager:on_aquire_cooldown_upgrade(pm,upgrade) -- upgrade is a table
-	self:Print("Hey wow this was actually used for something! on_aquire_cooldown_upgrade",upgrade.category,upgrade.upgrade)
---[[
-	local buff_id = self:GetBuffIdFromCooldownUpgrade(upgrade.category,upgrade.upgrade)
-	if buff_id then
-		local data = managers.player:upgrade_value("cooldown", "long_dis_revive", 0)
-		if data and data ~= 0 then
-			local value = data[1]
-			local total_t = data[2]
-			self:AddBuff(buff_id,{value=value,end_t = expire_t,total_t = total_t})
-		end
-	end
-	--]]
+	-- used when acquiring the skill from the skill tree (or loading a skill loadout from save file);
+	-- not very useful for the buff tracker
 end
 
 function BuffManager:on_unaquire_cooldown_upgrade(pm,upgrade) -- upgrade is a table
