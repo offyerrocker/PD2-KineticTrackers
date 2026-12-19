@@ -812,14 +812,17 @@ Hooks:Add("MenuManagerBuildCustomMenus", "MenuManagerBuildCustomMenus_KineticTra
 		end
 	end
 	
-
-	create_menu(nil,KineticTrackerCore.menu_data.menus.main)
-	create_menu(nil,KineticTrackerCore.menu_data.menus.language)
-	create_menu(nil,KineticTrackerCore.menu_data.menus.appearance)
-	create_menu(nil,KineticTrackerCore.menu_data.menus.buffs)
-	create_menu(nil,KineticTrackerCore.menu_data.menus.general)
-	create_menu(nil,KineticTrackerCore.menu_data.menus.perk)
-	create_menu(nil,KineticTrackerCore.menu_data.menus.skill)
+	
+--	create_menu(nil,KineticTrackerCore.menu_data.menus.main)
+--	create_menu(nil,KineticTrackerCore.menu_data.menus.language)
+--	create_menu(nil,KineticTrackerCore.menu_data.menus.appearance)
+--	create_menu(nil,KineticTrackerCore.menu_data.menus.buffs)
+--	create_menu(nil,KineticTrackerCore.menu_data.menus.perk)
+--	create_menu(nil,KineticTrackerCore.menu_data.menus.skill)
+--	create_menu(nil,KineticTrackerCore.menu_data.menus.general)
+	for index,shortname in ipairs(KineticTrackerCore.menu_data.submenu_lookup) do 
+		create_menu(nil,KineticTrackerCore.menu_data.menus[shortname])
+	end
 	
 	for index,shortname in ipairs(KineticTrackerCore.menu_data.perkdeck_lookup) do 
 		local data = KineticTrackerCore.menu_data.menus[shortname]

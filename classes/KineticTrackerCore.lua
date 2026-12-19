@@ -10,10 +10,15 @@ TODO
 
 
 - fix menu option ordering
+- different styles
+	- provide like at least two on launch. ideally maybe three if i can hack it
 - figure out how style addons will work
 - custom menu options, eg. for buffs that should logically be grouped together, eg. "disable x buff when y buff is active"
 
 -- modules:
+	- needs resto mod support
+	- needs tcd mod support
+	
 	KineticTrackerCore:ResetBuffSettings()
 	
 	- module should have:
@@ -22,6 +27,11 @@ TODO
 		- handlers for each buff
 
 
+KNOWN ISSUES
+	- pressing escape to cancel customize dialogue briefly opens and closes the menu
+		- i am probably not going to fix this
+	- technically requires a closedcaption texture asset for the bgbox atlas
+		- i don't really care. my rectangles are squared and not rounded. nothing matters
 
 
 
@@ -154,6 +164,456 @@ KineticTrackerCore._buff_id_lookups = {
 } -- lookup table for event to buff id
 
 KineticTrackerCore._buff_previews = {} -- menu previews 
+
+
+-------------------------------------------------------------
+--********************* Menu Data *********************--
+-------------------------------------------------------------
+
+KineticTrackerCore.menu_data = {
+	menus = {
+		main = {
+			skip_add_menu_item = true,
+			id = "menu_kitr_main",
+			title = "menu_kitr_main_menu_title",
+			desc = "menu_kitr_main_menu_desc",
+			parent = "blt_options",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = nil,
+			subposition = nil
+		},
+		language = {
+			skip_add_menu_item = false,
+			id = "menu_kitr_language",
+			title = "menu_kitr_language_menu_title",
+			desc = "menu_kitr_language_menu_desc",
+			parent = "menu_kitr_main",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = nil,
+			subposition = nil
+		},
+		appearance = {
+			skip_add_menu_item = false,
+			id = "menu_kitr_appearance",
+			title = "menu_kitr_appearance_menu_title",
+			desc = "menu_kitr_appearance_menu_desc",
+			parent = "menu_kitr_main",
+			area_bg = "none",
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = nil,
+			subposition = nil
+		},
+		buffs = {
+			id = "menu_kitr_buffs",
+			title = "menu_kitr_buffs_title",
+			desc = "menu_kitr_buffs_desc",
+			parent = "menu_kitr_main",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = nil,
+			subposition = nil
+		},
+		general = {
+			id = "menu_kitr_buff_category_general",
+			title = "menu_kitr_buff_category_general_title",
+			desc = "menu_kitr_buff_category_general_desc",
+			parent = "menu_kitr_buffs",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = nil,
+			subposition = nil
+		},
+		skill = {
+			id = "menu_kitr_buff_category_skill",
+			title = "menu_kitr_buff_category_skill_title",
+			desc = "menu_kitr_buff_category_skill_desc",
+			parent = "menu_kitr_buffs",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "menu_kitr_buff_category_general",
+			subposition = "after"
+		},
+	--skilltree menus
+		st_mastermind = {
+			id = "menu_kitr_buff_category_skilltree_mastermind",
+			title = "st_menu_mastermind",
+			desc = "menu_kitr_buff_category_skilltree_mastermind_desc",
+			parent = "menu_kitr_buff_category_skill",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = nil,
+			subposition = nil
+		},
+		st_enforcer = {
+			id = "menu_kitr_buff_category_skilltree_enforcer",
+			title = "st_menu_enforcer",
+			desc = "menu_kitr_buff_category_skilltree_enforcer_desc",
+			parent = "menu_kitr_buff_category_skill",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "st_mastermind",
+			subposition = "after"
+		},
+		st_technician = {
+			id = "menu_kitr_buff_category_skilltree_technician",
+			title = "st_menu_technician",
+			desc = "menu_kitr_buff_category_skilltree_technician_desc",
+			parent = "menu_kitr_buff_category_skill",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "st_enforcer",
+			subposition = "after"
+		},
+		st_ghost = {
+			id = "menu_kitr_buff_category_skilltree_ghost",
+			title = "st_menu_ghost",
+			desc = "menu_kitr_buff_category_skilltree_ghost_desc",
+			parent = "menu_kitr_buff_category_skill",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "st_technician",
+			subposition = "after"
+		},
+		st_fugitive = {
+			id = "menu_kitr_buff_category_skilltree_fugitive",
+			title = "st_menu_hoxton_pack",
+			desc = "menu_kitr_buff_category_skilltree_fugitive_desc",
+			parent = "menu_kitr_buff_category_skill",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "st_ghost",
+			subposition = "after"
+		},
+		perk = {
+			id = "menu_kitr_buff_category_perk",
+			title = "menu_kitr_buff_category_perk_title",
+			desc = "menu_kitr_buff_category_perk_desc",
+			parent = "menu_kitr_buffs",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "menu_kitr_buff_category_skill",
+			subposition = "after"
+		},
+		--consolidate all these into the perks menu
+		spec_crewchief = {
+			id = "menu_kitr_buff_category_perkdeck_crew_chief",
+			title = "menu_st_spec_1",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = nil,
+			subposition = nil
+		},
+		spec_muscle = {
+			id = "menu_kitr_buff_category_perkdeck_muscle",
+			title = "menu_st_spec_2",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_crewchief",
+			subposition = "after"
+		},
+		spec_armorer = {
+			id = "menu_kitr_buff_category_perkdeck_armorer",
+			title = "menu_st_spec_3",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_muscle",
+			subposition = "after"
+		},
+		spec_rogue = {
+			id = "menu_kitr_buff_category_perkdeck_rogue",
+			title = "menu_st_spec_4",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_armorer",
+			subposition = "after"
+		},
+		spec_hitman = {
+			id = "menu_kitr_buff_category_perkdeck_hitman",
+			title = "menu_st_spec_5",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_rogue",
+			subposition = "after"
+		}, 
+		spec_crook = { --doesn't have any perks to change
+			disabled = true,
+			id = "menu_kitr_buff_category_perkdeck_crook",
+			title = "menu_st_spec_6",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_hitman",
+			subposition = "after"
+		},
+		spec_burglar = {
+			id = "menu_kitr_buff_category_perkdeck_burglar",
+			title = "menu_st_spec_7",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_crook",
+			subposition = "after"
+		},
+		spec_infiltrator = {
+			id = "menu_kitr_buff_category_perkdeck_infiltrator",
+			title = "menu_st_spec_8",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_burglar",
+			subposition = "after"
+		},
+		spec_sociopath = {
+			id = "menu_kitr_buff_category_perkdeck_sociopath",
+			title = "menu_st_spec_9",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_infiltrator",
+			subposition = "after"
+		},
+		spec_gambler = {
+			id = "menu_kitr_buff_category_perkdeck_gambler",
+			title = "menu_st_spec_10",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_sociopath",
+			subposition = "after"
+		},
+		spec_grinder = {
+			id = "menu_kitr_buff_category_perkdeck_grinder",
+			title = "menu_st_spec_11",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_gambler",
+			subposition = "after"
+		},
+		spec_yakuza = {
+			id = "menu_kitr_buff_category_perkdeck_yakuza",
+			title = "menu_st_spec_12",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_grinder",
+			subposition = "after"
+		},
+		spec_expresident = {
+			id = "menu_kitr_buff_category_perkdeck_expresident",
+			title = "menu_st_spec_13",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_yakuza",
+			subposition = "after"
+		},
+		spec_maniac = {
+			id = "menu_kitr_buff_category_perkdeck_maniac",
+			title = "menu_st_spec_14",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_expresident",
+			subposition = "after"
+		},
+		spec_anarchist = {
+			id = "menu_kitr_buff_category_perkdeck_anarchist",
+			title = "menu_st_spec_15",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_maniac",
+			subposition = "after"
+		},
+		spec_biker = {
+			id = "menu_kitr_buff_category_perkdeck_biker",
+			title = "menu_st_spec_16",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_anarchist",
+			subposition = "after"
+		},
+		spec_kingpin = {
+			id = "menu_kitr_buff_category_perkdeck_kingpin",
+			title = "menu_st_spec_17",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_biker",
+			subposition = "after"
+		},
+		spec_sicario = {
+			id = "menu_kitr_buff_category_perkdeck_sicario",
+			title = "menu_st_spec_18",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_kingpin",
+			subposition = "after"
+		},
+		spec_stoic = {
+			id = "menu_kitr_buff_category_perkdeck_stoic",
+			title = "menu_st_spec_19",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_sicario",
+			subposition = "after"
+		},
+		spec_tagteam = {
+			id = "menu_kitr_buff_category_perkdeck_tagteam",
+			title = "menu_st_spec_20",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_stoic",
+			subposition = "after"
+		},
+		spec_hacker = {
+			id = "menu_kitr_buff_category_perkdeck_hacker",
+			title = "menu_st_spec_21",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_tagteam",
+			subposition = "after"
+		},
+		spec_leech = {
+			id = "menu_kitr_buff_category_perkdeck_leech",
+			title = "menu_st_spec_22",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_hacker",
+			subposition = "after"
+		},
+		spec_copycat = {
+			id = "menu_kitr_buff_category_perkdeck_copycat",
+			title = "menu_st_spec_23",
+			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
+			parent = "menu_kitr_buff_category_perk",
+			area_bg = nil,
+			back_callback_name = nil,
+			focus_changed_callback_name = nil,
+			menu_position = "spec_leech",
+			subposition = "after"
+		}
+	},
+	submenu_lookup = { --ordered; create the menus in this order
+		-- kt menu in mod options
+		"main",
+		
+		-- kt options, parented from main
+		"language",
+		"appearance",
+		"buffs",
+		
+		-- buffs submenu, parented from buffs
+		"skill",
+		"perk",
+		"general" -- localized as misc buffs
+	},
+	skilltree_lookup = { --ordered
+		"st_mastermind",
+		"st_enforcer",
+		"st_technician",
+		"st_ghost",
+		"st_fugitive"
+	},
+	perkdeck_lookup = { --ordered
+		"spec_crewchief",
+		"spec_muscle",
+		"spec_armorer",
+		"spec_rogue",
+		"spec_hitman",
+		"spec_crook",
+		"spec_burglar",
+		"spec_infiltrator",
+		"spec_sociopath",
+		"spec_gambler",
+		"spec_grinder",
+		"spec_yakuza",
+		"spec_expresident",
+		"spec_maniac",
+		"spec_anarchist",
+		"spec_biker",
+		"spec_kingpin",
+		"spec_sicario",
+		"spec_stoic",
+		"spec_tagteam",
+		"spec_hacker",
+		"spec_leech",
+		"spec_copycat"
+	},
+	buffs_lookup = { --indexed by string buff_id; populated on MenuManagerSetupCustomMenus
+	}
+}
+
 
 -- just for reference
 KineticTrackerCore._done_menu_setup = nil -- bool; set to true after menu hooks (and module loading) is done
@@ -872,440 +1332,6 @@ function KineticTrackerCore:callback_show_dialogue_missing_colorpicker()
 	)
 end
 
-
--------------------------------------------------------------
---********************* Menu Data *********************--
--------------------------------------------------------------
-
-KineticTrackerCore.menu_data = {
-	menus = {
-		main = {
-			skip_add_menu_item = true,
-			id = "menu_kitr_main",
-			title = "menu_kitr_main_menu_title",
-			desc = "menu_kitr_main_menu_desc",
-			parent = "blt_options",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = nil,
-			subposition = nil
-		},
-		language = {
-			skip_add_menu_item = false,
-			id = "menu_kitr_language",
-			title = "menu_kitr_language_menu_title",
-			desc = "menu_kitr_language_menu_desc",
-			parent = "menu_kitr_main",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = nil,
-			subposition = nil
-		},
-		appearance = {
-			skip_add_menu_item = false,
-			id = "menu_kitr_appearance",
-			title = "menu_kitr_appearance_menu_title",
-			desc = "menu_kitr_appearance_menu_desc",
-			parent = "menu_kitr_main",
-			area_bg = "none",
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = nil,
-			subposition = nil
-		},
-		buffs = {
-			id = "menu_kitr_buffs",
-			title = "menu_kitr_buffs_title",
-			desc = "menu_kitr_buffs_desc",
-			parent = "menu_kitr_main",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = nil,
-			subposition = nil
-		},
-		general = {
-			id = "menu_kitr_buff_category_general",
-			title = "menu_kitr_buff_category_general_title",
-			desc = "menu_kitr_buff_category_general_desc",
-			parent = "menu_kitr_buffs",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = nil,
-			subposition = nil
-		},
-		skill = {
-			id = "menu_kitr_buff_category_skill",
-			title = "menu_kitr_buff_category_skill_title",
-			desc = "menu_kitr_buff_category_skill_desc",
-			parent = "menu_kitr_buffs",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "menu_kitr_buff_category_general",
-			subposition = "after"
-		},
-	--skilltree menus
-		st_mastermind = {
-			id = "menu_kitr_buff_category_skilltree_mastermind",
-			title = "st_menu_mastermind",
-			desc = "menu_kitr_buff_category_skilltree_mastermind_desc",
-			parent = "menu_kitr_buff_category_skill",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = nil,
-			subposition = nil
-		},
-		st_enforcer = {
-			id = "menu_kitr_buff_category_skilltree_enforcer",
-			title = "st_menu_enforcer",
-			desc = "menu_kitr_buff_category_skilltree_enforcer_desc",
-			parent = "menu_kitr_buff_category_skill",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "st_mastermind",
-			subposition = "after"
-		},
-		st_technician = {
-			id = "menu_kitr_buff_category_skilltree_technician",
-			title = "st_menu_technician",
-			desc = "menu_kitr_buff_category_skilltree_technician_desc",
-			parent = "menu_kitr_buff_category_skill",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "st_enforcer",
-			subposition = "after"
-		},
-		st_ghost = {
-			id = "menu_kitr_buff_category_skilltree_ghost",
-			title = "st_menu_ghost",
-			desc = "menu_kitr_buff_category_skilltree_ghost_desc",
-			parent = "menu_kitr_buff_category_skill",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "st_technician",
-			subposition = "after"
-		},
-		st_fugitive = {
-			id = "menu_kitr_buff_category_skilltree_fugitive",
-			title = "st_menu_hoxton_pack",
-			desc = "menu_kitr_buff_category_skilltree_fugitive_desc",
-			parent = "menu_kitr_buff_category_skill",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "st_ghost",
-			subposition = "after"
-		},
-		perk = {
-			id = "menu_kitr_buff_category_perk",
-			title = "menu_kitr_buff_category_perk_title",
-			desc = "menu_kitr_buff_category_perk_desc",
-			parent = "menu_kitr_buffs",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "menu_kitr_buff_category_skill",
-			subposition = "after"
-		},
-		--consolidate all these into the perks menu
-		spec_crewchief = {
-			id = "menu_kitr_buff_category_perkdeck_crew_chief",
-			title = "menu_st_spec_1",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = nil,
-			subposition = nil
-		},
-		spec_muscle = {
-			id = "menu_kitr_buff_category_perkdeck_muscle",
-			title = "menu_st_spec_2",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_crewchief",
-			subposition = "after"
-		},
-		spec_armorer = {
-			id = "menu_kitr_buff_category_perkdeck_armorer",
-			title = "menu_st_spec_3",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_muscle",
-			subposition = "after"
-		},
-		spec_rogue = {
-			id = "menu_kitr_buff_category_perkdeck_rogue",
-			title = "menu_st_spec_4",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_armorer",
-			subposition = "after"
-		},
-		spec_hitman = {
-			id = "menu_kitr_buff_category_perkdeck_hitman",
-			title = "menu_st_spec_5",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_rogue",
-			subposition = "after"
-		}, 
-		spec_crook = { --doesn't have any perks to change
-			disabled = true,
-			id = "menu_kitr_buff_category_perkdeck_crook",
-			title = "menu_st_spec_6",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_hitman",
-			subposition = "after"
-		},
-		spec_burglar = {
-			id = "menu_kitr_buff_category_perkdeck_burglar",
-			title = "menu_st_spec_7",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_crook",
-			subposition = "after"
-		},
-		spec_infiltrator = {
-			id = "menu_kitr_buff_category_perkdeck_infiltrator",
-			title = "menu_st_spec_8",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_burglar",
-			subposition = "after"
-		},
-		spec_sociopath = {
-			id = "menu_kitr_buff_category_perkdeck_sociopath",
-			title = "menu_st_spec_9",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_infiltrator",
-			subposition = "after"
-		},
-		spec_gambler = {
-			id = "menu_kitr_buff_category_perkdeck_gambler",
-			title = "menu_st_spec_10",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_sociopath",
-			subposition = "after"
-		},
-		spec_grinder = {
-			id = "menu_kitr_buff_category_perkdeck_grinder",
-			title = "menu_st_spec_11",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_gambler",
-			subposition = "after"
-		},
-		spec_yakuza = {
-			id = "menu_kitr_buff_category_perkdeck_yakuza",
-			title = "menu_st_spec_12",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_grinder",
-			subposition = "after"
-		},
-		spec_expresident = {
-			id = "menu_kitr_buff_category_perkdeck_expresident",
-			title = "menu_st_spec_13",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_yakuza",
-			subposition = "after"
-		},
-		spec_maniac = {
-			id = "menu_kitr_buff_category_perkdeck_maniac",
-			title = "menu_st_spec_14",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_expresident",
-			subposition = "after"
-		},
-		spec_anarchist = {
-			id = "menu_kitr_buff_category_perkdeck_anarchist",
-			title = "menu_st_spec_15",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_maniac",
-			subposition = "after"
-		},
-		spec_biker = {
-			id = "menu_kitr_buff_category_perkdeck_biker",
-			title = "menu_st_spec_16",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_anarchist",
-			subposition = "after"
-		},
-		spec_kingpin = {
-			id = "menu_kitr_buff_category_perkdeck_kingpin",
-			title = "menu_st_spec_17",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_biker",
-			subposition = "after"
-		},
-		spec_sicario = {
-			id = "menu_kitr_buff_category_perkdeck_sicario",
-			title = "menu_st_spec_18",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_kingpin",
-			subposition = "after"
-		},
-		spec_stoic = {
-			id = "menu_kitr_buff_category_perkdeck_stoic",
-			title = "menu_st_spec_19",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_sicario",
-			subposition = "after"
-		},
-		spec_tagteam = {
-			id = "menu_kitr_buff_category_perkdeck_tagteam",
-			title = "menu_st_spec_20",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_stoic",
-			subposition = "after"
-		},
-		spec_hacker = {
-			id = "menu_kitr_buff_category_perkdeck_hacker",
-			title = "menu_st_spec_21",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_tagteam",
-			subposition = "after"
-		},
-		spec_leech = {
-			id = "menu_kitr_buff_category_perkdeck_leech",
-			title = "menu_st_spec_22",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_hacker",
-			subposition = "after"
-		},
-		spec_copycat = {
-			id = "menu_kitr_buff_category_perkdeck_copycat",
-			title = "menu_st_spec_23",
-			desc = "menu_kitr_buff_category_perkdeck_generic_desc",
-			parent = "menu_kitr_buff_category_perk",
-			area_bg = nil,
-			back_callback_name = nil,
-			focus_changed_callback_name = nil,
-			menu_position = "spec_leech",
-			subposition = "after"
-		}
-	},
-	skilltree_lookup = { --ordered
-		"st_mastermind",
-		"st_enforcer",
-		"st_technician",
-		"st_ghost",
-		"st_fugitive"
-	},
-	perkdeck_lookup = { --ordered
-		"spec_crewchief",
-		"spec_muscle",
-		"spec_armorer",
-		"spec_rogue",
-		"spec_hitman",
-		"spec_crook",
-		"spec_burglar",
-		"spec_infiltrator",
-		"spec_sociopath",
-		"spec_gambler",
-		"spec_grinder",
-		"spec_yakuza",
-		"spec_expresident",
-		"spec_maniac",
-		"spec_anarchist",
-		"spec_biker",
-		"spec_kingpin",
-		"spec_sicario",
-		"spec_stoic",
-		"spec_tagteam",
-		"spec_hacker",
-		"spec_leech",
-		"spec_copycat"
-	},
-	buffs_lookup = { --indexed by string buff_id; populated on MenuManagerSetupCustomMenus
-	}
-}
 
 
 -------------------------------------------------------------
