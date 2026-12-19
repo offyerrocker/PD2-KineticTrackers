@@ -3,9 +3,15 @@
 --[[
 TODO
 
+
+- fix remaining buffs
+
+
+
+
 - fix menu option ordering
--- customize dialog
--- figure out how style addons will work
+- figure out how style addons will work
+- custom menu options, eg. for buffs that should logically be grouped together, eg. "disable x buff when y buff is active"
 
 -- modules:
 	KineticTrackerCore:ResetBuffSettings()
@@ -17,23 +23,22 @@ TODO
 
 
 
-- custom menu options, eg. for buffs that should logically be grouped together, eg. "disable x buff when y buff is active"
 
 
 
 NOTES
 
+	broad overview:
+		game code event happens ->
+		data passed to event handler ->
+		event handler gets buff id from data ->
+		event handler creates buffhandler instance ->
+		specialboybuffhandler.init() or generic_buffhandler.init()
 
-	game code event happens ->
-	data passed to event handler ->
-	event handler gets buff id from data ->
-	event handler creates buffhandler instance ->
-	buffhandler.init() or generic_buffhandler.init()
 
 
-
--- REWRITE COUNT OF SHAME:
--- 6
+REWRITE COUNT OF SHAME: 6
+THIS WORKPLACE HAS BEEN REWRITE-FREE FOR [0] DAYS
 --]]
 
 
