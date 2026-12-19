@@ -27,15 +27,15 @@ function HUDPlacementCustomizeDialog:init(manager,data,...)
 	self._controller = self._data.controller or manager:_get_controller()
 	self._save_settings_callback = self._data.save_settings_callback
 	self._realign_hud_callback = self._data.realign_hud_callback
-	self._clear_captions_callback = self._data.clear_captions_callback
-	self._test_captions_callback = self._data.test_captions_callback
+	self._clear_sample_callback = self._data.clear_sample_callback
+	self._add_sample_callback = self._data.add_sample_callback
 	self._cancel_func = callback(self,self,"hide")
 	
-	self._BGBOX_PARAMS = { tile_size=self._data.parent._BGBOX_PARAMS.tile_size,color = Color(1,1,0.5) }
+	self._BGBOX_PARAMS = { tile_size=self._data.bgbox_params.tile_size,color = Color(1,1,0.5) }
 	self._BGBOX_PANEL_CONFIG = {alpha=0.75,valign="grow",halign="grow"}
-	self._BGBOX_TILE_CONFIG = self._data.parent._BGBOX_TILE_CONFIG
+	self._BGBOX_TILE_CONFIG = self._data.bgbox_tile_config
 	
-	self.CreateBGBox = self._data.parent.CreateBGBox
+	self.CreateBGBox = self._data.create_bgbox_callback
 	
 	self.inherited_settings = self._data.settings
 	
@@ -68,7 +68,7 @@ function HUDPlacementCustomizeDialog:create_gui()
 	local ws = self._fullscreen_ws
 	local ws_panel = ws:panel()
 	
-	local parent_panel = ws_panel:child("customize_dialog")
+	local parent_panel = ws_panel:child("customize_dialog_parent")
 	if alive(parent_panel) then
 		ws_panel:remove(parent_panel)
 		parent_panel = nil
@@ -76,7 +76,7 @@ function HUDPlacementCustomizeDialog:create_gui()
 	
 	parent_panel = ws_panel:panel({
 		name = "customize_dialog_parent",
-		layer = 4 -- draw above regular captions
+		layer = 999 -- draw above mod window
 	})
 	self._parent_panel = parent_panel
 	
@@ -125,7 +125,7 @@ function HUDPlacementCustomizeDialog:create_gui()
 		align = "center",
 		vertical = "top",
 		color = self._text_color,
-		layer = 2
+		layer = 3
 	})
 	
 	local subheader_title = panel:text({
@@ -140,7 +140,7 @@ function HUDPlacementCustomizeDialog:create_gui()
 		align = "center",
 		vertical = "top",
 		color = self._text_color,
-		layer = 2
+		layer = 3
 	})
 	
 	local function create_readout(name,params)
@@ -150,7 +150,7 @@ function HUDPlacementCustomizeDialog:create_gui()
 			y = params.y,
 			w = params.w,
 			h = params.h,
-			layer = params.layer or 1
+			layer = params.layer or 2
 		})
 		local label = readout_panel:text({
 			name = "label",
@@ -162,14 +162,14 @@ function HUDPlacementCustomizeDialog:create_gui()
 			align = params.align or "left",
 			vertical = params.vertical or "center",
 			color = self._text_color,
-			layer = 2
+			layer = 3
 		})
 		local bg = readout_panel:rect({ -- todo use bgbox once i fix coloring
 			name = "bg",
 			valign = "grow",
 			halign = "grow",
 			color = params.color or Color(0.5,0.5,0.5),
-			layer = 0
+			layer = 1
 		})
 		return readout_panel,label,bg
 	end
@@ -177,36 +177,38 @@ function HUDPlacementCustomizeDialog:create_gui()
 	local readout_y,label_y = create_readout("readout_y",{text_x = 4, w = 50,h=20,x=70,y=110})
 	local readout_w,label_w = create_readout("readout_w",{text_x = 4, w = 50,h=20,x=10,y=80})
 	local readout_h,label_h = create_readout("readout_h",{text_x = 4, w = 50,h=20,x=10,y=110})
-	local readout_v,label_v = create_readout("readout_v",{text_x = 4, w = 90,h=20,x=10,y=140})
+	--local readout_v,label_v = create_readout("readout_v",{text_x = 4, w = 90,h=20,x=10,y=140})
 	local function upd_readout_x(settings)
-		label_x:set_text(managers.localization:text("dialog_closedcaptions_customize_window_readout_x_title",{VALUE=string.format("%i",settings.caption_x)}))
+		label_x:set_text(managers.localization:text("dialog_kitr_customize_window_readout_x_title",{VALUE=string.format("%i",settings.buffs_x)}))
 	end
 	local function upd_readout_y(settings)
-		label_y:set_text(managers.localization:text("dialog_closedcaptions_customize_window_readout_y_title",{VALUE=string.format("%i",settings.caption_y)}))
+		label_y:set_text(managers.localization:text("dialog_kitr_customize_window_readout_y_title",{VALUE=string.format("%i",settings.buffs_y)}))
 	end
 	local function upd_readout_w(settings)
-		label_w:set_text(managers.localization:text("dialog_closedcaptions_customize_window_readout_w_title",{VALUE=string.format("%i",settings.caption_w)}))
+		label_w:set_text(managers.localization:text("dialog_kitr_customize_window_readout_w_title",{VALUE=string.format("%i",settings.buffs_w)}))
 	end
 	local function upd_readout_h(settings)
-		label_h:set_text(managers.localization:text("dialog_closedcaptions_customize_window_readout_h_title",{VALUE=string.format("%i",settings.caption_h)}))
+		label_h:set_text(managers.localization:text("dialog_kitr_customize_window_readout_h_title",{VALUE=string.format("%i",settings.buffs_h)}))
 	end
-	local function upd_readout_v(settings)
+	--[[
+	local function upd_readout_v(settings)	
 		label_v:set_text(managers.localization:text("dialog_closedcaptions_customize_window_readout_v_title",{VALUE=managers.localization:text(settings.caption_vertical_invert and "dialog_closedcaptions_customize_window_valign_option_bottom" or "dialog_closedcaptions_customize_window_valign_option_top")}))
 	end
+	--]]
 	upd_readout_x(self.inherited_settings)
 	upd_readout_y(self.inherited_settings)
 	upd_readout_w(self.inherited_settings)
 	upd_readout_h(self.inherited_settings)
-	upd_readout_v(self.inherited_settings)
+	--upd_readout_v(self.inherited_settings)
 	
 	
-	local add_button,add_label,add_bg = create_readout("add_button",{x=10,y=50,w=80,h=20,layer=3,align="center",text=managers.localization:text("dialog_closedcaptions_customize_window_addsample_title"),color=Color(223/255,162/255,48/255)})
-	local clear_button,clear_label,clear_bg = create_readout("clear_button",{x=110,y=50,w=80,h=20,layer=3,align="center",text=managers.localization:text("dialog_closedcaptions_customize_window_clear_title"),color=Color(223/255,162/255,48/255)})
+	local add_button,add_label,add_bg = create_readout("add_button",{x=10,y=50,w=80,h=20,layer=3,align="center",text=managers.localization:text("dialog_kitrs_customize_window_addsample_title"),color=Color(223/255,162/255,48/255)})
+	local clear_button,clear_label,clear_bg = create_readout("clear_button",{x=110,y=50,w=80,h=20,layer=3,align="center",text=managers.localization:text("dialog_kitrs_customize_window_clearsample_title"),color=Color(223/255,162/255,48/255)})
 	
-	local toggle_valign_button,toggle_valign_label,toggle_valign_bg = create_readout("toggle_valign_button",{x=110,y=140,w=80,h=20,layer=3,align="center",text=managers.localization:text("dialog_closedcaptions_customize_window_valign_title"),color=Color(107/255,192/255,96/255)})
+	--local toggle_valign_button,toggle_valign_label,toggle_valign_bg = create_readout("toggle_valign_button",{x=110,y=140,w=80,h=20,layer=3,align="center",text=managers.localization:text("dialog_closedcaptions_customize_window_valign_title"),color=Color(107/255,192/255,96/255)})
 	-- toggle valign top/bottom
 	
-	local reset_button,reset_label,reset_bg = create_readout("reset_button",{x=(panel:w() - 80)/2,y=170,w=80,h=20,layer=3,align="center",text=managers.localization:text("dialog_closedcaptions_customize_window_reset_title"),color=Color(215/255,67/255,36/255)})
+	local reset_button,reset_label,reset_bg = create_readout("reset_button",{x=(panel:w() - 80)/2,y=170,w=80,h=20,layer=3,align="center",text=managers.localization:text("dialog_kitr_customize_window_reset_title"),color=Color(215/255,67/255,36/255)})
 	-- reset settings and positions to defaults
 	
 	
@@ -215,10 +217,10 @@ function HUDPlacementCustomizeDialog:create_gui()
 	
 	local bgbox = self.CreateBGBox(panel,self._BGBOX_PARAMS,self._BGBOX_PANEL_CONFIG,self._BGBOX_TILE_CONFIG)
 	bgbox:set_layer(-10)
-	local MIN_CAPTIONS_W = 200
-	local MIN_CAPTIONS_H = 200
-	local MAX_CAPTIONS_W = ws_panel:w()
-	local MAX_CAPTIONS_H = ws_panel:h()
+	local MIN_TARGET_W = 200
+	local MIN_TARGET_H = 200
+	local MAX_TARGET_W = ws_panel:w()
+	local MAX_TARGET_H = ws_panel:h()
 	local function clbk_resize_mouse_click(o,button,x,y) --click (on releasing if this object is the currently held object)
 		if self._save_settings_callback then 
 			self._save_settings_callback()
@@ -228,7 +230,7 @@ function HUDPlacementCustomizeDialog:create_gui()
 		self._mouse_drag_x_start,self._mouse_drag_y_start = x,y
 		self._held_object = o
 		
-		local obj = self._data.parent._panel
+		local obj = self._data.target_panel
 		self._target_drag_x_start,self._target_drag_y_start = obj:position()
 		self._target_drag_cx_start,self._target_drag_cy_start = obj:center()
 		self._target_drag_w_start,self._target_drag_h_start = obj:size()
@@ -237,7 +239,7 @@ function HUDPlacementCustomizeDialog:create_gui()
 	end
 	self._ui_objects = {
 		customize_area = { -- key must EXACTLY match the name of the gui object!
-			object = self._data.parent._customize_panel,
+			object = self._data.customize_panel,
 			mouseover_pointer = "hand",
 			drag_pointer = "grab",
 			get_mouseover_macros = nil,
@@ -253,7 +255,7 @@ function HUDPlacementCustomizeDialog:create_gui()
 				self._mouse_drag_x_start,self._mouse_drag_y_start = x,y
 				self._held_object = o
 				
-				local obj = self._data.parent._panel
+				local obj = self._data.target_panel
 				self._target_drag_x_start,self._target_drag_y_start = obj:position()
 			end,
 			mouse_drag_event_callback = function(o,x,y)
@@ -265,7 +267,7 @@ function HUDPlacementCustomizeDialog:create_gui()
 					local start_x = self._target_drag_x_start
 					local start_y = self._target_drag_y_start
 					
-					local obj = self._data.parent._panel
+					local obj = self._data.target_panel
 					local parent_panel = obj:parent()
 					
 					local bw,bh = obj:size()
@@ -278,8 +280,8 @@ function HUDPlacementCustomizeDialog:create_gui()
 					
 					obj:set_position(to_x,to_y)
 					
-					self.inherited_settings.caption_x = to_x
-					self.inherited_settings.caption_y = to_y
+					self.inherited_settings.buffs_x = to_x
+					self.inherited_settings.buffs_y = to_y
 					
 					upd_readout_x(self.inherited_settings)
 					upd_readout_y(self.inherited_settings)
@@ -287,7 +289,7 @@ function HUDPlacementCustomizeDialog:create_gui()
 			end
 		},
 		resize_left = {
-			object = self._data.parent._customize_panel:child("resize_left"),
+			object = self._data.customize_panel:child("resize_left"),
 			mouseover_pointer = "hand",
 			drag_pointer = "grab",
 			get_mouseover_macros = nil,
@@ -303,15 +305,15 @@ function HUDPlacementCustomizeDialog:create_gui()
 				if self._held_button == ids_mouse1 then
 					local start_x = self._target_drag_x_start
 					local start_y = self._target_drag_y_start
-					local obj = self._data.parent._panel
+					local obj = self._data.target_panel
 					local parent = obj:parent()
 					local bw,bh = obj:size()
 					
-					local to_w = math.clamp(self._target_drag_w_start - d_x,MIN_CAPTIONS_W,MAX_CAPTIONS_W)
+					local to_w = math.clamp(self._target_drag_w_start - d_x,MIN_TARGET_W,MAX_TARGET_W)
 					obj:set_w(to_w)
 					obj:set_right(self._target_drag_x2_start)
-					self.inherited_settings.caption_w = to_w
-					self.inherited_settings.caption_x = obj:x()
+					self.inherited_settings.buffs_w = to_w
+					self.inherited_settings.buffs_x = obj:x()
 					
 					upd_readout_x(self.inherited_settings)
 					upd_readout_w(self.inherited_settings)
@@ -322,7 +324,7 @@ function HUDPlacementCustomizeDialog:create_gui()
 			end
 		},
 		resize_right = {
-			object = self._data.parent._customize_panel:child("resize_right"),
+			object = self._data.customize_panel:child("resize_right"),
 			mouseover_pointer = "hand",
 			drag_pointer = "grab",
 			mouseover_event_start_callback = nil,
@@ -338,15 +340,15 @@ function HUDPlacementCustomizeDialog:create_gui()
 				if self._held_button == ids_mouse1 then
 					local start_x = self._target_drag_x_start
 					local start_y = self._target_drag_y_start
-					local obj = self._data.parent._panel
+					local obj = self._data.target_panel
 					local parent = obj:parent()
 					local bw,bh = obj:size()
 					
-					local to_w = math.clamp(self._target_drag_w_start + d_x,MIN_CAPTIONS_W,MAX_CAPTIONS_W)
+					local to_w = math.clamp(self._target_drag_w_start + d_x,MIN_TARGET_W,MAX_TARGET_W)
 					obj:set_w(to_w)
 					obj:set_left(self._target_drag_x_start)
-					self.inherited_settings.caption_w = to_w
-					self.inherited_settings.caption_x = obj:x()
+					self.inherited_settings.buffs_w = to_w
+					self.inherited_settings.buffs_x = obj:x()
 					
 					if self._realign_hud_callback then
 						self._realign_hud_callback()
@@ -357,7 +359,7 @@ function HUDPlacementCustomizeDialog:create_gui()
 			end
 		},
 		resize_top = {
-			object = self._data.parent._customize_panel:child("resize_top"),
+			object = self._data.customize_panel:child("resize_top"),
 			mouseover_pointer = "hand",
 			drag_pointer = "grab",
 			mouseover_event_start_callback = nil,
@@ -373,15 +375,15 @@ function HUDPlacementCustomizeDialog:create_gui()
 				if self._held_button == ids_mouse1 then
 					local start_x = self._target_drag_x_start
 					local start_y = self._target_drag_y_start
-					local obj = self._data.parent._panel
+					local obj = self._data.target_panel
 					local parent = obj:parent()
 					local bw,bh = obj:size()
 					
-					local to_h = math.clamp(self._target_drag_h_start - d_y,MIN_CAPTIONS_H,MAX_CAPTIONS_H)
+					local to_h = math.clamp(self._target_drag_h_start - d_y,MIN_TARGET_H,MAX_TARGET_H)
 					obj:set_h(to_h)
 					obj:set_bottom(self._target_drag_y2_start)
-					self.inherited_settings.caption_h = to_h
-					self.inherited_settings.caption_y = obj:y()
+					self.inherited_settings.buffs_h = to_h
+					self.inherited_settings.buffs_y = obj:y()
 					
 					if self._realign_hud_callback then
 						self._realign_hud_callback()
@@ -392,7 +394,7 @@ function HUDPlacementCustomizeDialog:create_gui()
 			end
 		},
 		resize_bottom = {
-			object = self._data.parent._customize_panel:child("resize_bottom"),
+			object = self._data.customize_panel:child("resize_bottom"),
 			mouseover_pointer = "hand",
 			drag_pointer = "grab",
 			get_mouseover_macros = nil,
@@ -408,15 +410,15 @@ function HUDPlacementCustomizeDialog:create_gui()
 				if self._held_button == ids_mouse1 then
 					local start_x = self._target_drag_x_start
 					local start_y = self._target_drag_y_start
-					local obj = self._data.parent._panel
+					local obj = self._data.target_panel
 					local parent = obj:parent()
 					local bw,bh = obj:size()
 					
-					local to_h = math.clamp(self._target_drag_h_start + d_y,MIN_CAPTIONS_H,MAX_CAPTIONS_H)
+					local to_h = math.clamp(self._target_drag_h_start + d_y,MIN_TARGET_H,MAX_TARGET_H)
 					obj:set_h(to_h)
 					obj:set_top(self._target_drag_y_start)
-					self.inherited_settings.caption_h = to_h
-					self.inherited_settings.caption_y = obj:y()
+					self.inherited_settings.buffs_h = to_h
+					self.inherited_settings.buffs_y = obj:y()
 					
 					if self._realign_hud_callback then
 						self._realign_hud_callback()
@@ -427,7 +429,7 @@ function HUDPlacementCustomizeDialog:create_gui()
 			end
 		},
 		resize_topleft = {
-			object = self._data.parent._customize_panel:child("resize_topleft"),
+			object = self._data.customize_panel:child("resize_topleft"),
 			mouseover_pointer = "hand",
 			drag_pointer = "grab",
 			get_mouseover_macros = nil,
@@ -443,21 +445,21 @@ function HUDPlacementCustomizeDialog:create_gui()
 				if self._held_button == ids_mouse1 then
 					local start_x = self._target_drag_x_start
 					local start_y = self._target_drag_y_start
-					local obj = self._data.parent._panel
+					local obj = self._data.target_panel
 					local parent = obj:parent()
 					local bw,bh = obj:size()
 					
-					local to_w = math.clamp(self._target_drag_w_start - d_x,MIN_CAPTIONS_W,MAX_CAPTIONS_W)
+					local to_w = math.clamp(self._target_drag_w_start - d_x,MIN_TARGET_W,MAX_TARGET_W)
 					obj:set_w(to_w)
 					obj:set_right(self._target_drag_x2_start)
-					self.inherited_settings.caption_w = to_w
-					self.inherited_settings.caption_x = obj:x()
+					self.inherited_settings.buffs_w = to_w
+					self.inherited_settings.buffs_x = obj:x()
 					
-					local to_h = math.clamp(self._target_drag_h_start - d_y,MIN_CAPTIONS_H,MAX_CAPTIONS_H)
+					local to_h = math.clamp(self._target_drag_h_start - d_y,MIN_TARGET_H,MAX_TARGET_H)
 					obj:set_h(to_h)
 					obj:set_bottom(self._target_drag_y2_start)
-					self.inherited_settings.caption_h = to_h
-					self.inherited_settings.caption_y = obj:y()
+					self.inherited_settings.buffs_h = to_h
+					self.inherited_settings.buffs_y = obj:y()
 					
 					if self._realign_hud_callback then
 						self._realign_hud_callback()
@@ -470,7 +472,7 @@ function HUDPlacementCustomizeDialog:create_gui()
 			end
 		},
 		resize_topright = {
-			object = self._data.parent._customize_panel:child("resize_topright"),
+			object = self._data.customize_panel:child("resize_topright"),
 			mouseover_pointer = "hand",
 			drag_pointer = "grab",
 			get_mouseover_macros = nil,
@@ -486,21 +488,21 @@ function HUDPlacementCustomizeDialog:create_gui()
 				if self._held_button == ids_mouse1 then
 					local start_x = self._target_drag_x_start
 					local start_y = self._target_drag_y_start
-					local obj = self._data.parent._panel
+					local obj = self._data.target_panel
 					local parent = obj:parent()
 					local bw,bh = obj:size()
 					
-					local to_w = math.clamp(self._target_drag_w_start + d_x,MIN_CAPTIONS_W,MAX_CAPTIONS_W)
+					local to_w = math.clamp(self._target_drag_w_start + d_x,MIN_TARGET_W,MAX_TARGET_W)
 					obj:set_w(to_w)
 					obj:set_left(self._target_drag_x_start)
-					self.inherited_settings.caption_w = to_w
-					self.inherited_settings.caption_x = obj:x()
+					self.inherited_settings.buffs_w = to_w
+					self.inherited_settings.buffs_x = obj:x()
 					
-					local to_h = math.clamp(self._target_drag_h_start - d_y,MIN_CAPTIONS_H,MAX_CAPTIONS_H)
+					local to_h = math.clamp(self._target_drag_h_start - d_y,MIN_TARGET_H,MAX_TARGET_H)
 					obj:set_h(to_h)
 					obj:set_bottom(self._target_drag_y2_start)
-					self.inherited_settings.caption_h = to_h
-					self.inherited_settings.caption_y = obj:y()
+					self.inherited_settings.buffs_h = to_h
+					self.inherited_settings.buffs_y = obj:y()
 					
 					if self._realign_hud_callback then
 						self._realign_hud_callback()
@@ -513,7 +515,7 @@ function HUDPlacementCustomizeDialog:create_gui()
 			end
 		},
 		resize_bottomleft = {
-			object = self._data.parent._customize_panel:child("resize_bottomleft"),
+			object = self._data.customize_panel:child("resize_bottomleft"),
 			mouseover_pointer = "hand",
 			drag_pointer = "grab",
 			get_mouseover_macros = nil,
@@ -529,21 +531,21 @@ function HUDPlacementCustomizeDialog:create_gui()
 				if self._held_button == ids_mouse1 then
 					local start_x = self._target_drag_x_start
 					local start_y = self._target_drag_y_start
-					local obj = self._data.parent._panel
+					local obj = self._data.target_panel
 					local parent = obj:parent()
 					local bw,bh = obj:size()
 					
-					local to_w = math.clamp(self._target_drag_w_start - d_x,MIN_CAPTIONS_W,MAX_CAPTIONS_W)
+					local to_w = math.clamp(self._target_drag_w_start - d_x,MIN_TARGET_W,MAX_TARGET_W)
 					obj:set_w(to_w)
 					obj:set_right(self._target_drag_x2_start)
-					self.inherited_settings.caption_w = to_w
-					self.inherited_settings.caption_x = obj:x()
+					self.inherited_settings.buffs_w = to_w
+					self.inherited_settings.buffs_x = obj:x()
 					
-					local to_h = math.clamp(self._target_drag_h_start + d_y,MIN_CAPTIONS_H,MAX_CAPTIONS_H)
+					local to_h = math.clamp(self._target_drag_h_start + d_y,MIN_TARGET_H,MAX_TARGET_H)
 					obj:set_h(to_h)
 					obj:set_top(self._target_drag_y_start)
-					self.inherited_settings.caption_h = to_h
-					self.inherited_settings.caption_y = obj:y()
+					self.inherited_settings.buffs_h = to_h
+					self.inherited_settings.buffs_y = obj:y()
 					
 					if self._realign_hud_callback then
 						self._realign_hud_callback()
@@ -556,7 +558,7 @@ function HUDPlacementCustomizeDialog:create_gui()
 			end
 		},
 		resize_bottomright = {
-			object = self._data.parent._customize_panel:child("resize_bottomright"),
+			object = self._data.customize_panel:child("resize_bottomright"),
 			mouseover_pointer = "hand",
 			drag_pointer = "grab",
 			get_mouseover_macros = nil,
@@ -572,21 +574,21 @@ function HUDPlacementCustomizeDialog:create_gui()
 				if self._held_button == ids_mouse1 then
 					local start_x = self._target_drag_x_start
 					local start_y = self._target_drag_y_start
-					local obj = self._data.parent._panel
+					local obj = self._data.target_panel
 					local parent = obj:parent()
 					local bw,bh = obj:size()
 					
-					local to_w = math.clamp(self._target_drag_w_start + d_x,MIN_CAPTIONS_W,MAX_CAPTIONS_W)
+					local to_w = math.clamp(self._target_drag_w_start + d_x,MIN_TARGET_W,MAX_TARGET_W)
 					obj:set_w(to_w)
 					obj:set_left(self._target_drag_x_start)
-					self.inherited_settings.caption_w = to_w
-					self.inherited_settings.caption_x = obj:x()
+					self.inherited_settings.buffs_w = to_w
+					self.inherited_settings.buffs_x = obj:x()
 					
-					local to_h = math.clamp(self._target_drag_h_start + d_y,MIN_CAPTIONS_H,MAX_CAPTIONS_H)
+					local to_h = math.clamp(self._target_drag_h_start + d_y,MIN_TARGET_H,MAX_TARGET_H)
 					obj:set_h(to_h)
 					obj:set_top(self._target_drag_y_start)
-					self.inherited_settings.caption_h = to_h
-					self.inherited_settings.caption_y = obj:y()
+					self.inherited_settings.buffs_h = to_h
+					self.inherited_settings.buffs_y = obj:y()
 					
 					if self._realign_hud_callback then
 						self._realign_hud_callback()
@@ -644,21 +646,21 @@ function HUDPlacementCustomizeDialog:create_gui()
 			mouseover_pointer = "link",
 			drag_pointer = nil,
 			get_mouseover_macros = nil,
-			mouseover_desc = "dialog_closedcaptions_customize_window_reset_desc",
+			mouseover_desc = "dialog_kitr_customize_window_reset_desc",
 			mouseover_event_start_callback = nil,
 			mouseover_event_stop_callback = nil,
 			mouse_click_callback = function(o,button,x,y) --left click (on release)
-				local obj = self._data.parent._panel
+				local obj = self._data.target_panel
 				
-				local default_settings = self._data.parent.default_settings
-				self.inherited_settings.caption_w = default_settings.caption_w
-				self.inherited_settings.caption_h = default_settings.caption_h
-				self.inherited_settings.caption_x = default_settings.caption_x
-				self.inherited_settings.caption_y = default_settings.caption_y
-				self.inherited_settings.caption_vertical_invert = default_settings.caption_vertical_invert
+				local default_settings = self._data.default_settings
+				self.inherited_settings.buffs_w = default_settings.buffs_w
+				self.inherited_settings.buffs_h = default_settings.buffs_h
+				self.inherited_settings.buffs_x = default_settings.buffs_x
+				self.inherited_settings.buffs_y = default_settings.buffs_y
+				--self.inherited_settings.caption_vertical_invert = default_settings.caption_vertical_invert
 				
-				obj:set_position(self.inherited_settings.caption_x,self.inherited_settings.caption_y)
-				obj:set_size(self.inherited_settings.caption_w,self.inherited_settings.caption_h)
+				obj:set_position(self.inherited_settings.buffs_x,self.inherited_settings.buffs_y)
+				obj:set_size(self.inherited_settings.buffs_w,self.inherited_settings.buffs_h)
 				
 				if self._realign_hud_callback then
 					self._realign_hud_callback()
@@ -671,10 +673,11 @@ function HUDPlacementCustomizeDialog:create_gui()
 				upd_readout_y(self.inherited_settings)
 				upd_readout_w(self.inherited_settings)
 				upd_readout_h(self.inherited_settings)
-				upd_readout_v(self.inherited_settings)
+				--upd_readout_v(self.inherited_settings)
 			end,
 			mouse_drag_event_callback = nil
 		},
+		--[[
 		toggle_valign_button = {
 			object = toggle_valign_button,
 			mouseover_pointer = "link",
@@ -684,7 +687,7 @@ function HUDPlacementCustomizeDialog:create_gui()
 			mouseover_event_start_callback = nil,
 			mouseover_event_stop_callback = nil,
 			mouse_click_callback = function(o,button,x,y) --left click (on release)
-				local obj = self._data.parent._panel
+				local obj = self._data.target_panel
 				
 				self.inherited_settings.caption_vertical_invert = not self.inherited_settings.caption_vertical_invert
 				-- caption visuals will be updated automatically next update() framcall (next frame)
@@ -697,17 +700,18 @@ function HUDPlacementCustomizeDialog:create_gui()
 			end,
 			mouse_drag_event_callback = nil
 		},
+		--]]
 		add_button = {
 			object = add_button,
 			mouseover_pointer = "link",
 			drag_pointer = nil,
 			get_mouseover_macros = nil,
-			mouseover_desc = "dialog_closedcaptions_customize_window_addsample_desc",
+			mouseover_desc = "dialog_kitrs_customize_window_addsample_desc",
 			mouseover_event_start_callback = nil,
 			mouseover_event_stop_callback = nil,
 			mouse_click_callback = function(o,button,x,y) --left click (on release)
-				if self._test_captions_callback then 
-					self._test_captions_callback()
+				if self._add_sample_callback then 
+					self._add_sample_callback()
 				end
 			end,
 			mouse_drag_event_callback = nil
@@ -717,12 +721,12 @@ function HUDPlacementCustomizeDialog:create_gui()
 			mouseover_pointer = "link",
 			drag_pointer = nil,
 			get_mouseover_macros = nil,
-			mouseover_desc = "dialog_closedcaptions_customize_window_clear_desc",
+			mouseover_desc = "dialog_kitrs_customize_window_clearsample_desc",
 			mouseover_event_start_callback = nil,
 			mouseover_event_stop_callback = nil,
 			mouse_click_callback = function(o,button,x,y) --left click (on release)
-				if self._clear_captions_callback then 
-					self._clear_captions_callback()
+				if self._clear_sample_callback then 
+					self._clear_sample_callback()
 				end
 			end,
 			mouse_drag_event_callback = nil
@@ -853,8 +857,8 @@ function HUDPlacementCustomizeDialog:show()
 		FreeFlightCamera._con:disable()
 	end
 	
-	
-	self._data.parent._customize_panel:show()
+	self._parent_panel:show()
+	self._data.customize_panel:show()
 	self:set_input_enabled(true)
 --	managers.menu:post_event("prompt_enter") --snd
 	self._visible = true
@@ -881,7 +885,7 @@ function HUDPlacementCustomizeDialog:hide()
 	self._key_held_t = nil
 	self._visible = false
 	self._parent_panel:hide()
-	self._data.parent._customize_panel:hide()
+	self._data.customize_panel:hide()
 --	managers.menu:post_event("menu_exit")
 	self._manager:event_dialog_hidden(self)
 end
@@ -936,7 +940,7 @@ function HUDPlacementCustomizeDialog:callback_mouse_moved(o,x,y)
 		local held_obj = self._held_object
 		if alive(held_obj) then
 			local id = held_obj:name()
-			local ui_object_data = self._ui_objects[id]
+			local ui_object_data = assert(self._ui_objects[id],"Unknown item: " .. id)
 			
 			if ui_object_data.mouse_drag_event_callback then 
 				ui_object_data.mouse_drag_event_callback(held_obj,x,y)

@@ -23,22 +23,21 @@
 		{
 			"hook_id" : "lib/managers/playermanager",
 			"script_path" : "hooks/buffs/playermanager.lua"
-		},
+		}
+	],
+	"keybinds" : [
 		{
-			"hook_id" : "lib/managers/hudmanager",
-			"script_path" : "hooks/hudmanager.lua"
+			"keybind_id" : "menu_kitr_toggle_customize_hud",
+			"name" : "menu_kitr_toggle_customize_hud_title",
+			"description" : "menu_kitr_toggle_customize_hud_desc",
+			"script_path" : "keybind_customize_hud.lua",
+			"run_in_menu" : true,
+			"run_in_game" : true,
+			"localized" : true
 		}
 	],
 	"DISABLED_HOOKS" : [
 	
-		{
-			"DISABLEDhook_id" : "lib/setups/gamesetup",
-			"script_path" : "hooks/gamesetup.lua"
-		},
-		{
-			"DISABLEDhook_id" : "lib/setups/setup",
-			"script_path" : "hooks/setup.lua"
-		},
 		{
 			"DISABLEDhook_id" : "lib/managers/menumanager",
 			"DISABLEDscript_path" : "classes/KineticTrackerHolder.lua"
@@ -72,7 +71,7 @@
 			"script_path" : "hooks/buffs/hudteammate.lua"
 		},
 		{
-			"hook_id" : "core/lib/managers/coreenvironmentcontrollermanager",
+			"DISABLEDhook_id" : "core/lib/managers/coreenvironmentcontrollermanager",
 			"script_path" : "hooks/buffs/coreenvironmentcontrollermanager.lua"
 		},
 		{

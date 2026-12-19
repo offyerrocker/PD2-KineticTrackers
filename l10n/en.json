@@ -19,6 +19,22 @@
 	"menu_kitr_toggle_customize_hud_title" : "Toggle Customize HUD Mode",
 	"menu_kitr_toggle_customize_hud_desc" : "Lets you click and drag to move/resize buff elements.",
 	
+	"dialog_kitrs_customize_window_addsample_title" : "Add sample",
+	"dialog_kitrs_customize_window_addsample_desc" : "Adds a random buff to the preview",
+	"dialog_kitrs_customize_window_clearsample_title" : "Clear sample",
+	"dialog_kitrs_customize_window_clearsample_desc" : "Remove all sample buffs from the preview window.",
+	"dialog_kitr_customize_window_reset_title" : "Reset Window"
+	"dialog_kitr_customize_window_reset_desc" : "Restores the window back to its default position and size.",
+	
+	"dialog_kitr_customize_window_readout_x_title" : "x: $VALUE",
+	"dialog_kitr_customize_window_readout_y_title" : "y: $VALUE",
+	"dialog_kitr_customize_window_readout_w_title" : "w: $VALUE",
+	"dialog_kitr_customize_window_readout_h_title" : "h: $VALUE",
+	"dialog_kitr_customize_window_title" : "Customize HUD",
+	"dialog_kitr_customize_window_desc" : "Adjust the buff tracker window",
+	"dialog_kitr_customize_preview_body" : "Buffs will appear in this window.\nClick and drag to adjust.",
+	
+	
 	"menu_kitr_language_menu_title" : "Language",
 	"menu_kitr_language_menu_desc" : "Change the localization language for the mod or its modules",
 	"menu_kitr_appearance_menu_title" : "Appearance...",

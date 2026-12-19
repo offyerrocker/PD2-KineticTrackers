@@ -91,11 +91,14 @@ KineticTrackerCore.default_palettes = {
 KineticTrackerCore.default_settings = {
 	logs_enabled = true,
 	
+	dialog_x = 0,
+	dialog_y = 0,
+	
 	-- main buff area 
 	buffs_x = 0, -- left coordinate position
 	buffs_y = 0, -- top coordinate position
-	buffs_w = 1000, -- width
-	buffs_h = 700, -- height
+	buffs_w = 1280, -- width
+	buffs_h = 720, -- height
 	buffs_orientation = 1, -- anchor index: int [1-12]
 	
 	-- visual style for individual buff gui items
@@ -378,6 +381,7 @@ function KineticTrackerCore:GetModuleLanguageSelection(module_id)
 	
 	return nil,nil
 end
+
 
 -------------------------------------------------------------
 --*********************    Buff Modules    *********************--
@@ -821,9 +825,7 @@ function KineticTrackerCore:UpdateMenu(t,dt)
 	end
 end
 
-Hooks:Add("GameSetupUpdate","kinetictrackers_updateunpaused",callback(KineticTrackerCore,KineticTrackerCore,"UpdateUnpaused"))
-Hooks:Add("GameSetupPausedUpdate","kinetictrackers_updatepaused",callback(KineticTrackerCore,KineticTrackerCore,"UpdatePaused"))
-Hooks:Add("MenuUpdate","kinetictrackers_updatemenu",callback(KineticTrackerCore,KineticTrackerCore,"UpdateMenu"))
+
 
 
 
@@ -1301,6 +1303,403 @@ KineticTrackerCore.menu_data = {
 }
 
 
+-------------------------------------------------------------
+--*********************    HUD/Workspace    *********************--
+-------------------------------------------------------------
+function KineticTrackerCore:CreateHUD()
+	self._ws = self._ws or managers.gui_data:create_fullscreen_workspace()
+	self._ws:panel():set_layer(1000) -- draw on top of basically everything
+	
+	local x = self.settings.buffs_x
+	local y = self.settings.buffs_y
+	local w = self.settings.buffs_w
+	local h = self.settings.buffs_h
+	local resizer_w = 64
+	local resizer_h = 64
+	
+	self._panel = self._ws:panel():panel({
+		name = "kt_panel_master",
+		x = x,
+		y = y,
+		w = w,
+		h = h,
+		layer = 3
+	})
+	
+	local customize_area = self._panel:panel({
+		name = "customize_area",
+		valign = "grow",
+		halign = "grow",
+		visible = false,
+		layer = -4
+	})
+	self._customize_panel = customize_area
+	
+	customize_area:text({
+		name = "customize_area_label",
+		text = managers.localization:text("dialog_kitr_customize_preview_body"),
+		font = tweak_data.hud_players.ammo_font,
+		font_size = 12,
+		vertical = "center",
+		align = "center",
+		valign = "grow",
+		halign = "grow",
+		wrap = nil,
+		alpha = 0.75,
+		layer = -2
+	})
+	
+	
+	local drag_rect = customize_area:rect({
+		name = "rect",
+		color = Color.white,
+		valign = "grow",
+		halign = "grow",
+		alpha = 0.15,
+		layer = 1
+	})
+	local function populate_resizer(panel,text)
+		panel:text({
+			name = "label",
+			text = text,
+			font = tweak_data.hud_players.ammo_font,
+			font_size = 24,
+			vertical = "center",
+			align = "center",
+			valign = "grow",
+			halign = nil,
+			wrap = true,
+			layer = -2
+		})
+		panel:rect({
+			name = "rect",
+			valign = "grow",
+			halign = "grow",
+			color = Color(1,1,0.5),
+			alpha = 0.5,
+			layer = -3
+		})
+	end
+	
+	local resize_left = customize_area:panel({
+		name = "resize_left",
+		halign = "left",
+		valign = "center",
+		w = resizer_w,
+		h = resizer_h,
+		x = 0,
+		y = (h - resizer_h) / 2,
+		layer = -3
+	})
+	populate_resizer(resize_left,"<")
+	
+	local resize_right = customize_area:panel({
+		name = "resize_right",
+		halign = "right",
+		valign = "center",
+		w = resizer_w,
+		h = resizer_h,
+		x = w - resizer_w,
+		y = (h - resizer_h) / 2,
+		layer = -3
+	})
+	populate_resizer(resize_right,">")
+	
+	local resize_top = customize_area:panel({
+		name = "resize_top",
+		halign = "center",
+		valign = "top",
+		w = resizer_w,
+		h = resizer_h,
+		x = (w - resizer_w)/2,
+		y = 0,
+		layer = -3
+	})
+	populate_resizer(resize_top,"^")
+	
+	local resize_bottom = customize_area:panel({
+		name = "resize_bottom",
+		halign = "center",
+		valign = "bottom",
+		w = resizer_w,
+		h = resizer_h,
+		x = (w - resizer_w)/2,
+		y = (h-resizer_h),
+		layer = -3
+	})
+	populate_resizer(resize_bottom,"v")
+	
+	local resize_topleft = customize_area:panel({
+		name = "resize_topleft",
+		halign = "left",
+		valign = "top",
+		w = resizer_w,
+		h = resizer_h,
+		x = 0,
+		y = 0,
+		layer = -3
+	})
+	populate_resizer(resize_topleft,"o")
+	
+	local resize_topright = customize_area:panel({
+		name = "resize_topright",
+		halign = "right",
+		valign = "top",
+		w = resizer_w,
+		h = resizer_h,
+		x = w - resizer_w,
+		y = 0,
+		layer = -3
+	})
+	populate_resizer(resize_topright,"o")
+	
+	local resize_bottomleft = customize_area:panel({
+		name = "resize_bottomleft",
+		halign = "left",
+		valign = "bottom",
+		w = resizer_w,
+		h = resizer_h,
+		x = 0,
+		y = h - resizer_h,
+		layer = -3
+	})
+	populate_resizer(resize_bottomleft,"o")
+	
+	local resize_bottomright = customize_area:panel({
+		name = "resize_bottomright",
+		halign = "right",
+		valign = "bottom",
+		w = resizer_w,
+		h = resizer_h,
+		x = w - resizer_w,
+		y = h - resizer_h,
+		layer = -3
+	})
+	populate_resizer(resize_bottomright,"o")
+	
+	if self._event_handler then
+		self._event_handler:RemovePanel()
+		self._event_handler:SetPanel(self._panel)
+		self._event_handler:RecreateBuffGuis()
+	end
+	if self._preview_event_handler then
+		self._preview_event_handler:RemovePanel()
+		self._preview_event_handler:SetPanel(self._panel)
+		self._preview_event_handler:RecreateBuffGuis()
+	end
+end
+
+function KineticTrackerCore.CreateBGBox(parent,params,panel_config,child_config)
+	local w = (params and params.w) or parent:w()
+	local h = (params and params.h) or parent:h()
+	local panel = parent:panel({
+		name = "bgbox",
+		x = params.x or nil,
+		y = params.y or nil,
+		w = w,
+		h = h,
+		alpha = 0.5, --default; overridden from panel config
+		layer = -1
+	})
+	if panel_config then
+		panel:configure(panel_config)
+	end
+	
+	--local tile_w_scale = params and (params.w_scale or params.scale) or 1
+	--local tile_h_scale = params and (params.h_scale or params.scale) or 1
+	
+	-- individual tile sizes in texture file
+	local RAW_BITMAP_W = 16
+	local RAW_BITMAP_H = 16
+	
+	local tile_w = params and (params.w or params.tile_size) or RAW_BITMAP_W -- or (tile_w_scale * RAW_BITMAP_W)
+	local tile_h = params and (params.h or params.tile_size) or RAW_BITMAP_H -- or (tile_h_scale * RAW_BITMAP_H)
+	
+	local hor_size = w - (tile_w + tile_w)
+	local ver_size = h - (tile_h + tile_h)
+	
+	local color = params.color or Color.black
+	local texture = "guis/textures/closedcaptions_bgbox_atlas" 
+	local corner_topleft = panel:bitmap({
+		name = "corner_topleft",
+		x = 0,
+		y = 0,
+		w = tile_w,
+		h = tile_h,
+		valign = "top",
+		halign = "left",
+		color = color,
+		texture = texture,
+		texture_rect = {
+			0,0,
+			RAW_BITMAP_W,RAW_BITMAP_H
+		}
+	})
+	local corner_bottomleft = panel:bitmap({
+		name = "corner_bottomleft",
+		x = 0,
+		y = h - tile_h,
+		w = tile_w,
+		h = tile_h,
+		valign = "bottom",
+		halign = "left",
+		color = color,
+		texture = texture,
+		texture_rect = {
+			0,RAW_BITMAP_H,
+			RAW_BITMAP_W,-RAW_BITMAP_H
+		}
+	})
+	local corner_topright = panel:bitmap({
+		name = "corner_topright",
+		x = w - tile_w,
+		y = 0,
+		w = tile_w,
+		h = tile_h,
+		valign = "top",
+		halign = "right",
+		color = color,
+		texture = texture,
+		texture_rect = {
+			RAW_BITMAP_W,0,
+			-RAW_BITMAP_W,RAW_BITMAP_H
+		}
+	})
+	local corner_bottomright = panel:bitmap({
+		name = "corner_bottomright",
+		x = w - tile_w,
+		y = h - tile_h,
+		w = tile_w,
+		h = tile_h,
+		valign = "bottom",
+		halign = "right",
+		color = color,
+		texture = texture,
+		texture_rect = {
+			RAW_BITMAP_W,RAW_BITMAP_H,
+			-RAW_BITMAP_W,-RAW_BITMAP_H
+		}
+	})
+	local edge_left = panel:bitmap({
+		name = "edge_left",
+		x = 0,
+		y = tile_h,
+		w = tile_w,
+		h = ver_size,
+		valign = "grow",
+		halign = "left",
+		color = color,
+		texture = texture,
+		texture_rect = {
+			0,RAW_BITMAP_H,
+			RAW_BITMAP_W,RAW_BITMAP_H
+		}
+	})
+	local edge_right = panel:bitmap({
+		name = "edge_right",
+		x = w - tile_w,
+		y = tile_h,
+		w = tile_w,
+		h = ver_size,
+		valign = "grow",
+		halign = "right",
+		texture = texture,
+		color = color,
+		texture_rect = {
+			RAW_BITMAP_W,RAW_BITMAP_H,
+			-RAW_BITMAP_W,RAW_BITMAP_H
+		}
+	})
+	local edge_top = panel:bitmap({
+		name = "edge_top",
+		x = tile_w,
+		y = 0,
+		w = hor_size,
+		h = tile_h,
+		valign = "top",
+		halign = "grow",
+		color = color,
+		texture = texture,
+		texture_rect = {
+			RAW_BITMAP_W,0,
+			RAW_BITMAP_W,RAW_BITMAP_H
+		}
+	})
+	local edge_bottom = panel:bitmap({
+		name = "edge_bottom",
+		x = tile_w,
+		y = h - tile_h,
+		w = hor_size,
+		h = tile_h,
+		valign = "bottom",
+		halign = "grow",
+		color = color,
+		texture = texture,
+		texture_rect = {
+			RAW_BITMAP_W,RAW_BITMAP_H,
+			RAW_BITMAP_W,-RAW_BITMAP_H
+		}
+	})
+	
+	local center = panel:bitmap({
+		name = "center",
+		x = tile_w,
+		y = tile_h,
+		w = hor_size,
+		h = ver_size,
+		valign = "grow",
+		halign = "grow",
+		color = color,
+		texture = texture,
+		texture_rect = {
+			RAW_BITMAP_W,RAW_BITMAP_H,
+			RAW_BITMAP_W,-RAW_BITMAP_H
+		}
+	})
+	
+	if child_config then
+		corner_topleft:configure(child_config)
+		corner_bottomleft:configure(child_config)
+		corner_topright:configure(child_config)
+		corner_bottomright:configure(child_config)
+		edge_left:configure(child_config)
+		edge_right:configure(child_config)
+		edge_top:configure(child_config)
+		edge_bottom:configure(child_config)
+		center:configure(child_config)
+	end
+	
+	return panel
+end
+
+function KineticTrackerCore:CreateCustomizePanel()
+	if not alive(self._customize_panel) then
+		if alive(self._panel) then
+			self._customize_panel = self._panel:panel({
+				name = "customize_panel",
+				layer = 3
+			})
+		end
+	end
+	return self._customize_panel
+end
+
+function KineticTrackerCore:HideCustomizePanel()
+	if self._customize_panel then
+		self._customize_panel:hide()
+	end
+end
+
+function KineticTrackerCore:ShowCustomizePanel()
+	if self._customize_panel then
+		self._customize_panel:show()
+	end
+end
+
+
+
+
+
 
 function KineticTrackerCore:CreatePreviewPanel()
 	if not (self._preview_panel and alive(self._preview_panel)) then
@@ -1365,6 +1764,18 @@ function KineticTrackerCore:CreatePreviewPanel()
 		end
 	end
 	return self._preview_panel
+end
+
+function KineticTrackerCore:HidePreviewPanel()
+	if alive(self._preview_panel) then
+		self._preview_panel:hide()
+	end
+end
+
+function KineticTrackerCore:ShowPreviewPanel()
+	if alive(self._preview_panel) then
+		self._preview_panel:hide()
+	end
 end
 
 function KineticTrackerCore:RemovePreviewPanel()
@@ -1449,29 +1860,42 @@ function KineticTrackerCore:CreateBuffPreview(buff_id,peer_id,force_recreate)
 end
 
 
+function KineticTrackerCore:RealignHUD()
+	if self._event_handler then
+		self._event_handler:SortBuffs()
+	end
+end
 
-
-
--- ============================== Customization Dialog Box
+-------------------------------------------------------------
+--********************* Customization Dialog Box *********************--
+-------------------------------------------------------------
 function KineticTrackerCore:CreateCustomizeDialog()
---[[
-	local dialog_data = {
-		parent = self,
-		id = "ClosedCaptionsCustomize",
-		title = managers.localization:text("dialog_closedcaptions_customize_window_title"),
-		desc = managers.localization:text("dialog_closedcaptions_customize_window_desc"),
-		text = "placeholder text",
-		settings = self.settings,
-		save_settings_callback = callback(self,self,"SaveSettings"),
-		realign_hud_callback = callback(self,self,"RealignAllPanels"),
---		clear_captions_callback = callback(self,self,"ClearAllSubtitles"),
---		test_captions_callback = callback(self,self,"AddTestSubtitles"),
-		workspace = self._ws,
-		button_list = {} --not used
-	}
-	local dialog_class = self:require("classes/HUDPlacementCustomizeDialog")
-	self._window_instance = dialog_class:new(managers.system_menu,dialog_data)
-	--]]
+	if alive(self._panel) then
+		local dialog_data = {
+			parent = self,
+			id = "KineticTrackersCustomize",
+			title = managers.localization:text("dialog_kitr_customize_window_title"),
+			desc = managers.localization:text("dialog_kitr_customize_window_desc"),
+			text = "placeholder text",
+			settings = self.settings,
+			default_settings = self.default_settings,
+			create_bgbox_callback = self.CreateBGBox,
+			bgbox_params = {tile_size=8},
+			bgbox_tile_config = {color=Color(0,0,0)},
+			bgbox_panel_config = {alpha=0.5,valign=nil,halign=nil},
+--			panel = self._customize_panel,
+			target_panel = self._panel,
+			customize_panel = self._customize_panel,
+			save_settings_callback = callback(self,self,"SaveSettings"),
+			realign_hud_callback = callback(self,self,"RealignHUD"),
+	--		clear_sample_callback = callback(self,self,"ClearAllSubtitles"),
+	--		add_sample_callback = callback(self,self,"AddTestSubtitles"),
+			workspace = self._ws,
+			button_list = {} --not used
+		}
+		local dialog_class = self:require("classes/HUDPlacementCustomizeDialog")
+		self._window_instance = dialog_class:new(managers.system_menu,dialog_data)
+	end
 end
 
 function KineticTrackerCore:ShowCustomizeDialog()
@@ -1485,6 +1909,10 @@ function KineticTrackerCore:HideCustomizeDialog()
 	end
 end
 function KineticTrackerCore:ToggleCustomizeDialog()
+	if not self._window_instance then
+		self:CreateCustomizeDialog()
+		-- attempt to create the window instance
+	end
 	if self._window_instance then
 		local state = not self._window_instance:visible()
 		if state then 
@@ -1492,7 +1920,13 @@ function KineticTrackerCore:ToggleCustomizeDialog()
 		else
 			self:HideCustomizeDialog()
 		end
+	else
+		self:Log("No window instance to toggle",{color=Color.red})
 	end
 end
 
 
+Hooks:Add("GameSetupUpdate","kinetictrackers_updateunpaused",callback(KineticTrackerCore,KineticTrackerCore,"UpdateUnpaused"))
+Hooks:Add("GameSetupPausedUpdate","kinetictrackers_updatepaused",callback(KineticTrackerCore,KineticTrackerCore,"UpdatePaused"))
+Hooks:Add("MenuUpdate","kinetictrackers_updatemenu",callback(KineticTrackerCore,KineticTrackerCore,"UpdateMenu"))
+Hooks:Add("BaseNetworkSessionOnLoadComplete","kinetictrackers_onloadcomplete",callback(KineticTrackerCore,KineticTrackerCore,"CreateHUD"))

@@ -65,10 +65,26 @@ end
 
 function BuffManager:SetPanel(panel)
 	if panel and alive(panel) and not alive(self._panel) then
+		local uid = string.match(tostring(self),"%x+$")
 		self._panel = panel:panel({
-			name = "tracker_display_panel"
+			name = "tracker_display_panel_" .. uid,
+			valign = "grow",
+			halign = "grow",
+			w = panel:w(),
+			h = panel:h(),
+			alpha = 1,
+			visible = true,
+			layer = 2
+--			w = self._settings.buffs_w,
+--			h = self._settings.buffs_h,
+--			x = self._settings.buffs_x,
+--			y = self._settings.buffs_y
 		})
 	end
+end
+
+function BuffManager:Panel()
+	return self._panel
 end
 
 -- caution: dangerous to call this while buffs are active!

@@ -695,12 +695,14 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 		end
 	end
 	
+	-- disabled, the keybind is defined in the mod.txt now and fires a dedicated script file instead
+	--[[
 	MenuHelper:AddKeybinding({
 		id = "menu_kitr_toggle_customize_hud",
 		title = "menu_kitr_toggle_customize_hud_title",
 		desc = "menu_kitr_toggle_customize_hud_desc",
 		callback = "callback_kitr_toggle_customize_hud",
-		allow_menu = false,
+		allow_menu = true,
 		allow_game = true,
 		connection_name = "",
 		button = "mouse1",
@@ -713,6 +715,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 	MenuCallbackHandler.callback_kitr_toggle_customize_hud = function(self)
 		log("Ping!")
 	end
+	--]]
 	
 	
 	
