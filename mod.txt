@@ -23,7 +23,13 @@
 		{
 			"hook_id" : "lib/managers/playermanager",
 			"script_path" : "hooks/buffs/playermanager.lua"
-		}
+		},
+		
+		
+		{
+			"hook_id" : "core/lib/managers/coreenvironmentcontrollermanager",
+			"script_path" : "hooks/buffs/coreenvironmentcontrollermanager.lua"
+		},
 	],
 	"keybinds" : [
 		{
@@ -69,10 +75,6 @@
 		{
 			"DISABLEDhook_id" : "lib/managers/hud/hudteammate",
 			"script_path" : "hooks/buffs/hudteammate.lua"
-		},
-		{
-			"DISABLEDhook_id" : "core/lib/managers/coreenvironmentcontrollermanager",
-			"script_path" : "hooks/buffs/coreenvironmentcontrollermanager.lua"
 		},
 		{
 			"DISABLEDhook_id" : "lib/units/beings/player/states/playerstandard",

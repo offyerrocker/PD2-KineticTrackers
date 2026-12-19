@@ -5,15 +5,17 @@ TODO
 
 
 - fix remaining buffs
-
-
+- custom menu options
+	- eg. for buffs that should logically be grouped together, eg. "disable x buff when y buff is active"
+	- damage absorption:
+		- raw hysteria stacks
+		- option to show only own absorption
 
 
 - fix menu option ordering
 - different styles
 	- provide like at least two on launch. ideally maybe three if i can hack it
 - figure out how style addons will work
-- custom menu options, eg. for buffs that should logically be grouped together, eg. "disable x buff when y buff is active"
 
 -- modules:
 	- needs resto mod support

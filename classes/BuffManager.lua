@@ -119,7 +119,6 @@ function BuffManager:AddBuff(id,params,skip_sort,peer_id)
 end
 
 function BuffManager:_AddBuff(id,params,skip_sort,peer_id)
---	assert(params,"No params!")
 	self:Print("BuffManager:AddBuff()",id,params.value)
 	
 	--if not Utils:IsInHeist() then
@@ -133,7 +132,10 @@ function BuffManager:_AddBuff(id,params,skip_sort,peer_id)
 	
 	local buff_tweakdata = id and self._tweakdata[id]
 	local buff_settings = self._buff_settings[id]
-	
+	if not buff_tweakdata then
+		self:Print("BuffManager:AddBuff(): Invalid buff!",id)
+		return
+	end
 	if buff_tweakdata.disabled then 
 		--don't keep track of hard-disabled buffs;
 		--unlike soft-disabled buffs, these have no possibility of being re-enabled in a session
@@ -882,9 +884,9 @@ function BuffManager:on_set_damage_absorption(absorption)
 	-- (hostage taker will show number of hostages anyway)
 	
 	if absorption > 0 then
-		self:AddBuff("absorption",{value = absorption})
+		self:AddBuff("damage_absorption",{value = absorption})
 	else
-		self:RemoveBuff("absorption")
+		self:RemoveBuff("damage_absorption")
 	end
 end
 

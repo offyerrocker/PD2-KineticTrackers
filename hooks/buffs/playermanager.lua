@@ -15,22 +15,23 @@ Hooks:PostHook(PlayerManager,"check_skills","kt_pm_checkskills",function(self,..
 	end
 	
 	
-	local ktholder = managers.kinetictrackers and managers.kinetictrackers._holder
 	if ktholder then
+		
+		-- add general buffs (and hide them for now)
 		ktholder:AddBuff("absorption",{value=0}) -- too early to check self:damage_absorption()
 		local detection_risk = math.round(managers.blackmarket:get_suspicion_offset_from_custom_data({ armors = managers.blackmarket:equipped_armor(true,true) }, tweak_data.player.SUSPICION_OFFSET_LERP or 0.75) * 100)
-		ktholder:AddBuff("dodge_chance",{value=self:skill_dodge_chance(false,false,false,nil,detection_risk)})
 		ktholder:AddBuff("crit_chance",{value=self:critical_hit_chance(detection_risk)})
 		ktholder:AddBuff("damage_resistance",{value=self:damage_reduction_skill_multiplier("bullet")})
 		ktholder:AddBuff("fixed_health_regen",{value=self:fixed_health_regen(false)})
 		ktholder:AddBuff("health_regen",{value=self:health_regen()})
 		ktholder:AddBuff("weapon_reload_speed",{})
 		ktholder:AddBuff("weapon_damage_bonus",{})
-		
-		-- add general buffs (and hide them for now)
 	end
-	
 	--]]
+	local buff_mgr = managers.kinetictrackers and managers.kinetictrackers._holder
+	if buff_mgr then
+		buff_mgr:AddBuff("dodge_chance",{value=0}) -- updated automatically
+	end
 end)
 
 -- property type

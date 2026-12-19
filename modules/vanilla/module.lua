@@ -16,9 +16,8 @@ local data = {
 			name_id = nil, --overrides generated name_id
 			desc_id = "menu_kitr_buff_flashbanged_desc",
 			icon_data = {
-				source = "perk",
-				tree = 1,
-				card = 1
+				source = "hud_icon",
+				skill_id = "concussion_grenade"
 			},
 			is_aced = false,
 			is_basic = false,
@@ -43,16 +42,12 @@ local data = {
 			text_id = "menu_kitr_buff_winters_present_title",
 			desc_id = "menu_kitr_buff_winters_present_desc",
 			icon_data = {
-				source = "perk",
-				tree = 1,
-				card = 1
+				source = "texture",
+				texture = "guis/textures/pd2/hud_buff_shield"
 			},
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
---			get_display_string = function(buff,value)
---				return string.format("%i%%",value) --> eg 1%
---			end,
 			menu_options = {
 				enabled = true,
 				value_threshold_lower = {
@@ -76,12 +71,6 @@ local data = {
 			show_value = true,
 			text_id = "menu_kitr_buff_damage_absorption_title",
 			desc_id = "menu_kitr_buff_damage_absorption_desc",
---			upd_func = function(buff,t,dt)
---				return managers.player:damage_absorption()
---			end,
---			get_display_string = function(buff,value)
---				return string.format("%i",value*10)
---			end,
 			icon_data = {
 				source = "perk",
 				tree = 14,
@@ -111,17 +100,6 @@ local data = {
 			show_value = true,
 			text_id = "menu_kitr_buff_dodge_chance_title",
 			desc_id = "menu_kitr_buff_dodge_chance_desc",
---			upd_func = function(buff_data,t,dt)
---				local pm = managers.player
---				local player = pm:local_player()
---				if player then
---					local movement_ext = player:movement()
---					return pm:skill_dodge_chance(movement_ext:running(), movement_ext:crouching(), movement_ext:zipline_unit())
---				end
---			end,
---			get_display_string = function(buff,value)
---				return string.format("%0.2f%%",value*100)
---			end,
 			icon_data = {
 				source = "skill",
 				skill_id = "jail_diet",
@@ -1609,14 +1587,94 @@ local function new_handler(id)
 	return buff_handler
 end
 
-local BuffHandlerBullseye = new_handler("bullseye")
-function BuffHandlerBullseye:init(...)
-	BuffHandlerBullseye.super.init(self,...)
+
+
+local BuffHandlerWintersResistance = new_handler("winters_resistance")
+function BuffHandlerWintersResistance:get_value_display_string(...)
+	if value then
+		return string.format("%i%%",math.ceil(value * 100))
+	end
 end
+
+
+local BuffHandlerDamageAbsorption = new_handler("damage_absorption")
+function BuffHandlerDamageAbsorption:get_value_display_string(...)
+	if value then
+		return string.format("%ix",math.ceil(value * 10))
+	end
+end
+
+
+local BuffHandlerDodgeChance = new_handler("dodge_chance")
+function BuffHandlerDodgeChance:init(...)
+	BuffHandlerDodgeChance.super.init(self,...)
+	self._user_data = { cached_conceal = managers.blackmarket:_get_concealment_from_local_player() }
+end
+function BuffHandlerDodgeChance:upd_poll_value(t,dt)
+	local pm = managers.player
+	local player = pm and pm:local_player()
+	if not alive(player) then
+		return
+	end
+	local dmg_ext = player:character_damage()
+	if not dmg_ext then 
+		return
+	end
+	local mov_ext = player:movement()
+	if not mov_ext then
+		return
+	end
+	
+	local detection_risk = self._user_data.cached_conceal
+	
+	-- duplicated dodge calculation from PlayerDamage
+	local dodge_value = tweak_data.player.damage.DODGE_INIT or 0
+	local armor_dodge_chance = pm:body_armor_value("dodge")
+	local skill_dodge_chance = pm:skill_dodge_chance(mov_ext:running(),mov_ext:crouching(),mov_ext:zipline_unit(),false,detection_risk)
+	-- base game doesn't seem to have the concealment check anymore?
+
+	dodge_value = dodge_value + armor_dodge_chance + skill_dodge_chance
+
+	if dmg_ext._temporary_dodge_t and dmg_ext._temporary_dodge_t > TimerManager:game():time() then
+		dodge_value = dodge_value + dmg_ext._temporary_dodge
+	end
+
+	local smoke_dodge = 0
+	local m_pos = mov_ext:m_pos()
+
+	for _, smoke_screen in pairs(pm:smoke_screens()) do
+		local in_smoke, variant, tweak_entry = smoke_screen:is_in_smoke(m_pos)
+
+		if in_smoke then
+			smoke_dodge = tweak_entry.dodge_chance
+
+			break
+		end
+	end
+
+	dodge_value = 1 - (1 - dodge_value) * (1 - smoke_dodge)
+	
+	self:set_value(dodge_value)
+end
+
+function BuffHandlerDodgeChance:get_value_display_string(...)
+	if value then
+		return string.format("i%%",math.ceil(value * 100))
+	end
+end
+
+BuffHandlerTriggerHappy = new_handler("trigger_happy")
+function BuffHandlerTriggerHappy:get_value_display_string(...)
+	if value then
+		return string.format("i%%",math.ceil(value * 100))
+	end
+end
+
+
 
 local BuffHandlerCombatMedic = new_handler("combat_medic")
 function BuffHandlerCombatMedic:get_value_display_string(value)
-	if value and self._buff_tweakdata.show_value then
+	if value then
 		return string.format("%i%%",math.ceil((1 - value) * 100))
 	end
 end
