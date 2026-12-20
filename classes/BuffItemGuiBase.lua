@@ -251,7 +251,8 @@ end
 
 
 function BuffItemGui:animate_move(x,y)
-	self:animate(self._panel,"panel_fadein",self._animate_fade,0,1,0.15)
+	--self:animate(self._panel,"panel_fadein",self._animate_fade,0,1,0.15)
+	log("not implemented!")
 end
 
 

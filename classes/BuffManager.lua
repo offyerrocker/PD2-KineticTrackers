@@ -119,7 +119,7 @@ function BuffManager:AddBuff(id,params,skip_sort,peer_id)
 end
 
 function BuffManager:_AddBuff(id,params,skip_sort,peer_id)
-	self:Print("BuffManager:AddBuff()",id,params.value)
+	self:Print("BuffManager:AddBuff()",id,"v=",params.value,"t=",params.end_t)
 	
 	--if not Utils:IsInHeist() then
 	--	return
@@ -347,7 +347,7 @@ function BuffManager:get_align_callbacks(index)
 	
 	if 		index == self.ALIGNMENT.TOP_LEFT		then
 		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_row = math.floor(panel_w / w)
+			local num_per_row = math.max(1,math.floor(panel_w / w))
 			local j = i-1
 			local x = (j % num_per_row) * w
 			local y = math.floor(j / num_per_row) * h
@@ -355,7 +355,7 @@ function BuffManager:get_align_callbacks(index)
 		end
 	elseif	index == self.ALIGNMENT.TOP_CENTER		then
 		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_row = math.floor(panel_w / w)
+			local num_per_row = math.max(1,math.floor(panel_w / w))
 			local j = i-1
 			local x = panel_w/2 - (w * (j-(num_per_row/2)))
 			local y = math.floor(j / num_per_row) * h
@@ -363,7 +363,7 @@ function BuffManager:get_align_callbacks(index)
 		end
 	elseif	index == self.ALIGNMENT.TOP_RIGHT		then
 		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_row = math.floor(panel_w / w)
+			local num_per_row = math.max(1,math.floor(panel_w / w))
 			local j = i-1
 			local x = panel_w - (j % num_per_row) * w
 			local y = math.floor(j / num_per_row) * h
@@ -371,7 +371,7 @@ function BuffManager:get_align_callbacks(index)
 		end
 	elseif	index == self.ALIGNMENT.BOTTOM_LEFT		then
 		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_row = math.floor(panel_w / w)
+			local num_per_row = math.max(1,math.floor(panel_w / w))
 			local j = i-1
 			local x = (j % num_per_row) * w
 			local y = math.ceil(j / num_per_row) * h
@@ -379,7 +379,7 @@ function BuffManager:get_align_callbacks(index)
 		end
 	elseif	index == self.ALIGNMENT.BOTTOM_CENTER	then
 		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_row = math.floor(panel_w / w)
+			local num_per_row = math.max(1,math.floor(panel_w / w))
 			local j = i-1
 			local x = panel_w/2 - (w * ((j % num_per_row)-(num_per_row/2)))
 			local y = panel_h - math.ceil(j / num_per_row) * h
@@ -387,7 +387,7 @@ function BuffManager:get_align_callbacks(index)
 		end
 	elseif	index == self.ALIGNMENT.BOTTOM_RIGHT	then
 		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_row = math.floor(panel_w / w)
+			local num_per_row = math.max(1,math.floor(panel_w / w))
 			local j = i-1
 			local x = (j % num_per_row) * w
 			local y = math.ceil(j / num_per_row) * h
@@ -395,7 +395,7 @@ function BuffManager:get_align_callbacks(index)
 		end
 	elseif	index == self.ALIGNMENT.LEFT_TOP		then
 		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_column = math.floor(panel_h / h)
+			local num_per_column = math.max(1,math.floor(panel_h / h))
 			local j = i-1
 			local x = math.floor(j / num_per_column) * w
 			local y = (j % num_per_column) * h
@@ -403,7 +403,7 @@ function BuffManager:get_align_callbacks(index)
 		end
 	elseif	index == self.ALIGNMENT.LEFT_CENTER		then
 		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_column = math.floor(panel_h / h)
+			local num_per_column = math.max(1,math.floor(panel_h / h))
 			local j = i-1
 			local x = math.floor(j / num_per_column) * w
 			local y = panel_h/2 - (h * ((j % num_per_column)-(num_per_column/2)))
@@ -411,7 +411,7 @@ function BuffManager:get_align_callbacks(index)
 		end
 	elseif	index == self.ALIGNMENT.LEFT_BOTTOM		then
 		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_column = math.floor(panel_h / h)
+			local num_per_column = math.max(1,math.floor(panel_h / h))
 			local j = i-1
 			local x = math.floor(j / num_per_column) * w
 			local y = panel_h - (j % num_per_column) * h
@@ -419,7 +419,7 @@ function BuffManager:get_align_callbacks(index)
 		end
 	elseif	index == self.ALIGNMENT.RIGHT_TOP		then
 		return function(i,total,w,h,panel_w,panel_h)
-			local num_per_column = math.floor(panel_h / h)
+			local num_per_column = math.max(1,math.floor(panel_h / h))
 			local j = i-1
 			local x = panel_w - math.ceil(j / num_per_column) * w
 			local y = (j % num_per_column) * h
