@@ -494,7 +494,6 @@ local data = {
 			}
 		},
 		inspire_basic_cooldown = {
-			--not implemented; requires checking var :rally_skill_data().morale_boost_delay_t in player movement ext
 			menu_source = "st_mastermind",
 			sources = nil,
 			show_timer = true,
@@ -627,10 +626,9 @@ local data = {
 		rifleman = { --rifleman (bonus accuracy while moving)
 			disabled = true --not implemented
 		},
-		ammo_efficiency = { --ammo efficiency (consecutive headshots refund ammo); show stacks and timer
-			disabled = true, --not implemented; requires "guessing" or coroutine override
+		ammo_efficiency = { --ammo efficiency (consecutive headshots refund ammo); show stacks and timer. note: overrides coroutine
 			menu_source = "st_mastermind",
-			sources = nil,
+			sources = nil, --manual proc from coroutine overload
 			show_timer = true,
 			show_value = true,
 			text_id = "menu_single_shot_ammo_return_beta",
@@ -639,9 +637,6 @@ local data = {
 				skill_id = "spotter_teamwork",
 				tree = 1
 			},
---			get_display_string = function(buff,value)
---				return string.format("x%0.2f",value)
---			end,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
@@ -649,7 +644,7 @@ local data = {
 				enabled = true,
 				value_threshold_lower = {
 					default_value = 0,
-					min = 0,
+					min = -1,
 					max = 2,
 					step = 1
 				},
@@ -685,9 +680,6 @@ local data = {
 				skill_id = "speedy_reload",
 				tree = 1
 			},
---			get_display_string = function(buff,value)
---				return string.format("%0.2fx",value)
---			end,
 			is_aced = true,
 			is_basic = false,
 			is_cooldown = false,
@@ -1680,16 +1672,45 @@ function BuffHandlerCombatMedic:get_value_display_string(value)
 end
 local BuffHandlerQuickFix = new_handler("quick_fix")
 function BuffHandlerQuickFix:get_value_display_string(value)
-	if value and self._buff_tweakdata.show_value then
+	if value then
+		return string.format("%i%%",math.ceil((1 - value) * 100))
+	end
+end
+local BuffHandlerPainkillers = new_handler("painkillers")
+function BuffHandlerPainkillers:get_value_display_string(value)
+	if value then
 		return string.format("%i%%",math.ceil((1 - value) * 100))
 	end
 end
 local BuffHandlerQuickFix = new_handler("inspire_basic")
 function BuffHandlerQuickFix:get_value_display_string(value)
-	if value and self._buff_tweakdata.show_value then
+	if value then
 		return string.format("%i%%",math.ceil((1 - value) * 100))
 	end
 end
+
+local BuffHandlerAggresiveReload = new_handler("aggressive_reload")
+function BuffHandlerAggresiveReload:get_value_display_string(value)
+	if value then
+		return string.format("%i%%",math.ceil(value * 100))
+	end
+end
+
+local BuffHandlerAmmoEfficiency = new_handler("ammo_efficiency")
+function BuffHandlerAmmoEfficiency:get_value_display_string(value)
+	if value then
+		return string.format("x%i",value)
+	end
+end
+
+
+
+
+
+
+
+
+
 
 
 

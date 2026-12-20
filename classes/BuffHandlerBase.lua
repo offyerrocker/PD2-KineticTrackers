@@ -101,6 +101,7 @@ function BuffHandlerBase:update(t,dt,chk_poll)
 				self:set_secondary_text(time_format_func(0))
 			end
 			self._time_rem = 0
+--			KineticTrackerCore:Log("Buff expired " .. self._id,{color=Color("ffd700")})
 			return self._manager.BUFF_STATES.REMOVE
 		else
 			if self._gui_item then
@@ -129,6 +130,7 @@ function BuffHandlerBase:update(t,dt,chk_poll)
 			local at_min = self:is_value_at_threshold_minimum()
 			if self:visible() ~= at_min then
 				self:set_visible(at_min)
+--				KineticTrackerCore:Log("Changing buff visibility " .. self._id .. " " .. tostring(at_min),{color=Color("ffd700")})
 				return self._manager.BUFF_STATES.CHANGE
 			end
 		end

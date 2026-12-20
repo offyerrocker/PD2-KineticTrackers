@@ -10,7 +10,14 @@ TODO
 	- damage absorption:
 		- raw hysteria stacks
 		- option to show only own absorption
-
+	- forced friendship hostage count
+	- partners in crime
+	- stockholm_syndrome
+	- stable_shot
+	- rifleman
+	
+	
+	
 
 - fix menu option ordering
 - different styles
@@ -1112,7 +1119,12 @@ function KineticTrackerCore:GenerateBuffSettings(buff_tweakdata,module_id)
 			end
 			
 			if buff_data.show_timer then
-				set_default_value(buff_setting,buff_data,"timer_enabled")
+				if buff_data.menu_options.timer_enabled ~= nil then
+					buff_setting.timer_enabled = buff_data.menu_options.timer_enabled
+				else
+					buff_setting.timer_enabled = true -- default on
+				end
+				
 				buff_setting.use_timer_override = buff_data.menu_options.use_timer_override and true or false -- override global timer settings
 				if buff_data.is_cooldown then
 					buff_setting.buff_color_timer_normal = default_settings.buff_color_timer_cooldown

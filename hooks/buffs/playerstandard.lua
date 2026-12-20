@@ -1,3 +1,24 @@
+Hooks:PostHook(PlayerStandard,"_start_action_intimidate","kt_playerstandard_onshout",function(self,t,secondary)
+	local rally_skill_data = self._ext_movement:rally_skill_data()
+	if rally_skill_data then
+		-- note: this is based on managers.player:player_timer():time();
+		-- may need to guess using the default cooldown t if this is inaccurate to the updater timer used by kt buffmanager
+		
+		if rally_skill_data.morale_boost_delay_t > managers.player:player_timer():time() then
+			managers.kinetictrackers:AddBuff(
+				"inspire_basic_cooldown",
+				{
+					end_t = rally_skill_data.morale_boost_delay_t,
+					total_t = rally_skill_data.morale_boost_cooldown_t or 3.5
+				}
+			)
+		end
+	end
+end)
+
+
+do return end
+
 Hooks:PostHook(PlayerStandard,"_update_omniscience","noblehud_buff_sixth_sense",function(self,t,dt)
 	if managers.player:has_category_upgrade("player", "standstill_omniscience") then 
 		if self._state_data.omniscience_t then 

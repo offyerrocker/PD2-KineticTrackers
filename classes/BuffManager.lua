@@ -139,12 +139,15 @@ function BuffManager:_AddBuff(id,params,skip_sort,peer_id)
 	if buff_tweakdata.disabled then 
 		--don't keep track of hard-disabled buffs;
 		--unlike soft-disabled buffs, these have no possibility of being re-enabled in a session
+		
+--		self:Print("BuffManager:AddBuff(): buff is disabled!",id)
 		return
 	end
 	
 	local existing_buff = self:GetBuff(id,peer_id)
 	if existing_buff then 
 		self:_SetBuff(existing_buff,params,true)
+--		self:Print("BuffManager:AddBuff(): buff already exists!",id)
 		return -- don't return existing bc we don't want to return add a duplicate entry in AddBuff()
 	end
 	
@@ -200,6 +203,7 @@ function BuffManager:_AddBuff(id,params,skip_sort,peer_id)
 end
 
 function BuffManager:RemoveBuff(id,peer_id,skip_sort)
+	self:Print("Removing buff",id,peer_id,skip_sort)
 	local check_peer_id = peer_id ~= nil
 	for i,buff in pairs(self._buffs) do 
 		if buff._id == id and (not check_peer_id or peer_id == buff._peer_id) then 
@@ -781,7 +785,7 @@ function BuffManager:on_reset_melee_dmg_multiplier(pm)
 end
 
 function BuffManager:on_set_melee_dmg_multiplier(pm,value)
-	self:AddBuff("bloodthirst_melee",{value=pm._melee_dmg_mul})
+	self:AddBuff("bloodthirst_basic",{value=pm._melee_dmg_mul})
 end
 
 -- may need to modify the coroutine for true accuracy
@@ -848,6 +852,21 @@ function BuffManager:on_enter_shock_and_awe_event(pm)
 	end
 	
 --]]
+end
+
+function BuffManager:on_enter_ammo_efficiency(pm)
+--	Print("Running",pm._coroutine_mgr:is_running("ammo_efficiency"),"data",pm._ammo_efficiency)
+	if pm._coroutine_mgr:is_running("ammo_efficiency") and pm._ammo_efficiency then
+		-- could guess duplicate the code and it would be accurate but. i don't want to
+		managers.kinetictrackers:AddBuff("ammo_efficiency",{
+			value = 1, -- pm._ammo_efficiency.headshots,
+			end_t = Application:time() + pm._ammo_efficiency.time
+		})
+	end
+end
+
+function BuffManager:on_enter_aggressive_reload(pm,attack_data)
+	-- should be handled already through the temporary upgrade
 end
 
 function BuffManager:on_messiah_recharge_event(pm)
