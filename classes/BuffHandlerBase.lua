@@ -175,7 +175,7 @@ end
 
 function BuffHandlerBase:recreate_gui(gui_index)
 	self._clbk_format_time = self:generate_timer_display_callback()
-	-- slightly inefficient in that this runs twice on init, 
+	-- slightly inefficient in that the timer format generation runs twice on init, 
 	-- but on the plus side it enables my laziness so i don't need to add a manual callback to update the timer format when the user tweaks any part of the timer format setting at all
 	
 	if self._gui_item then

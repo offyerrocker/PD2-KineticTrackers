@@ -1126,12 +1126,7 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
-				value_threshold_lower = {
-					default_value = 0,
-					min = 0,
-					max = 0.4,
-					step = 1
-				},
+				value_threshold_lower = false,
 				value_threshold_upper = {
 					default_value = 0.4,
 					min = 0,
@@ -1582,7 +1577,7 @@ end
 
 
 local BuffHandlerWintersResistance = new_handler("winters_resistance")
-function BuffHandlerWintersResistance:get_value_display_string(...)
+function BuffHandlerWintersResistance:get_value_display_string(value)
 	if value then
 		return string.format("%i%%",math.ceil(value * 100))
 	end
@@ -1590,7 +1585,7 @@ end
 
 
 local BuffHandlerDamageAbsorption = new_handler("damage_absorption")
-function BuffHandlerDamageAbsorption:get_value_display_string(...)
+function BuffHandlerDamageAbsorption:get_value_display_string(value)
 	if value then
 		return string.format("%ix",math.ceil(value * 10))
 	end
@@ -1648,17 +1643,22 @@ function BuffHandlerDodgeChance:upd_poll_value(t,dt)
 	
 	self:set_value(dodge_value)
 end
-
-function BuffHandlerDodgeChance:get_value_display_string(...)
+function BuffHandlerDodgeChance:get_value_display_string(value)
 	if value then
-		return string.format("i%%",math.ceil(value * 100))
+		return string.format("%i%%",math.ceil(value * 100))
 	end
 end
 
-BuffHandlerTriggerHappy = new_handler("trigger_happy")
-function BuffHandlerTriggerHappy:get_value_display_string(...)
+local BuffHandlerDesperado = new_handler("desperado")
+function BuffHandlerDesperado:get_value_display_string(value)
 	if value then
-		return string.format("i%%",math.ceil(value * 100))
+		return string.format("%i%%",math.ceil(value * 100))
+	end
+end
+local BuffHandlerTriggerHappy = new_handler("trigger_happy")
+function BuffHandlerTriggerHappy:get_value_display_string(value)
+	if value then
+		return string.format("%i%%",math.ceil(value * 100))
 	end
 end
 

@@ -3,7 +3,25 @@
 --[[
 TODO
 
+- needs better validation for buff settings
+	- store default buff settings after generation?
+	- this would also make it easier to implement ResetBuffSettings(module_id)
 
+- desperado isn't proccing correctly
+	- buff is created but not shown
+	- obviously some deeper systemic issue with how i've set up buffs
+	- may be text alignment issue as described below
+		- but when i tested by adding the buff time and value separately, the text simply clipped instead of not showing?
+	- could also be related to the upd visibility in the buff handler base (though i disabled it when i was testing)
+	- anyway yeah the buff gui code is probably a place to start
+
+- how to handle text realignment when a buff with no initial value or timer suddenly gets one?
+	- would it be disruptive to move the value over?
+	- or should it just start with space for a timer (can check for whether it should have a timer in buff tweakdata + buff settings)
+
+
+- "persistent" flag in bufftweakdata
+- draw X over icon for cooldown type buffs
 - fix remaining buffs
 - custom menu options
 	- eg. for buffs that should logically be grouped together, eg. "disable x buff when y buff is active"
@@ -23,6 +41,9 @@ TODO
 - different styles
 	- provide like at least two on launch. ideally maybe three if i can hack it
 - figure out how style addons will work
+
+
+
 
 -- modules:
 	- needs resto mod support
@@ -1287,18 +1308,21 @@ function KineticTrackerCore:RemoveUpdater(id,unpaused,paused,menu)
 end
 
 function KineticTrackerCore:UpdateUnpaused(t,dt)
+	Console:SetTracker(string.format("unpaused %0.2f",t),1)
 	for id,cb in pairs(self._updaters.unpaused) do 
 		cb(t,dt)
 	end
 end
 
 function KineticTrackerCore:UpdatePaused(t,dt)
+	Console:SetTracker(string.format("paused %0.2f",t),2)
 	for id,cb in pairs(self._updaters.paused) do 
 		cb(t,dt)
 	end
 end
 
 function KineticTrackerCore:UpdateMenu(t,dt)
+	Console:SetTracker(string.format("menu %0.2f",t),3)
 	for id,cb in pairs(self._updaters.menu) do 
 		cb(t,dt)
 	end

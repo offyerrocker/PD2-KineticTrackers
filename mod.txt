@@ -38,6 +38,10 @@
 			"hook_id" : "lib/player_actions/skills/playeractionammoefficiency",
 			"script_path" : "hooks/buffs/playeractionammoefficiency.lua"
 		},
+		{
+			"hook_id" : "lib/player_actions/skills/playeractionexperthandling",
+			"script_path" : "hooks/buffs/playeractionexperthandling.lua"
+		}
 	],
 	"keybinds" : [
 		{
