@@ -7,24 +7,21 @@ TODO
 	- store default buff settings after generation?
 	- this would also make it easier to implement ResetBuffSettings(module_id)
 
-- desperado isn't proccing correctly
-	- buff is created but not shown
-	- obviously some deeper systemic issue with how i've set up buffs
-	- may be text alignment issue as described below
-		- but when i tested by adding the buff time and value separately, the text simply clipped instead of not showing?
-	- could also be related to the upd visibility in the buff handler base (though i disabled it when i was testing)
-	- anyway yeah the buff gui code is probably a place to start
-
 - how to handle text realignment when a buff with no initial value or timer suddenly gets one?
 	- would it be disruptive to move the value over?
 	- or should it just start with space for a timer (can check for whether it should have a timer in buff tweakdata + buff settings)
 
+- max value ("full" color threshold) is redundant in most cases, should be replaced with per-buff basis
+	- like, most of these buffs have a hard defined max value in tweakdata (desperado), or only one possible value (inspire basic)
+	- in cases where it *could* be slightly useful, like dodge chance, it would really vary by your loadout
 
 - "persistent" flag in bufftweakdata
 - draw X over icon for cooldown type buffs
-- fix remaining buffs
 - custom menu options
 	- eg. for buffs that should logically be grouped together, eg. "disable x buff when y buff is active"
+	- or an option to show stacks vs value, eg. desperado where the user may prefer to see stacks vs raw acc. mul (which is a little counterintuitive to think about)
+		- this means the value formatting needs to respect settings as well; handlers need to be updated for this
+- fix remaining buffs
 	- damage absorption:
 		- raw hysteria stacks
 		- option to show only own absorption
@@ -41,6 +38,7 @@ TODO
 - different styles
 	- provide like at least two on launch. ideally maybe three if i can hack it
 - figure out how style addons will work
+
 
 
 
