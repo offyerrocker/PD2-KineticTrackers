@@ -126,7 +126,7 @@ Hooks:PreHook(PlayerManager,"_on_enter_shock_and_awe_event","kt_pm_on_shockandaw
 	managers.kinetictrackers:on_enter_shock_and_awe_event(self)
 end)
 
-Hooks:PostHook(PlayerManager,"_on_enter_ammo_efficiency_event","kt_pm_on_ammoefficiency",function(self)
+Hooks:PreHook(PlayerManager,"_on_enter_ammo_efficiency_event","kt_pm_on_ammoefficiency",function(self)
 	managers.kinetictrackers:on_enter_ammo_efficiency(self)
 end)
 

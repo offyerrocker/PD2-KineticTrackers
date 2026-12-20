@@ -1157,9 +1157,6 @@ local data = {
 				skill_id = "trigger_happy",
 				tree = 5
 			},
---			get_display_string = function(buff,value)
---				return string.format("%0.2f%%",n * 100)
---			end,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
@@ -1652,7 +1649,7 @@ end
 local BuffHandlerDesperado = new_handler("desperado")
 function BuffHandlerDesperado:get_value_display_string(value)
 	if value then
-		return string.format("%i%%",math.ceil(value * 100))
+		return string.format("+%i%%",math.ceil((1 - value) * 100))
 	end
 end
 local BuffHandlerTriggerHappy = new_handler("trigger_happy")

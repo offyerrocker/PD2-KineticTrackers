@@ -788,9 +788,9 @@ function BuffManager:on_set_melee_dmg_multiplier(pm,value)
 	self:AddBuff("bloodthirst_basic",{value=pm._melee_dmg_mul})
 end
 
--- may need to modify the coroutine for true accuracy
+-- desperado
+-- since the timer is not extended [without mods], i don't need to modify the coroutine to get the time
 function BuffManager:on_expert_handling_event(pm,unit,attack_data)
---[[
 	local attacker_unit = attack_data.attacker_unit
 	local variant = attack_data.variant
 
@@ -798,28 +798,29 @@ function BuffManager:on_expert_handling_event(pm,unit,attack_data)
 		local data = pm:upgrade_value("pistol", "stacked_accuracy_bonus", nil)
 
 		if data and type(data) ~= "number" then
+			-- we only need to supply the time; the value will automatically be updated as the coroutine sets the property after each kill
 			self:AddBuff("desperado",{value = pm:get_property("desperado"),end_t = Application:time() + data.max_time,total_t = data.max_time})
 		end
 	end
---]]
 end
 
--- may need to modify the coroutine for true accuracy
+-- trigger happy
 function BuffManager:on_enter_trigger_happy_event(pm,unit,attack_data)
---[[
-	local attacker_unit = attack_data.attacker_unit
-	local variant = attack_data.variant
-
-	if attacker_unit == self:player_unit() and variant == "bullet" and not self._coroutine_mgr:is_running("trigger_happy") and self:is_current_weapon_of_category("pistol") then
-		local data = self:upgrade_value("pistol", "stacking_hit_damage_multiplier", 0)
-
-		if data ~= 0 then
-			NobleHUD:AddBuff("trigger_happy",{end_t = Application:time() + data.max_time,value = data.damage_bonus})
---			NobleHUD:log("_on_enter_trigger_happy_event(" .. NobleHUD.table_concat({damage_bonus = data.damage_bonus,max_stacks = data.max_stacks,end_t = ,time = Application:time()},",","="))
---			self._coroutine_mgr:add_coroutine("trigger_happy", PlayerAction.TriggerHappy, self, data.damage_bonus, data.max_stacks, Application:time() + data.max_time)
+	-- switched around the order of some of these conditionals but it should yield the same results
+	local data = pm:upgrade_value("pistol", "stacking_hit_damage_multiplier", 0)
+	if data ~= 0 then
+		if not pm._coroutine_mgr:is_running("trigger_happy") then
+			local attacker_unit = attack_data.attacker_unit
+			local variant = attack_data.variant
+			if attacker_unit == pm:player_unit() and variant == "bullet" and pm:is_current_weapon_of_category("pistol") then
+				self:AddBuff("trigger_happy",{end_t = Application:time() + data.max_time,value = data.damage_bonus,total_t = data.max_time})
+			end
+		else
+			-- guess time extension;
+			-- if the other conditions are incorrect then it'll only be incorrect for a frame anyway, and then it'll be removed
+			self:SetBuff("trigger_happy",{end_t = Application:time() + data.max_time,total_t = data.max_time})
 		end
 	end
---]]
 end
 
 -- may need to modify the coroutine for true accuracy
@@ -855,13 +856,29 @@ function BuffManager:on_enter_shock_and_awe_event(pm)
 end
 
 function BuffManager:on_enter_ammo_efficiency(pm)
---	Print("Running",pm._coroutine_mgr:is_running("ammo_efficiency"),"data",pm._ammo_efficiency)
-	if pm._coroutine_mgr:is_running("ammo_efficiency") and pm._ammo_efficiency then
-		-- could guess duplicate the code and it would be accurate but. i don't want to
-		managers.kinetictrackers:AddBuff("ammo_efficiency",{
-			value = 1, -- pm._ammo_efficiency.headshots,
-			end_t = Application:time() + pm._ammo_efficiency.time
-		})
+
+	if pm._ammo_efficiency then
+		if not pm._coroutine_mgr:is_running("ammo_efficiency") then
+			local weapon_unit = pm:equipped_weapon_unit()
+
+			if weapon_unit and weapon_unit:base():fire_mode() == "single" and weapon_unit:base():is_category("smg", "assault_rifle", "snp") then
+				managers.kinetictrackers:AddBuff("ammo_efficiency",{
+					value = 1, -- counter starts at 1; threshold is pm._ammo_efficiency.headshots
+					end_t = Application:time() + pm._ammo_efficiency.time
+				})
+			end
+		else
+			-- guess increase counter;
+			-- note: needs a custom handler (upd poll) to detect when the buff is "removed" ie. when you hit the threshold and the coroutine ends.
+			-- todo maybe countdown required headshots intead?
+			-- as it stands, the counter goes up TO the threshold, which essentially should be 0/removed, but the buff and its timer keep ticking
+			local buff = managers.kinetictrackers:GetBuff("ammo_efficiency")
+			if buff then
+				managers.kinetictrackers:SetBuff("ammo_efficiency",{
+					value = buff:value() + 1
+				})
+			end
+		end
 	end
 end
 

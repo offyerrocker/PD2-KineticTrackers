@@ -325,6 +325,13 @@ function BuffItemGui._animate_fade(o,done_cb,a1,a2,duration)
 	end
 end
 
+function BuffItemGui._animate_move(o,done_cb,x1,y1,x2,y2,duration)
+	-- not yet implemented
+	if done_cb then
+		done_cb(o)
+	end
+end
+
 function BuffItemGui._animate_wait(o,done_cb,duration)
 	wait(duration)
 	if done_cb then
