@@ -51,10 +51,10 @@ function BuffHandlerBase:init(data)
 	self._id = data.id -- buff tweakdata id lookup
 	self._value = data.value -- this value should only be a primitive; ideally a number
 	self._end_t = data.end_t -- float
-	self._total_t = data.total_t -- float
+	self._total_t = data.total_t or (data.end_t and data.end_t - Application:time()) -- float
 	self._time_rem = self._total_t -- float
 	self._peer_id = data.peer_id -- int
-	self._user_data = data.user_data -- any userdata that a custom handler might want to store; not used by the default handler
+	self._user_data = data.user_data or {} -- any userdata that a custom handler might want to store; not used by the default handler
 	self._visible = data.visible or false
 	
 	self._buff_settings = data.buff_settings
@@ -68,7 +68,18 @@ function BuffHandlerBase:init(data)
 	self._panel = data.panel
 	local c_x,c_y = data.c_x,data.c_y
 	
-	self._name_text = data.name_text or (self._buff_tweakdata.text_id and managers.localization:text(self._buff_tweakdata.text_id)) or ""
+	local name_text = data.name_text or (self._buff_tweakdata.text_id and managers.localization:text(self._buff_tweakdata.text_id))
+	if name_text then
+		-- or self._buff_tweakdata.name_id, but that includes the "cooldown" text and it's unnecessarily wordy
+		if self._buff_tweakdata.is_basic then
+			name_text = name_text .. " " .. managers.localization:text("menu_kitr_buff_generic_basic_suffix")
+		elseif self._buff_tweakdata.is_aced then
+			name_text = name_text .. " " .. managers.localization:text("menu_kitr_buff_generic_aced_suffix")
+		end
+	else
+		name_text = ""
+	end
+	self._name_text = name_text
 	self._primary_text = data.primary_text or self:get_value_display_string(data.value) or ""
 	
 	self._secondary_text = self._buff_settings.timer_enabled and (data.secondary_text or (self._time_rem and self._clbk_format_time(self._time_rem))) or ""
@@ -114,7 +125,7 @@ function BuffHandlerBase:update(t,dt,chk_poll)
 					self._gui_item:set_primary_text_flash(timer_flashing_speed)
 				end
 				
-				if self._total_t then
+				if self._total_t and self._buff_tweakdata.is_cooldown then
 					-- feed visual progress
 					self:set_progress(time_rem / self._total_t)
 				end
@@ -160,6 +171,8 @@ function BuffHandlerBase:is_value_at_threshold_maximum()
 end
 
 function BuffHandlerBase:is_value_at_threshold_minimum()
+	do return true end
+	
 	local value = self._value
 	local display_settings = self._buff_settings
 	return
@@ -188,9 +201,11 @@ function BuffHandlerBase:recreate_gui(gui_index)
 	local buff_tweakdata = self._buff_tweakdata
 	local buff_settings = self._buff_settings
 	local is_aced = buff_tweakdata.is_aced
+	local is_cooldown = buff_tweakdata.is_cooldown
 	
 	local value_color = buff_tweakdata.show_value and self:get_value_display_color(self._value)
 	local timer_color = buff_tweakdata.show_timer and self:get_timer_display_color(self._time_rem)
+	local name_color = is_cooldown and self._user_settings.buff_color_timer_cooldown and self.decimal_to_color(self._user_settings.buff_color_timer_cooldown)
 	
 	local icon_data = buff_tweakdata.icon_data
 	local texture_data = {}
@@ -210,9 +225,11 @@ function BuffHandlerBase:recreate_gui(gui_index)
 	local gui_class = assert(buff_gui,"No buff gui " .. gui_index)
 	local gui_item = gui_class:new(self._id,{ -- todo simplify this by just passing the item to the gui in the constructor
 		name_text = self._name_text,
+		name_color = name_color,
 		primary_text = self._primary_text,
 		secondary_text = self._secondary_text,
 		aced = is_aced,
+		cooldown = is_cooldown,
 		primary_color = value_color,
 		secondary_color = timer_color,
 		progress = self._progress,
@@ -328,7 +345,6 @@ function BuffHandlerBase:set_name_text_color(color,...)
 	end
 end
 --]]
-
 
 function BuffHandlerBase:set_primary_text(s,color,...) -- stack text
 	self._primary_text = s

@@ -1055,9 +1055,6 @@ local data = {
 				skill_id = "scavenger",
 				tree = 4
 			},
---			get_display_string = function(buff,value)
---				return string.format("%0.2fx",value)
---			end,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
@@ -1072,9 +1069,14 @@ local data = {
 			}
 		},
 		unseen_strike = { --unseen strike (crit chance when not taking damage)
-			disabled = true, --not implemented (requires guessing coroutine UnseenStrike)
 			menu_source = "st_ghost",
-			sources = nil,
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"unseen_strike"
+					}
+				}
+			},
 			show_timer = true,
 			show_value = true,
 			source = "skill",
@@ -1084,9 +1086,9 @@ local data = {
 				skill_id = "unseen_strike",
 				tree = 4
 			},
-			get_display_string = function(buff,value)
-				return string.format("%0.2f%%",value)
-			end,
+--			get_display_string = function(buff,value)
+--				return string.format("%0.2f%%",value)
+--			end,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
@@ -1296,7 +1298,6 @@ local data = {
 			}
 		},
 		bloodthirst_basic = { --bloodthirst basic: stacking melee damage bonus per kill
-			disabled = true, --not implemented; requires guessing coroutine playerbloodthirstbase
 			menu_source = "st_fugitive",
 			sources = nil,
 			show_timer = true,
@@ -1702,6 +1703,10 @@ end
 
 
 
+local BuffHandlerUnseenStrike = new_handler("unseen_strike")
+function BuffHandlerUnseenStrike:get_value_display_string(value)
+	return string.format("+%i%%",math.ceil((value-1) * 100))
+end
 
 
 

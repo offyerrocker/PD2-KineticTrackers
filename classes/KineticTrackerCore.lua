@@ -2,6 +2,8 @@
 
 --[[
 TODO
+- let the gui base handle buff display name determination, since it's a style thing technically?
+
 
 - needs better validation for buff settings
 	- store default buff settings after generation?
@@ -30,8 +32,13 @@ TODO
 	- stockholm_syndrome
 	- stable_shot
 	- rifleman
-	
-	
+	- dire need
+		- can trigger without timer, needs to be able to remove timer if it procs again
+	- unseen strike "cooldown" (countdown timer after hit, before crit boost)
+- "show value" setting
+	- idk why this wasn't in my original plans
+	- i guess i kind of assumed people were forgetful like me and would want a reminder of the specific value of a buff
+	- it is still useful in some cases where the value can change, like stacking buffs, or different basic/aced values
 	
 
 - fix menu option ordering
@@ -158,8 +165,8 @@ KineticTrackerCore.default_settings = {
 	
 	buff_color_value_normal = 0xffffff, -- value label color default
 	buff_color_value_full = 0xffd700, -- value label color when the value has reached its max
-	buff_color_timer_normal = 0xffffff, -- timer label color default
-	buff_color_timer_cooldown = 0xff5050, -- timer label color when the buff is a cooldown (or is a negative trait such as winters/flashbang)
+	buff_color_timer_normal = 0xffffff, -- label color default
+	buff_color_timer_cooldown = 0xff5050, -- label color when the buff is a cooldown (or is a negative trait such as winters/flashbang)
 	
 	
 	-- fallback settings for buffs (can optionally be overridden by individual buff settings)
@@ -1306,21 +1313,21 @@ function KineticTrackerCore:RemoveUpdater(id,unpaused,paused,menu)
 end
 
 function KineticTrackerCore:UpdateUnpaused(t,dt)
-	Console:SetTracker(string.format("unpaused %0.2f",t),1)
+--	Console:SetTracker(string.format("unpaused %0.2f",t),1)
 	for id,cb in pairs(self._updaters.unpaused) do 
 		cb(t,dt)
 	end
 end
 
 function KineticTrackerCore:UpdatePaused(t,dt)
-	Console:SetTracker(string.format("paused %0.2f",t),2)
+--	Console:SetTracker(string.format("paused %0.2f",t),2)
 	for id,cb in pairs(self._updaters.paused) do 
 		cb(t,dt)
 	end
 end
 
 function KineticTrackerCore:UpdateMenu(t,dt)
-	Console:SetTracker(string.format("menu %0.2f",t),3)
+--	Console:SetTracker(string.format("menu %0.2f",t),3)
 	for id,cb in pairs(self._updaters.menu) do 
 		cb(t,dt)
 	end

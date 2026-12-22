@@ -10,6 +10,8 @@ BuffItemGui.STYLE = {
 	icon_halign = "left",
 	icon_valign = "center",
 	icon_blend_mode = "normal",
+	cooldown_texture = "guis/textures/pd2/hud_cooldown_timer", -- guis/textures/pd2/icon_conflict or guis/textures/pd2/none_icon or guis/textures/pd2/hud_cooldown_timer
+	cooldown_rect = nil,
 	name_label_halign = "left",
 	name_label_valign = "center",
 	name_label_font = tweak_data.hud.medium_font,
@@ -56,8 +58,8 @@ end
 function BuffItemGui:recreate_panel(id,params,parent_panel)
 	local texture_data = params.texture_data
 	local style = self.STYLE
-	local icon_color = Color.white -- or params.icon_color
-	local name_color = Color.white -- or params.name_color
+	local icon_color = params.icon_color or Color.white -- param.icon_color isn't used but just in case
+	local name_color = params.name_color or Color.white -- only changed for cooldowns atm
 	local primary_color = params.primary_color or self.COLOR_PAYDAY_BLUE
 	local secondary_color = params.secondary_color or self.COLOR_PAYDAY_BLUE
 	local texture,texture_rect
@@ -123,6 +125,23 @@ function BuffItemGui:recreate_panel(id,params,parent_panel)
 		layer = 1
 	})
 	self._icon = icon
+	
+	self._cooldown_texture = icon_frame:bitmap({ -- indicator for cooldown display
+		name = "cooldown_texture",
+		x = 0,
+		y = 0,
+		w = style.icon_max_width,
+		h = style.icon_max_height,
+		valign = "grow",
+		halign = "grow",
+		texture = style.cooldown_texture,
+		texture_rect = style.cooldown_rect,
+		render_template = "VertexColorTexturedRadial",
+		color = Color(1,1,1),
+		alpha = 1,
+		visible = params.cooldown,
+		layer = 2
+	})
 	
 	-- should be used for buff name
 	local name_label = panel:text({
@@ -360,7 +379,9 @@ end
 
 -- used for visual indication of timer progress
 function BuffItemGui:set_progress(n) -- float [0-1] progress of timer, in total
-
+	if alive(self._cooldown_texture) then
+		self._cooldown_texture:set_color(Color(n,1,1))
+	end
 end
 
 function BuffItemGui:visible()
