@@ -28,10 +28,12 @@ Hooks:PostHook(PlayerManager,"check_skills","kt_pm_checkskills",function(self,..
 		ktholder:AddBuff("weapon_damage_bonus",{})
 	end
 	--]]
-	local buff_mgr = managers.kinetictrackers and managers.kinetictrackers._holder
-	if buff_mgr then
-		buff_mgr:AddBuff("dodge_chance",{value=0}) -- updated automatically
+	for buff_id,buff_data in pairs(managers.kinetictrackers._tweakdata) do 
+		if buff_data.is_persistent then
+			managers.kinetictrackers:AddBuff(buff_id,{value=0})
+		end
 	end
+--		buff_mgr:AddBuff("dodge_chance",{value=0}) -- updated automatically
 end)
 
 -- property type

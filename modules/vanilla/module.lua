@@ -76,6 +76,7 @@ local data = {
 				tree = 14,
 				card = 1
 			},
+			is_persistent = true, -- buff is added automatically and only shown when relevant 
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
@@ -105,6 +106,7 @@ local data = {
 				skill_id = "jail_diet",
 				tree = 4
 			},
+			is_persistent = true,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
@@ -145,6 +147,7 @@ local data = {
 				skill_id = "backstab",
 				tree = 4
 			},
+			is_persistent = true,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
@@ -181,6 +184,7 @@ local data = {
 				source = "skill",
 				skill_id = "juggernaut"
 			},
+			is_persistent = true,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
@@ -230,6 +234,7 @@ local data = {
 				source = "hud_icon",
 				skill_id = "csb_health" --temp
 			},
+			is_persistent = true,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
@@ -273,17 +278,12 @@ local data = {
 				tree = 2,
 				card = 9
 			},
+			is_persistent = true,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = true,
-				value_threshold_lower = {
-					default_value = 0,
-					min = 0,
-					max = 100,
-					step = 1
-				}
+				enabled = true
 			}
 		},
 		ecm_jammer = { --(ecm jammer timer)
@@ -563,17 +563,12 @@ local data = {
 --			get_display_string = function(buff,value)
 --				return string.format("%0.2f",value)
 --			end,
+			is_persistent = false, -- not sure whether to make this one persistent or not
 			is_aced = true,
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = false,
-				value_threshold_lower = {
-					default_value = 0,
-					min = 0,
-					max = 4,
-					step = 0.5
-				},
+				enabled = false, -- disabled by default because honestly it's just not a very useful buff
 				value_threshold_upper = {
 					default_value = 4,
 					min = 0,
@@ -826,6 +821,7 @@ local data = {
 --			get_display_string = function(buff,value)
 --				return string.format("%i",value)
 --			end,
+			is_persistent = true,
 			is_aced = true,
 			is_basic = false,
 			is_cooldown = false,
@@ -878,6 +874,7 @@ local data = {
 --			get_display_string = function(buff,value)
 --				return string.format("%0.2f%%",value)
 --			end,
+			is_persistent = true,
 			is_aced = true,
 			is_basic = false,
 			is_cooldown = false,
@@ -1430,12 +1427,6 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
-				value_threshold_lower = {
-					default_value = 0,
-					min = 0,
-					max = 4, -- count stacks
-					step = 1
-				},
 				value_threshold_upper = {
 					default_value = 4,
 					min = 0,
@@ -1579,6 +1570,7 @@ function BuffHandlerDodgeChance:upd_poll_value(t,dt)
 		return
 	end
 	
+	
 	local detection_risk = self._user_data.cached_conceal
 	
 	-- duplicated dodge calculation from PlayerDamage
@@ -1609,6 +1601,18 @@ function BuffHandlerDodgeChance:upd_poll_value(t,dt)
 	dodge_value = 1 - (1 - dodge_value) * (1 - smoke_dodge)
 	
 	self:set_value(dodge_value)
+	
+	if self._buff_settings.always_show_persistent then
+		return self._manager.BUFF_STATES.RESUME
+	else
+		local visible = dodge_value > 0
+		if visible ~= self:visible() then
+			self:set_visible(visible)
+			return self._manager.BUFF_STATES.CHANGE
+		else
+			return self._manager.BUFF_STATES.RESUME
+		end
+	end
 end
 function BuffHandlerDodgeChance:get_value_display_string(value)
 	if value then
@@ -1625,7 +1629,14 @@ end
 local BuffHandlerTriggerHappy = new_handler("trigger_happy")
 function BuffHandlerTriggerHappy:get_value_display_string(value)
 	if value then
-		return string.format("%i%%",math.ceil(value * 100))
+		return string.format("+%i%%",math.ceil((value-1) * 100))
+	end
+end
+
+local BuffHandlerUnderdog = new_handler("underdog")
+function BuffHandlerUnderdog:get_value_display_string(value)
+	if value then
+		return string.format("%i%%",math.ceil((1 - value) * 100))
 	end
 end
 
@@ -1671,6 +1682,57 @@ function BuffHandlerAmmoEfficiency:get_value_display_string(value)
 end
 
 
+
+local BuffHandlerDieHard = new_handler("die_hard")
+function BuffHandlerDieHard:init(...)
+	BuffHandlerDieHard.super.init(self,...)
+end
+function BuffHandlerDieHard:upd_poll_value(t,dt)
+	local pm = managers.player
+	local state = pm:get_current_state()
+	if not state then return self._manager.BUFF_STATES.REMOVE end
+	
+	local is_interacting = state:_interacting()
+	if is_interacting ~= self:visible() then
+		self:set_visible(is_interacting)
+		return self._manager.BUFF_STATES.CHANGE
+	else
+		-- no timer to worry about
+		return self._manager.BUFF_STATES.RESUME
+	end
+end
+
+function BuffHandlerDieHard:get_value_display_string(value)
+	if value then
+		return string.format("%i%%",math.ceil((1 - value) * 100))
+	end
+end
+
+
+
+
+local BuffHandlerHostageSituation = new_handler("hostage_situation")
+function BuffHandlerHostageSituation:upd_poll_value(t,dt)
+	local hostages = managers.groupai and managers.groupai:state():hostage_count() or 0
+	local minions = managers.player:num_local_minions() or 0
+	
+	hostages = hostages + minions
+	
+	local hostage_max_num = tweak_data:get_raw_value("upgrades", "hostage_max_num", "health")
+	
+	if hostage_max_num then
+		hostages = math.min(hostages, hostage_max_num)
+	end
+	local has_hostages = hostages > 0
+	self:set_value(hostages)
+	
+	if has_hostages ~= self:visible() then
+		self:set_visible(has_hostages)
+		return self._manager.BUFF_STATES.CHANGE
+	else
+		return self._manager.BUFF_STATES.RESUME
+	end
+end
 
 local BuffHandlerUnseenStrike = new_handler("unseen_strike")
 function BuffHandlerUnseenStrike:get_value_display_string(value)

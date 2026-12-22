@@ -323,7 +323,7 @@ function BuffManager:Update(t,dt)
 	local do_sort = false
 	for i=#self._buffs,1,-1 do 
 		local buff = self._buffs[i]
-		local state = buff:update(t,dt)
+		local state = buff:update(t,dt,self._is_in_game)
 		if state == self.BUFF_STATES.RESUME then
 			-- nothing; buff is already hidden or shown, state not changed
 		elseif state == self.BUFF_STATES.REMOVE then

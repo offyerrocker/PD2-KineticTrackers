@@ -1129,6 +1129,10 @@ function KineticTrackerCore:GenerateBuffSettings(buff_tweakdata,module_id)
 			
 			set_default_value(buff_setting,buff_data,"enabled")
 			
+			if buff_data.is_persistent then
+				buff_setting.always_show_persistent = buff_data.menu_options.always_show_persistent or false -- default false
+			end
+			
 			if buff_data.show_value then 
 				if buff_data.menu_options.value_enabled ~= nil then
 					buff_setting.value_enabled = buff_data.menu_options.value_enabled
@@ -1257,7 +1261,7 @@ function KineticTrackerCore:Setup()
 		tweakdata = self._buff_tweakdata,
 		handler_classes = self._buff_handlers,
 		buff_lookups = self._buff_id_lookups,
-		is_in_game = is_in_game
+		is_in_game = true,
 --		gui_classes = self._buff_guis
 	})
 	self._event_handler = event_handler
@@ -1279,8 +1283,7 @@ function KineticTrackerCore:Setup()
 		buff_settings = self.buff_settings,
 		tweakdata = self._buff_tweakdata,
 		handler_classes = self._buff_handlers,
-		buff_lookups = self._buff_id_lookups,
-		is_in_game = false
+		buff_lookups = self._buff_id_lookups
 --		gui_classes = self._buff_guis
 	})
 	-- don't add the updater here- only do that when the preview starts

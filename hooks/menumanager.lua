@@ -179,6 +179,28 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 					})
 				end
 				
+				do -- "always show" option (persistent buffs only)
+					if buff_data.is_persistent then
+						local var_name = "always_show_persistent"
+						local option_id = menu_id .. "_toggle_always_show_persistent"
+						local callback_name = "callback_" .. option_id
+						MenuCallbackHandler[callback_name] = function(self,item)
+							local item_value = item:value() == "on"
+							KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
+							KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
+						end
+						table.insert(submenu_option_items,1,{
+							type = "toggle",
+							id = option_id,
+							title = "menu_kitr_buff_option_generic_toggle_always_show_persistent_title",
+							desc = "menu_kitr_buff_option_generic_toggle_always_show_persistent_desc",
+							callback = callback_name,
+							value = buff_display_setting[var_name],
+							menu_id = parent_menu_id
+						})
+					end
+				end
+				
 				table.insert(submenu_option_items,1,{
 					type = "divider",
 					id = menu_id .. "_divider_1",
