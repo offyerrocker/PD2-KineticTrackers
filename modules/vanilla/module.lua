@@ -50,12 +50,6 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
-				value_threshold_lower = {
-					default_value = 0,
-					min = 0,
-					max = 0.5,
-					step = 0.1
-				},
 				value_threshold_upper = {
 					default_value = 0.5,
 					min = 0,
@@ -82,11 +76,6 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
-				value_threshold_lower = {
-					min = 0,
-					max = 100,
-					step = 0.1
-				},
 				value_threshold_upper = {
 					min = 0,
 					max = 100,
@@ -112,12 +101,6 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
-				value_threshold_lower = {
-					default_value = 0,
-					min = -1,
-					max = 1,
-					step = 0.1
-				},
 				value_threshold_upper = {
 					default_value = 1,
 					min = -1,
@@ -133,15 +116,6 @@ local data = {
 			show_value = true,
 			menu_source = "general",
 			sources = nil,
---			upd_func = function(t,dt,values,display_setting,buff_data)
---				local detection_risk = math.round(managers.blackmarket:get_suspicion_offset_from_custom_data({
---					armors = managers.blackmarket:equipped_armor(true,true)
---				}, tweak_data.player.SUSPICION_OFFSET_LERP or 0.75) * 100)
---				return managers.player:critical_hit_chance(detection_risk)
---			end,
---			get_display_string = function(buff,value)
---				return string.format("%0.2f%%",value*100)
---			end,
 			icon_data = {
 				source = "skill",
 				skill_id = "backstab",
@@ -153,12 +127,6 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
-				value_threshold_lower = {
-					default_value = 0,
-					min = 0,
-					max = 1,
-					step = 0.1
-				},
 				value_threshold_upper = {
 					default_value = 1,
 					min = 0,
@@ -190,12 +158,6 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
-				value_threshold_lower = {
-					default_value = 0,
-					min = 0,
-					max = 1,
-					step = 0.1
-				},
 				value_threshold_upper = {
 					default_value = 1,
 					min = 0,
@@ -209,27 +171,8 @@ local data = {
 			sources = nil,
 			text_id = "menu_kitr_buff_fixed_health_regen_title",
 			desc_id = "menu_kitr_buff_fixed_health_regen_desc",
-			show_timer = false,
+			show_timer = true,
 			show_value = true,
-			--[[
-			upd_func = function(t,dt,values,display_setting,buff_data)
-				local pm = managers.player
-				local player = pm:local_player()
-				if player then
-					local dmg_ext = player:character_damage()
-					return pm:fixed_health_regen()
-				end
-			end,
-			get_display_string = function(buff,value)
-				return string.format("+%i%%",value*100)
-			end,
-			modify_timer_func = function(timer)
-				local pm = managers.player
-				local player = pm:local_player()
-				local dmg_ext = player:character_damage()
-				return dmg_ext._health_regen_update_timer or 0 
-			end,
-			--]]
 			icon_data = {
 				source = "hud_icon",
 				skill_id = "csb_health" --temp
@@ -239,13 +182,7 @@ local data = {
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = true,
-				value_threshold_lower = {
-					default_value = 0,
-					min = 0,
-					max = 10,
-					step = 1
-				}
+				enabled = true
 			}
 		},
 		health_regen = { --general fixed health regen (heal % of max health)
@@ -253,26 +190,8 @@ local data = {
 			sources = nil,
 			text_id = "menu_kitr_buff_health_regen_title",
 			desc_id = "menu_kitr_buff_health_regen_desc",
-			show_timer = false,
+			show_timer = true,
 			show_value = true,
-			--[[
-			upd_func = function(t,dt,values,display_setting,buff_data)
-				local pm = managers.player
-				local player = pm:local_player()
-				local dmg_ext = player:character_damage()
-				local time_left = dmg_ext._health_regen_update_timer or 0
-				values[1] = pm:health_regen()
-			end,
-			get_display_string = function(buff,value)
-				return string.format("+%0.2f",value*100)
-			end,
-			modify_timer_func = function()
-				local pm = managers.player
-				local player = pm:local_player()
-				local dmg_ext = player:character_damage()
-				return dmg_ext._health_regen_update_timer or 0 
-			end,
-			--]]
 			icon_data = {
 				source = "perk",
 				tree = 2,
@@ -373,7 +292,6 @@ local data = {
 			},
 			show_timer = true,
 			show_value = true,
-			source = "skill",
 			text_id = "menu_combat_medic_beta",
 			desc_id = "menu_kitr_buff_combat_medic_desc",
 			icon_data = {
@@ -411,7 +329,6 @@ local data = {
 			},
 			show_timer = true,
 			show_value = true,
-			source = "skill",
 			text_id = "menu_tea_time_beta",
 			icon_data = {
 				source = "skill",
@@ -441,16 +358,12 @@ local data = {
 			},
 			show_timer = true,
 			show_value = true,
-			source = "skill",
 			text_id = "menu_fast_learner_beta",
 			icon_data = {
 				source = "skill",
 				skill_id = "fast_learner",
 				tree = 1
 			},
---			get_display_string = function(buff,value)
---				return string.format("%0.2f%%",value)
---			end,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
@@ -470,7 +383,6 @@ local data = {
 			sources = nil,
 			show_timer = true,
 			show_value = true,
-			source = "skill",
 			text_id = "menu_inspire_beta",
 			icon_data = {
 				source = "skill",
@@ -498,7 +410,6 @@ local data = {
 			sources = nil,
 			show_timer = true,
 			show_value = false,
-			source = "skill",
 			text_id = "menu_inspire_beta",
 			icon_data = {
 				source = "skill",
@@ -553,16 +464,12 @@ local data = {
 			sources = nil,
 			show_timer = false,
 			show_value = true,
-			source = "skill",
 			text_id = "menu_triathlete_beta",
 			icon_data = {
 				source = "skill",
 				skill_id = "triathlete",
 				tree = 1
 			},
---			get_display_string = function(buff,value)
---				return string.format("%0.2f",value)
---			end,
 			is_persistent = false, -- not sure whether to make this one persistent or not
 			is_aced = true,
 			is_basic = false,
@@ -697,7 +604,6 @@ local data = {
 			},
 			show_timer = true,
 			show_value = true,
-			source = "skill",
 			text_id = "menu_underdog_beta",
 			icon_data = {
 				source = "skill",
@@ -737,7 +643,6 @@ local data = {
 			},
 			show_timer = true,
 			show_value = true,
-			source = "skill",
 			text_id = "menu_overkill_beta",
 			icon_data = {
 				source = "skill",
@@ -761,21 +666,16 @@ local data = {
 			}
 		},
 		die_hard = { --die hard basic (damage resist while interacting)
-			disabled = true, --not implemented; requires manual checking
 			menu_source = "st_enforcer",
 			sources = nil,
 			show_timer = false,
 			show_value = false,
-			source = "skill",
 			text_id = "menu_show_of_force_beta",
 			icon_data = {
 				source = "skill",
 				skill_id = "show_of_force",
 				tree = 2
 			},
---			get_display_string = function(buff,value)
---				return string.format("%0.2f%%",value)
---			end,
 			is_aced = false,
 			is_basic = true,
 			is_cooldown = false,
@@ -808,25 +708,23 @@ local data = {
 			}
 		},
 		scavenger = { --scavenger aced: extra ammo box every 6 kills
-			disabled = true, --not implemented; requires hooking to playermanager to get var ._num_kills % ._target_kills
+			menu_source = "st_enforcer",
+			sources = nil,
 			show_timer = false,
 			show_value = true,
-			source = "skill",
 			text_id = "menu_scavenging_beta",
 			icon_data = {
 				source = "skill",
 				skill_id = "scavenging",
 				tree = 2
 			},
---			get_display_string = function(buff,value)
---				return string.format("%i",value)
---			end,
 			is_persistent = true,
 			is_aced = true,
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = true
+				enabled = true,
+				always_show_persistent = true
 			}
 		},
 		bulletstorm = { --bulletstorm (temp don't consume ammo after using your ammo bags)
@@ -838,7 +736,6 @@ local data = {
 			},
 			show_timer = true,
 			show_value = false,
-			source = "skill",
 			text_id = "menu_ammo_reservoir_beta",
 			icon_data = {
 				source = "skill",
@@ -864,7 +761,6 @@ local data = {
 			sources = nil,
 			show_timer = false,
 			show_value = true,
-			source = "skill",
 			text_id = "menu_bandoliers_beta",
 			icon_data = {
 				source = "skill",
@@ -903,7 +799,6 @@ local data = {
 			},
 			show_timer = false,
 			show_value = true,
-			source = "skill",
 			text_id = "menu_shock_and_awe_beta",
 			icon_data = {
 				source = "skill",
@@ -934,7 +829,6 @@ local data = {
 			sources = nil,
 			show_timer = true,
 			show_value = false,
-			source = "skill",
 			text_id = "menu_chameleon_beta",
 			icon_data = {
 				source = "skill",
@@ -961,7 +855,6 @@ local data = {
 			sources = nil,
 			show_timer = true,
 			show_value = false,
-			source = "skill",
 			text_id = "menu_second_chances_beta",
 			icon_data = {
 				source = "skill",
@@ -981,13 +874,12 @@ local data = {
 				}
 			}
 		},
-		dire_chance = { --dire need (stagger chance when armor is broken); custom proc
+		dire_chance = { --dire need (stagger chance when armor is broken); custom proc; needs coroutine guessing
 			disabled = true,
 			menu_source = "st_ghost",
 			sources = nil,
 			show_timer = true,
 			show_value = false,
-			source = "skill",
 			text_id = "menu_dire_need_beta",
 			icon_data = {
 				source = "skill",
@@ -1052,7 +944,6 @@ local data = {
 			},
 			show_timer = true,
 			show_value = true,
-			source = "skill",
 			text_id = "menu_unseen_strike_beta",
 			icon_data = {
 				source = "skill",
@@ -1086,16 +977,12 @@ local data = {
 			},
 			show_timer = true,
 			show_value = true,
-			source = "skill",
 			text_id = "menu_expert_handling",
 			icon_data = {
 				source = "skill",
 				skill_id = "expert_handling",
 				tree = 5
 			},
---			get_display_string = function(buff,value)
---				return string.format("%0.2f%%",(1-value) * 100)
---			end,
 			is_aced = false,
 			is_basic = true,
 			is_cooldown = false,
@@ -1124,7 +1011,6 @@ local data = {
 			},
 			show_timer = true,
 			show_value = true,
-			source = "skill",
 			text_id = "menu_trigger_happy_beta",
 			icon_data = {
 				source = "skill",
@@ -1158,7 +1044,6 @@ local data = {
 			},
 			show_timer = true,
 			show_value = true,
-			source = "skill",
 			text_id = "menu_running_from_death_beta",
 			icon_data = {
 				source = "skill",
@@ -1192,7 +1077,6 @@ local data = {
 			},
 			show_timer = true,
 			show_value = true,
-			source = "skill",
 			text_id = "menu_up_you_go_beta",
 			icon_data = {
 				source = "skill",
@@ -1226,7 +1110,6 @@ local data = {
 			},
 			show_timer = true,
 			show_value = false, --the value given is 1, as a damage multiplier, so don't bother showing it
-			source = "skill",
 			text_id = "menu_perseverance_beta",
 			icon_data = {
 				source = "skill",
@@ -1255,7 +1138,6 @@ local data = {
 			sources = nil,
 			show_timer = false,
 			show_value = false,
-			source = "skill",
 			text_id = "menu_pistol_beta_messiah",
 			icon_data = {
 				source = "skill",
@@ -1274,7 +1156,6 @@ local data = {
 			sources = nil,
 			show_timer = true,
 			show_value = false,
-			source = "skill",
 			text_id = "menu_bloodthirst",
 			icon_data = {
 				source = "skill",
@@ -1340,7 +1221,6 @@ local data = {
 			sources = nil,
 			show_timer = false,
 			show_value = false,
-			source = "skill",
 			text_id = "menu_drop_soap_beta",
 			icon_data = {
 				source = "skill",
@@ -1548,6 +1428,29 @@ function BuffHandlerDamageAbsorption:get_value_display_string(value)
 		return string.format("%ix",math.ceil(value * 10))
 	end
 end
+function BuffHandlerDamageAbsorption:upd_poll_value(t,dt)
+	local pm = managers.player
+	local player = pm and pm:local_player()
+	if not alive(player) then
+		return
+	end
+	
+	local value = pm:damage_absorption()
+	
+	self:set_value(value)
+	
+	if self._buff_settings.always_show_persistent then
+		return self._manager.BUFF_STATES.RESUME
+	else
+		local visible = value > 0
+		if visible ~= self:visible() then
+			self:set_visible(visible)
+			return self._manager.BUFF_STATES.CHANGE
+		else
+			return self._manager.BUFF_STATES.RESUME
+		end
+	end
+end
 
 
 local BuffHandlerDodgeChance = new_handler("dodge_chance")
@@ -1620,12 +1523,171 @@ function BuffHandlerDodgeChance:get_value_display_string(value)
 	end
 end
 
+local BuffHandlerCritChance = new_handler("crit_chance")
+function BuffHandlerCritChance:init(...)
+	BuffHandlerCritChance.super.init(self,...)
+	self._user_data = { cached_conceal = managers.blackmarket:_get_concealment_from_local_player() }
+end
+		
+function BuffHandlerCritChance:upd_poll_value(t,dt)
+	local pm = managers.player
+	local player = pm and pm:local_player()
+	if not alive(player) then
+		return
+	end
+	local value = pm:critical_hit_chance(self._user_data.cached_conceal)
+	
+	self:set_value(value)
+	
+	if self._buff_settings.always_show_persistent then
+		return self._manager.BUFF_STATES.RESUME
+	else
+		local visible = value > 0
+		if visible ~= self:visible() then
+			self:set_visible(visible)
+			return self._manager.BUFF_STATES.CHANGE
+		else
+			return self._manager.BUFF_STATES.RESUME
+		end
+	end
+end
+function BuffHandlerCritChance:get_value_display_string(value)
+	if value then
+		return string.format("%i%%",math.ceil(value * 100))
+	end
+end
+
+local BuffHandlerDamageResistance = new_handler("damage_resistance")
+function BuffHandlerDamageResistance:upd_poll_value(t,dt)
+	local pm = managers.player
+	local player = pm and pm:local_player()
+	if not alive(player) then
+		return
+	end
+	local dmg_ext = player:character_damage()
+	if not dmg_ext then 
+		return
+	end
+	local value = 1 - pm:damage_reduction_skill_multiplier()
+	
+	self:set_value(value)
+	
+	if self._buff_settings.always_show_persistent then
+		return self._manager.BUFF_STATES.RESUME
+	else
+		local visible = value > 0
+		if visible ~= self:visible() then
+			self:set_visible(visible)
+			return self._manager.BUFF_STATES.CHANGE
+		else
+			return self._manager.BUFF_STATES.RESUME
+		end
+	end
+end
+function BuffHandlerDamageResistance:get_value_display_string(value)
+	if value then
+		return string.format("%i%%",math.ceil(value * 100))
+	end
+end
+
+
+local BuffHandlerFixedHealthRegen = new_handler("fixed_health_regen")
+function BuffHandlerFixedHealthRegen:upd_poll_value(t,dt)
+	local pm = managers.player
+	local player = pm and pm:local_player()
+	if not alive(player) then
+		return
+	end
+	local value = pm:fixed_health_regen()
+	
+	-- this isn't a real expiry timer since it repeats, so we're not setting the actual end_t value
+	--self:set_end_t(t + dmg_ext._health_regen_update_timer)
+	
+	self:set_value(value)
+	
+	if self._buff_settings.timer_enabled then
+		local time_format_func = self._clbk_format_time
+		if time_format_func then
+			local dmg_ext = player:character_damage()
+			if dmg_ext and dmg_ext._health_regen_update_timer then
+				local time_rem = math.max(dmg_ext._health_regen_update_timer,0)
+				self:set_secondary_text(time_format_func(time_rem))
+			end
+		end
+	end
+	
+	
+	if self._buff_settings.always_show_persistent then
+		return self._manager.BUFF_STATES.RESUME
+	else
+		local visible = value > 0
+		if visible ~= self:visible() then
+			self:set_visible(visible)
+			return self._manager.BUFF_STATES.CHANGE
+		else
+			return self._manager.BUFF_STATES.RESUME
+		end
+	end
+end
+function BuffHandlerFixedHealthRegen:get_value_display_string(value)
+	if value then
+		return string.format("+%i",math.ceil(value * 100))
+	end
+end
+
+
+local BuffHandlerPercentageHealthRegen = new_handler("health_regen")
+function BuffHandlerPercentageHealthRegen:upd_poll_value(t,dt)
+	local pm = managers.player
+	local player = pm and pm:local_player()
+	if not alive(player) then
+		return
+	end
+	local value = pm:health_regen()
+	
+	-- this isn't a real expiry timer since it repeats, so we're not setting the actual end_t value
+	--self:set_end_t(t + dmg_ext._health_regen_update_timer)
+	
+	self:set_value(value)
+	
+	if self._buff_settings.timer_enabled then
+		local time_format_func = self._clbk_format_time
+		if time_format_func then
+			local dmg_ext = player:character_damage()
+			if dmg_ext and dmg_ext._health_regen_update_timer then
+				local time_rem = math.max(dmg_ext._health_regen_update_timer,0)
+				self:set_secondary_text(time_format_func(time_rem))
+			end
+		end
+	end
+	
+	if self._buff_settings.always_show_persistent then
+		return self._manager.BUFF_STATES.RESUME
+	else
+		local visible = value > 0
+		if visible ~= self:visible() then
+			self:set_visible(visible)
+			return self._manager.BUFF_STATES.CHANGE
+		else
+			-- we're handling the timer display here, so don't calculate it in the main update
+			return self._manager.BUFF_STATES.RESUME
+		end
+	end
+end
+function BuffHandlerPercentageHealthRegen:get_value_display_string(value)
+	if value then
+		return string.format("+%i%%",math.ceil(value * 100))
+	end
+end
+
+
 local BuffHandlerDesperado = new_handler("desperado")
 function BuffHandlerDesperado:get_value_display_string(value)
 	if value then
 		return string.format("+%i%%",math.ceil((1 - value) * 100))
 	end
 end
+
 local BuffHandlerTriggerHappy = new_handler("trigger_happy")
 function BuffHandlerTriggerHappy:get_value_display_string(value)
 	if value then
@@ -1637,6 +1699,13 @@ local BuffHandlerUnderdog = new_handler("underdog")
 function BuffHandlerUnderdog:get_value_display_string(value)
 	if value then
 		return string.format("%i%%",math.ceil((1 - value) * 100))
+	end
+end
+
+local BuffHandlerSecondWind = new_handler("second_wind")
+function BuffHandlerSecondWind:get_value_display_string(value)
+	if value then
+		return string.format("+%i%%",math.ceil((1 - value) * 100))
 	end
 end
 
@@ -1684,9 +1753,6 @@ end
 
 
 local BuffHandlerDieHard = new_handler("die_hard")
-function BuffHandlerDieHard:init(...)
-	BuffHandlerDieHard.super.init(self,...)
-end
 function BuffHandlerDieHard:upd_poll_value(t,dt)
 	local pm = managers.player
 	local state = pm:get_current_state()
@@ -1740,11 +1806,27 @@ function BuffHandlerUnseenStrike:get_value_display_string(value)
 end
 
 
-
-
-
-
-
-
+local BuffHandlerScavenger = new_handler("scavenger")
+function BuffHandlerScavenger:init(...) -- update the buff value on init, since it's actually set by a playermanager hook and is therefore technically inaccurate until the first kill
+	BuffHandlerScavenger.super.init(self,...)
+	local pm = managers.player
+	if pm and pm._target_kills_double_drop then
+		self:set_value(pm._target_kills_double_drop - (pm._num_kills % pm._target_kills_double_drop))
+	end
+end
+function BuffHandlerScavenger:upd_poll_value(t,dt)
+	if self._buff_settings.always_show_persistent then
+		return self._manager.BUFF_STATES.RESUME
+	else
+		local visible = value > 0
+		if visible ~= self:visible() then
+			self:set_visible(visible)
+			return self._manager.BUFF_STATES.CHANGE
+		else
+			-- no timer
+			return self._manager.BUFF_STATES.RESUME
+		end
+	end
+end
 
 return data

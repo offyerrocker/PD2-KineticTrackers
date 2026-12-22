@@ -771,6 +771,12 @@ function BuffManager:on_headshot_dealt(pm)
 	end
 end
 
+function BuffManager:on_killshot(pm,killed_unit,variant,headshot,weapon_id)
+	if pm._target_kills_double_drop then
+		self:AddBuff("scavenger",{value = pm._target_kills_double_drop - (pm._num_kills % pm._target_kills_double_drop)})
+	end
+end
+
 -- for some reason this is called directly from the temporarypropertymanager and not through the playermanager wrapper
 function BuffManager:on_enemy_killed_bloodthirst(pm,equipped_unit,variant,killed_unit)	
 	--local data = pm:upgrade_value("player", "melee_kill_increase_reload_speed", 0)
@@ -949,6 +955,25 @@ function BuffManager:on_chk_wild_kill_counter()
 		NobleHUD:AddBuff("wild_kill_counter",{value=triggers_left,start_t = Application:time(),end_t=wild_kill_triggers[#wild_kill_triggers]})
 	end
 --]]
+end
+
+function BuffManager:on_enter_custody(pm,player,already_dead)
+--[[
+	if player == pm:local_player() then
+		self:ClearBuffs()
+	end
+--]]
+end
+
+function BuffManager:on_player_spawn(base,unit)
+	for buff_id,buff_data in pairs(self._tweakdata) do 
+		if buff_data.is_persistent then
+			self:AddBuff(buff_id,{value=0})
+		end
+	end
+end
+function BuffManager:on_player_despawn(base,unit)
+	self:ClearBuffs()
 end
 
 

@@ -24,6 +24,10 @@
 			"hook_id" : "lib/managers/playermanager",
 			"script_path" : "hooks/buffs/playermanager.lua"
 		},
+		{
+			"hook_id" : "lib/units/cameras/fpcameraplayerbase",
+			"script_path" : "hooks/fpcameraplayerbase.lua"
+		},
 		
 		
 		{

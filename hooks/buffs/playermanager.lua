@@ -28,11 +28,6 @@ Hooks:PostHook(PlayerManager,"check_skills","kt_pm_checkskills",function(self,..
 		ktholder:AddBuff("weapon_damage_bonus",{})
 	end
 	--]]
-	for buff_id,buff_data in pairs(managers.kinetictrackers._tweakdata) do 
-		if buff_data.is_persistent then
-			managers.kinetictrackers:AddBuff(buff_id,{value=0})
-		end
-	end
 --		buff_mgr:AddBuff("dodge_chance",{value=0}) -- updated automatically
 end)
 
@@ -104,6 +99,10 @@ Hooks:PostHook(PlayerManager,"on_headshot_dealt","kt_pm_on_headshot",function(se
 	managers.kinetictrackers:on_headshot_dealt(self)
 end)
 
+Hooks:PostHook(PlayerManager,"on_killshot","kt_pm_on_killshot",function(self,killed_unit,variant,headshot,weapon_id)
+	managers.kinetictrackers:on_killshot(self)
+end)
+
 Hooks:PostHook(PlayerManager,"_on_enemy_killed_bloodthirst","kt_pm_on_bloodthirst",function(self,equipped_unit,variant,killed_unit)
 	managers.kinetictrackers:on_enemy_killed_bloodthirst(self,equipped_unit,variant,killed_unit)
 end)
@@ -159,8 +158,9 @@ Hooks:PostHook(PlayerManager,"set_synced_cocaine_stacks","kt_pm_on_set_synced_co
 	-- set best cocaine
 end)
 
-
-
+Hooks:PreHook(PlayerManager,"on_enter_custody","kt_pm_on_enter_custody",function(self,_player,already_dead)
+	managers.kinetictrackers:on_enter_custody(self,_player,already_dead)
+end)
 
 
 

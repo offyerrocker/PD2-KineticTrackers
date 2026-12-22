@@ -180,7 +180,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 				end
 				
 				do -- "always show" option (persistent buffs only)
-					if buff_data.is_persistent then
+					if buff_data.is_persistent or buff_data.menu_options[var_name] ~= nil then
 						local var_name = "always_show_persistent"
 						local option_id = menu_id .. "_toggle_always_show_persistent"
 						local callback_name = "callback_" .. option_id
