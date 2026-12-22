@@ -170,11 +170,6 @@ function BuffHandlerBase:recreate_gui(gui_index)
 	-- slightly inefficient in that the timer format generation runs twice on init, 
 	-- but on the plus side it enables my laziness so i don't need to add a manual callback to update the timer format when the user tweaks any part of the timer format setting at all
 	
-	-- todo this should be replaced later for the same reason as above.
-	-- the whole point of caching these is that they don't need to be recalculated if the gui refreshes.
-	self._primary_text = self._buff_settings.value_enabled and self:get_value_display_string(self._value)
-	self._secondary_text = self._buff_settings.timer_enabled and (self._time_rem and self._clbk_format_time(self._time_rem)) or ""
-	
 	if self._gui_item then
 		self._gui_item:destroy()
 		self._gui_item = nil
@@ -210,8 +205,8 @@ function BuffHandlerBase:recreate_gui(gui_index)
 	local gui_item = gui_class:new(self._id,{ -- todo simplify this by just passing the item to the gui in the constructor
 		name_text = self._name_text,
 		name_color = name_color,
-		primary_text = self._primary_text,
-		secondary_text = self._secondary_text,
+		primary_text = self._buff_settings.value_enabled and self._primary_text or "",
+		secondary_text = self._buff_settings.timer_enabled and self._secondary_text or "",
 		aced = is_aced,
 		cooldown = is_cooldown,
 		primary_color = value_color,
