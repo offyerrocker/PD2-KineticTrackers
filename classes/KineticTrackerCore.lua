@@ -3,7 +3,7 @@
 --[[
 TODO
 - let the gui base handle buff display name determination, since it's a style thing technically?
-
+- changing a setting doesn't actually seem to apply changes to extant buffs (tested with unseen strike and "show value" toggle)
 
 - needs better validation for buff settings
 	- store default buff settings after generation?
@@ -67,7 +67,8 @@ KNOWN ISSUES
 		- i am probably not going to fix this
 	- technically requires a closedcaption texture asset for the bgbox atlas
 		- i don't really care. my rectangles are squared and not rounded. nothing matters
-
+	- crash when the menu reinstances if a buff preview is already active
+		- gui has no sanity checks because it assumes no updates will be made after the native gui object (not the lua wrapper i made) is deleted
 
 
 
@@ -1129,6 +1130,11 @@ function KineticTrackerCore:GenerateBuffSettings(buff_tweakdata,module_id)
 			set_default_value(buff_setting,buff_data,"enabled")
 			
 			if buff_data.show_value then 
+				if buff_data.menu_options.value_enabled ~= nil then
+					buff_setting.value_enabled = buff_data.menu_options.value_enabled
+				else
+					buff_setting.value_enabled = true -- default on
+				end
 				buff_setting.use_value_color_override = buff_data.menu_options.use_value_color_override and true or false
 				set_default_value(buff_setting,buff_data,"buff_color_value_normal")
 				if buff_data.menu_options.value_threshold_upper then

@@ -80,7 +80,7 @@ function BuffHandlerBase:init(data)
 		name_text = ""
 	end
 	self._name_text = name_text
-	self._primary_text = data.primary_text or self:get_value_display_string(data.value) or ""
+	self._primary_text = self._buff_settings.value_enabled and (data.primary_text or self:get_value_display_string(data.value)) or ""
 	
 	self._secondary_text = self._buff_settings.timer_enabled and (data.secondary_text or (self._time_rem and self._clbk_format_time(self._time_rem))) or ""
 	
@@ -169,6 +169,11 @@ function BuffHandlerBase:recreate_gui(gui_index)
 	self._clbk_format_time = self:generate_timer_display_callback()
 	-- slightly inefficient in that the timer format generation runs twice on init, 
 	-- but on the plus side it enables my laziness so i don't need to add a manual callback to update the timer format when the user tweaks any part of the timer format setting at all
+	
+	-- todo this should be replaced later for the same reason as above.
+	-- the whole point of caching these is that they don't need to be recalculated if the gui refreshes.
+	self._primary_text = self._buff_settings.value_enabled and self:get_value_display_string(self._value)
+	self._secondary_text = self._buff_settings.timer_enabled and (self._time_rem and self._clbk_format_time(self._time_rem)) or ""
 	
 	if self._gui_item then
 		self._gui_item:destroy()
@@ -270,7 +275,7 @@ end
 -- buffs that modify their display value should be implemented as child classes that overload this method (eg. health is multiplied by 10 to get display value)
 function BuffHandlerBase:get_value_display_string(value)
 	value = value or self._value
-	if value and self._buff_tweakdata.show_value then
+	if value and self._buff_tweakdata.show_value then -- value_enabled is only set if _buff_tweakdata.show_value is enabled already
 		return string.format(self._format_str,value) or ""
 	end
 	return ""

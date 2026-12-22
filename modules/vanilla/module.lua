@@ -381,14 +381,17 @@ local data = {
 				skill_id = "combat_medic",
 				tree = 1
 			},
---			get_display_string = function(buff,value)
---				return string.format("%i%%",(1-value)*100)
---			end,
 			is_aced = false,
 			is_basic = true,
 			is_cooldown = false,
 			menu_options = {
-				enabled = true
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 5,
+					min = 0,
+					max = 5,
+					step = 1
+				}
 			}
 		},
 		combat_medic_damage_mul = { --hidden damage bonus after reviving a teammate
@@ -415,14 +418,17 @@ local data = {
 				skill_id = "tea_time",
 				tree = 1
 			},
---			get_display_string = function(buff,value)
---				return string.format("%0.2f%%",(1-value)*100)
---			end,
 			is_aced = true,
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = true
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 5,
+					min = 0,
+					max = 120,
+					step = 1
+				}
 			}
 		},
 
@@ -449,7 +455,13 @@ local data = {
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = false
+				enabled = false,
+				timer_flashing_threshold = {
+					default_value = 5,
+					min = 0,
+					max = 5,
+					step = 1
+				}
 			}
 		},
 		inspire_basic = { --inspire basic (move speed + reload speed bonus for teammates you shout at);
@@ -1280,6 +1292,12 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 5,
+					min = 0,
+					max = 16,
+					step = 1
+				},
 				value_threshold_upper = {
 					default_value = 16,
 					min = 0,

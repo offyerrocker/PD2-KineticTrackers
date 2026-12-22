@@ -178,8 +178,65 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 						menu_id = parent_menu_id
 					})
 				end
+				
+				table.insert(submenu_option_items,1,{
+					type = "divider",
+					id = menu_id .. "_divider_1",
+					size = 16,
+					menu_id = parent_menu_id
+				})
+				
 
 				if buff_data.show_value then
+					local var_name = "value_enabled"
+					local option_id = menu_id .. "_value_enabled"
+					local callback_name = "callback_" .. option_id
+					MenuCallbackHandler[callback_name] = function(self,item)
+						local item_value = item:value() == "on"
+						KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
+						KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
+						local menu = MenuHelper:GetMenu(parent_menu_id)
+						local items = menu and menu:items() 
+						if items then
+							local subitems = {
+								[menu_id .. "_value_threshold"] = true,
+								[menu_id .. "_use_value_color_override"] = true
+							}
+							local subitems_cond = {
+								[menu_id .. "_set_buff_color_value_normal"] = true,
+								[menu_id .. "_set_buff_color_value_full"] = true
+							}
+							for _,item in pairs(items) do
+								local item_name = item:parameters().name
+								if subitems[item_name] then
+									item:set_enabled(item_value)
+								elseif subitems_cond[item_name] then
+									-- these items are also conditional on another setting
+									if not item_value then
+										item:set_enabled(item_value)
+									else
+										item:set_enabled(buff_display_setting.use_value_color_override)
+									end
+								end
+							end
+						end
+					end
+					table.insert(submenu_option_items,1,{
+						type = "toggle",
+						id = option_id,
+						title = "menu_kitr_buff_option_generic_toggle_value_title",
+						desc = "menu_kitr_buff_option_generic_toggle_value_desc",
+						callback = callback_name,
+						value = buff_display_setting[var_name],
+						menu_id = parent_menu_id
+					})
+					
+					table.insert(submenu_option_items,1,{
+						type = "divider",
+						id = menu_id .. "_divider_2",
+						size = 4,
+						menu_id = parent_menu_id
+					})
 					
 					-- insert slider for value upper threshold check
 					do
@@ -204,6 +261,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 								min = buff_menu_option.min or 0,
 								max = buff_menu_option.max or 1,
 								step = buff_menu_option.step or 0.1,
+								disabled = not buff_display_setting.value_enabled,
 								show_value = true,
 								menu_id = parent_menu_id
 							})
@@ -246,6 +304,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 							desc = "menu_kitr_buff_option_generic_toggle_value_color_override_enabled_desc",
 							callback = callback_name,
 							value = buff_display_setting[var_name],
+							disabled = not buff_display_setting.value_enabled,
 							menu_id = parent_menu_id
 						})
 					end
@@ -285,7 +344,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 							title = "menu_kitr_buff_option_generic_colorpicker_set_buff_value_normal_title",
 							desc = "menu_kitr_buff_option_generic_colorpicker_set_buff_value_normal_desc",
 							callback = callback_name,
-							disabled = not buff_display_setting.use_value_color_override,
+							disabled = not (buff_display_setting.use_value_color_override and buff_display_setting.value_enabled),
 							menu_id = parent_menu_id
 						})
 					end
@@ -326,7 +385,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 							title = "menu_kitr_buff_option_generic_colorpicker_set_buff_value_full_title",
 							desc = "menu_kitr_buff_option_generic_colorpicker_set_buff_value_full_desc",
 							callback = callback_name,
-							disabled = not buff_display_setting.use_value_color_override,
+							disabled = not (buff_display_setting.use_value_color_override and buff_display_setting.value_enabled),
 							menu_id = parent_menu_id
 						})
 					end
@@ -340,7 +399,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 					
 					table.insert(submenu_option_items,1,{
 						type = "divider",
-						id = menu_id .. "_divider_1",
+						id = menu_id .. "_divider_3",
 						size = 16,
 						menu_id = parent_menu_id
 					})
@@ -354,6 +413,35 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 							local item_value = item:value() == "on"
 							KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
 							KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
+							local menu = MenuHelper:GetMenu(parent_menu_id)
+							local items = menu and menu:items() 
+							if items then
+								local subitems = {
+									[menu_id .. "_timer_override"] = true
+								}
+								local subitems_cond = {
+									[menu_id .. "_timer_minutes_display"] = true,
+									[menu_id .. "_timer_precision_places"] = true,
+									[menu_id .. "_timer_precision_threshold"] = true,
+									[menu_id .. "_timer_flashing_mode"] = true,
+									[menu_id .. "_timer_flashing_threshold"] = true,
+									[menu_id .. "_timer_flashing_speed"] = true,
+									[menu_id .. "_set_buff_color_timer_normal"] = true
+								}
+								for _,item in pairs(items) do
+									local item_name = item:parameters().name
+									if subitems[item_name] then
+										item:set_enabled(item_value)
+									elseif subitems_cond[item_name] then
+										-- these items are also conditional on another setting
+										if not item_value then
+											item:set_enabled(item_value)
+										else
+											item:set_enabled(buff_display_setting.use_timer_override)
+										end
+									end
+								end
+							end
 						end
 						table.insert(submenu_option_items,1,{
 							type = "toggle",
@@ -368,7 +456,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 					
 					table.insert(submenu_option_items,1,{
 						type = "divider",
-						id = menu_id .. "_divider_2",
+						id = menu_id .. "_divider_4",
 						size = 4,
 						menu_id = parent_menu_id
 					})
@@ -409,6 +497,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 							desc = "menu_kitr_buff_option_generic_toggle_timer_override_enabled_desc",
 							callback = callback_name,
 							value = buff_display_setting[var_name],
+							disabled = not buff_display_setting.timer_enabled,
 							menu_id = parent_menu_id
 						})
 					end
@@ -500,7 +589,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 					
 					table.insert(submenu_option_items,1,{
 						type = "divider",
-						id = menu_id .. "_divider_3",
+						id = menu_id .. "_divider_5",
 						size = 6,
 						menu_id = parent_menu_id
 					})
