@@ -861,9 +861,9 @@ Hooks:Add("MenuManagerBuildCustomMenus", "MenuManagerBuildCustomMenus_KineticTra
 				local parent_menu_name = data.parent
 				local parent_menu = KineticTrackerCore.menu_data.menus[parent_menu_name] and KineticTrackerCore.menu_data.menus[parent_menu_name].menu_object or MenuHelper:GetMenu(parent_menu_name)
 				MenuHelper:AddMenuItem(parent_menu,menu_name,data.title,data.desc,data.menu_position or index,data.subposition)
-				KineticTrackerCore:Log("Building menu " .. tostring(menu_name) .. " from parent " .. tostring(parent_menu_name))
+--				KineticTrackerCore:Log("Building menu " .. tostring(menu_name) .. " from parent " .. tostring(parent_menu_name))
 			else
-				KineticTrackerCore:Log("Building menu " .. tostring(menu_name))
+--				KineticTrackerCore:Log("Building menu " .. tostring(menu_name))
 			end
 		end
 	end
