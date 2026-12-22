@@ -388,13 +388,7 @@ local data = {
 			is_basic = true,
 			is_cooldown = false,
 			menu_options = {
-				enabled = true,
-				value_threshold_lower = {
-					default_value = 0,
-					min = 0,
-					max = 1,
-					step = 0.1
-				}
+				enabled = true
 			}
 		},
 		combat_medic_damage_mul = { --hidden damage bonus after reviving a teammate
@@ -428,13 +422,7 @@ local data = {
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = true,
-				value_threshold_lower = {
-					default_value = 0,
-					min = 0,
-					max = 1,
-					step = 0.1
-				}
+				enabled = true
 			}
 		},
 
@@ -642,12 +630,6 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
-				value_threshold_lower = {
-					default_value = 0,
-					min = -1,
-					max = 2,
-					step = 1
-				},
 				value_threshold_upper = {
 					default_value = 2,
 					min = 0,
@@ -836,13 +818,7 @@ local data = {
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = true,
-				value_threshold_lower = {
-					default_value = 0,
-					min = 0,
-					max = 5,
-					step = 1
-				}
+				enabled = true
 			}
 		},
 		bulletstorm = { --bulletstorm (temp don't consume ammo after using your ammo bags)
@@ -895,12 +871,6 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
-				value_threshold_lower = {
-					default_value = 0,
-					min = 0.05,
-					max = 1,
-					step = 0.1
-				},
 				value_threshold_upper = {
 					default_value = 1,
 					min = 0.05,
@@ -939,12 +909,6 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
-				value_threshold_lower = {
-					default_value = 0,
-					min = 0.4,
-					max = 1,
-					step = 1
-				},
 				value_threshold_upper = {
 					default_value = 1,
 					min = 0.4,
@@ -1128,7 +1092,6 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
-				value_threshold_lower = false,
 				value_threshold_upper = {
 					default_value = 0.4,
 					min = 0,
@@ -1317,12 +1280,6 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
-				value_threshold_lower = {
-					default_value = 0,
-					min = 0,
-					max = 16,
-					step = 1
-				},
 				value_threshold_upper = {
 					default_value = 16,
 					min = 0,
@@ -1402,12 +1359,6 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
-				value_threshold_lower = {
-					default_value = 0,
-					min = 0,
-					max = 0.5,
-					step = 0.1
-				},
 				value_threshold_upper = {
 					default_value = 1,
 					min = 0,

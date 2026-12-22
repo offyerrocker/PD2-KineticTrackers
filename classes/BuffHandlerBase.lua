@@ -136,17 +136,6 @@ function BuffHandlerBase:update(t,dt,chk_poll)
 		end
 	end
 	
-	if self._buff_tweakdata.show_value then
-		if self._buff_settings.value_threshold_lower then
-			local at_min = self:is_value_at_threshold_minimum()
-			if self:visible() ~= at_min then
-				self:set_visible(at_min)
---				KineticTrackerCore:Log("Changing buff visibility " .. self._id .. " " .. tostring(at_min),{color=Color("ffd700")})
-				return self._manager.BUFF_STATES.CHANGE
-			end
-		end
-	end
-	
 	return self._manager.BUFF_STATES.RESUME
 end
 
@@ -168,16 +157,6 @@ function BuffHandlerBase:is_value_at_threshold_maximum()
 	return
 		value and type(value) == "number"
 		and (display_settings.value_threshold_upper and value >= display_settings.value_threshold_upper)
-end
-
-function BuffHandlerBase:is_value_at_threshold_minimum()
-	do return true end
-	
-	local value = self._value
-	local display_settings = self._buff_settings
-	return
-		value and type(value) == "number"
-		and (display_settings.value_threshold_lower and value > display_settings.value_threshold_lower)
 end
 
 -- called on change in value, or when timer reaches 0;

@@ -1136,12 +1136,6 @@ function KineticTrackerCore:GenerateBuffSettings(buff_tweakdata,module_id)
 					set_default_value(buff_setting,buff_data,"buff_color_value_full")
 					set_default_value(buff_setting,buff_data,"value_threshold_upper") -- minimum for value to use "full" color
 				end
-				if buff_data.menu_options.value_threshold_lower then
-					assert(type(buff_data.menu_options.value_threshold_lower) == "table",string.format("KineticTrackerCore: Invalid value_threshold_lower, module [%s], buff_id [%s]: Must be table",module_id,buff_id))
-					set_default_value(buff_setting,buff_data,"value_threshold_lower") -- minimum for value to show up
-				end
-				
-				
 			end
 			
 			if buff_data.show_timer then
@@ -1895,7 +1889,7 @@ function KineticTrackerCore:CreateBuffPreview(buff_id,peer_id,force_recreate)
 		
 		local menu_options = buff_tweakdata.menu_options
 		if menu_options then
-			preview_values.value = preview_data.value or (menu_options.value_threshold_upper and menu_options.value_threshold_upper.max) or (menu_options.value_threshold_lower and menu_options.value_threshold_lower.max) or 1
+			preview_values.value = preview_data.value or (menu_options.value_threshold_upper and menu_options.value_threshold_upper.max) or 1
 			if buff_tweakdata.show_timer then
 				local total_t = preview_data.total_t or menu_options.timer_flashing_threshold and menu_options.timer_flashing_threshold.max or 10
 				preview_values.total_t = total_t

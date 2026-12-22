@@ -181,39 +181,6 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 
 				if buff_data.show_value then
 					
-					-- insert slider for value lower threshold check
-					do
-						--todo this needs a better indication of when there is a display value
-						local var_name = "value_threshold_lower"
-						local buff_menu_option = buff_menu_options[var_name]
-						if buff_menu_option then
-							local option_id = menu_id .. "_value_threshold_lower"
-							local callback_name = "callback_" .. option_id
-							MenuCallbackHandler[callback_name] = function(self,item)
-								local item_value = tonumber(item:value())
-								KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
-								KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
-							end
-							
-							table.insert(submenu_option_items,1,{
-								type = "slider",
-								id = option_id,
-								title = "menu_kitr_buff_option_generic_slider_value_threshold_lower_title",
-								desc = "menu_kitr_buff_option_generic_slider_value_threshold_lower_desc",
-								callback = callback_name,
-								value = buff_display_setting[var_name],
-								min = buff_menu_option.min or 0,
-								max = buff_menu_option.max or 1,
-								step = buff_menu_option.step or 0.1,
-								show_value = true,
-								menu_id = parent_menu_id
-							})
-							--insert value display options?
-							--stack, mul, or other
-						end
-					end
-					
-					
 					-- insert slider for value upper threshold check
 					do
 						local var_name = "value_threshold_upper"
