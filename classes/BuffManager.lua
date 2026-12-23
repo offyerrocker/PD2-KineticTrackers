@@ -787,11 +787,11 @@ function BuffManager:on_enemy_killed_bloodthirst(pm,equipped_unit,variant,killed
 end
 
 function BuffManager:on_reset_melee_dmg_multiplier(pm)
-	self:RemoveBuff("bloodthirst_melee")
+	self:RemoveBuff("bloodthirst_basic")
 end
 
 function BuffManager:on_set_melee_dmg_multiplier(pm,value)
-	self:AddBuff("bloodthirst_basic",{value=pm._melee_dmg_mul})
+	self:AddBuff("bloodthirst_basic",{value=pm._melee_dmg_mul or value})
 end
 
 -- desperado
@@ -957,6 +957,30 @@ function BuffManager:on_chk_wild_kill_counter()
 --]]
 end
 
+-- berserker basic/aced, and yakuza perks
+function BuffManager:chk_health_ratio(dmg_ext)
+	local pm = managers.player
+	local health_ratio = dmg_ext and dmg_ext:health_ratio()
+	if not pm or not health_ratio then return end
+	
+	if pm:has_category_upgrade("player","melee_damage_health_ratio_multiplier") then
+		local value = pm:get_damage_health_ratio(health_ratio,"melee")
+		self:AddBuff("berserker_basic",{value=value * pm:upgrade_value("player", "melee_damage_health_ratio_multiplier", 0)})
+	end
+	if pm:has_category_upgrade("player","damage_health_ratio_multiplier") then
+		local value = pm:get_damage_health_ratio(health_ratio,"damage")
+		self:AddBuff("berserker_aced",{value=value * pm:upgrade_value("player", "damage_health_ratio_multiplier", 0)})
+	end
+	if pm:has_category_upgrade("player","armor_regen_damage_health_ratio_multiplier") then
+		local value = pm:get_damage_health_ratio(health_ratio,"armor_regen")
+		self:AddBuff("koi_irezumi",{value=value * pm:upgrade_value("player", "armor_regen_damage_health_ratio_multiplier", 0)})
+	end
+	if pm:has_category_upgrade("player","movement_speed_damage_health_ratio_multiplier") then
+		local value = pm:get_damage_health_ratio(health_ratio,"movement_speed")
+		self:AddBuff("hebi_irezumi",{value=value * pm:upgrade_value("player", "movement_speed_damage_health_ratio_multiplier", 0)})
+	end
+end
+
 function BuffManager:on_enter_custody(pm,player,already_dead)
 --[[
 	if player == pm:local_player() then
@@ -965,11 +989,27 @@ function BuffManager:on_enter_custody(pm,player,already_dead)
 --]]
 end
 
+-- check berserker
+function BuffManager:on_revive_event(dmg_ext)
+--	self:chk_health_ratio(dmg_ext)
+end
+
+function BuffManager:on_enter_bleedout(dmg_ext)
+	--self:chk_health_ratio(dmg_ext)
+end
+
+function BuffManager:on_player_damaged(dmg_ext,unit,damage_info)
+--	self:chk_health_ratio(dmg_ext)
+end
+
 function BuffManager:on_player_spawn(base,unit)
 	for buff_id,buff_data in pairs(self._tweakdata) do 
 		if buff_data.is_persistent then
 			self:AddBuff(buff_id,{value=0})
 		end
+	end
+	if managers.player and managers.player:has_category_upgrade("player","interacting_damage_multiplier") then
+		self:AddBuff("die_hard",{value=managers.player:upgrade_value("player","interacting_damage_multiplier")})
 	end
 end
 function BuffManager:on_player_despawn(base,unit)

@@ -13,22 +13,19 @@ Hooks:PostHook(PlayerManager,"check_skills","kt_pm_checkskills",function(self,..
 	else
 		self:remove_property("secondary_reload_primary_kills")
 	end
-	
-	
-	if ktholder then
-		
-		-- add general buffs (and hide them for now)
-		ktholder:AddBuff("absorption",{value=0}) -- too early to check self:damage_absorption()
-		local detection_risk = math.round(managers.blackmarket:get_suspicion_offset_from_custom_data({ armors = managers.blackmarket:equipped_armor(true,true) }, tweak_data.player.SUSPICION_OFFSET_LERP or 0.75) * 100)
-		ktholder:AddBuff("crit_chance",{value=self:critical_hit_chance(detection_risk)})
-		ktholder:AddBuff("damage_resistance",{value=self:damage_reduction_skill_multiplier("bullet")})
-		ktholder:AddBuff("fixed_health_regen",{value=self:fixed_health_regen(false)})
-		ktholder:AddBuff("health_regen",{value=self:health_regen()})
-		ktholder:AddBuff("weapon_reload_speed",{})
-		ktholder:AddBuff("weapon_damage_bonus",{})
+	--]]
+	--[[ -- this is great except it doesn't trigger on environmental damage (fire or gas), and players sure do be molotov'ing themselves to proc berserker
+	if
+	   self:has_category_upgrade("player","melee_damage_health_ratio_multiplier")
+	or self:has_category_upgrade("player","damage_health_ratio_multiplier")
+	or self:has_category_upgrade("player","movement_speed_damage_health_ratio_multiplier")
+	or self:has_category_upgrade("player","armor_regen_damage_health_ratio_multiplier")
+	then
+		self:register_message(Message.OnPlayerDamage, "kt_chk_berserker", function(attack_data) managers.kinetictrackers:on_player_damaged(self,attack_data) end)
+	else
+		self:unregister_message(Message.OnPlayerDamage, "kt_chk_berserker")
 	end
 	--]]
---		buff_mgr:AddBuff("dodge_chance",{value=0}) -- updated automatically
 end)
 
 -- property type

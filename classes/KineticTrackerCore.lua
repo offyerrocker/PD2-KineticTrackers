@@ -35,6 +35,7 @@ TODO
 	- dire need
 		- can trigger without timer, needs to be able to remove timer if it procs again
 	- unseen strike "cooldown" (countdown timer after hit, before crit boost)
+	- transporter?
 - "show value" setting
 	- idk why this wasn't in my original plans
 	- i guess i kind of assumed people were forgetful like me and would want a reminder of the specific value of a buff
@@ -69,7 +70,7 @@ KNOWN ISSUES
 		- i don't really care. my rectangles are squared and not rounded. nothing matters
 	- crash when the menu reinstances if a buff preview is already active
 		- gui has no sanity checks because it assumes no updates will be made after the native gui object (not the lua wrapper i made) is deleted
-
+	- bloodthirst basic does not show a value at one stack (200%)
 
 
 NOTES

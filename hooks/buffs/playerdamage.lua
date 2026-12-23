@@ -1,3 +1,30 @@
+Hooks:PostHook(PlayerDamage,"init","kt_playerdamage_init",function(self,unit)
+	self:add_listener("kt_onplayerdamage", {"hurt"}, function(unit,damage_info)
+		managers.kinetictrackers:on_player_damaged(self,unit,damage_info)
+	end)
+	
+	self:add_listener("kt_onplayerbleedout", {"on_enter_bleedout"}, function()
+		managers.kinetictrackers:on_enter_bleedout(self)
+	end)
+	
+	self:add_listener("kt_onplayerrevived", {"on_revive"}, function()
+		managers.kinetictrackers:on_revive_event(self)
+	end)
+end)
+
+Hooks:PostHook(PlayerDamage,"pre_destroy","kt_playerdamage_pre_destroy",function(self)
+	self:remove_listener("kt_onplayerdamage")
+	self:remove_listener("kt_onplayerbleedout")
+	self:remove_listener("kt_onplayerrevived")
+end)
+
+Hooks:PostHook(PlayerDamage,"set_health","kt_playerdamage_set_health",function(self,health)
+	managers.kinetictrackers:chk_health_ratio(self)
+end)
+
+
+do return end
+
 Hooks:PostHook(PlayerDamage,"_on_enter_swansong_event","noblehud_buff_swansong",function(self)
 	NobleHUD:AddBuff("swan_song",{end_t = managers.player:get_activate_temporary_expire_time("temporary", "berserker_damage_multiplier")})
 	--value = managers.player:upgrade_value("temporary", "berserker_damage_multiplier")

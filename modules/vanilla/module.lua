@@ -378,7 +378,6 @@ local data = {
 			}
 		},
 		inspire_basic = { --inspire basic (move speed + reload speed bonus for teammates you shout at);
-			--not implemented; requires hooking to player movement ext
 			menu_source = "st_mastermind",
 			sources = nil,
 			show_timer = true,
@@ -389,9 +388,6 @@ local data = {
 				skill_id = "inspire",
 				tree = 1
 			},
---			get_display_string = function(buff,value)
---				return string.format("%0.2f",value)
---			end,
 			is_aced = false,
 			is_basic = true,
 			is_cooldown = false,
@@ -523,10 +519,10 @@ local data = {
 			}
 		},
 		stable_shot = { --stable shot (bonus accuracy while standing still)
-			disabled = true --not implemented
+			disabled = true
 		},
 		rifleman = { --rifleman (bonus accuracy while moving)
-			disabled = true --not implemented
+			disabled = true
 		},
 		ammo_efficiency = { --ammo efficiency (consecutive headshots refund ammo); show stacks and timer. note: overrides coroutine
 			menu_source = "st_mastermind",
@@ -630,7 +626,7 @@ local data = {
 			disabled = true --not implemented
 		},
 		close_by = { --close by (rof increase while hipfire with shotguns)
-			disabled = true --not implemented
+			disabled = true 
 		},
 		overkill = { --overkill (basic: damage bonus for saw/shotgun on kill with saw/shotgun; aced: damage bonus for all ranged weapons on kill with saw/shotgun)
 			menu_source = "st_enforcer",
@@ -669,18 +665,20 @@ local data = {
 			menu_source = "st_enforcer",
 			sources = nil,
 			show_timer = false,
-			show_value = false,
+			show_value = true,
 			text_id = "menu_show_of_force_beta",
 			icon_data = {
 				source = "skill",
 				skill_id = "show_of_force",
 				tree = 2
 			},
+			is_persistent = false, -- manually add this one, bc i don't want the "always show" option available
 			is_aced = false,
 			is_basic = true,
 			is_cooldown = false,
 			menu_options = {
-				enabled = true
+				enabled = true,
+				show_value = false -- default false since it's a static value
 			}
 		},
 		bullseye_cooldown = {
@@ -1116,9 +1114,6 @@ local data = {
 				skill_id = "perseverance",
 				tree = 5
 			},
---			get_display_string = function(buff,value)
---				return string.format("%0.2f%%",value*100)
---			end,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
@@ -1154,17 +1149,14 @@ local data = {
 		bloodthirst_basic = { --bloodthirst basic: stacking melee damage bonus per kill
 			menu_source = "st_fugitive",
 			sources = nil,
-			show_timer = true,
-			show_value = false,
+			show_timer = false,
+			show_value = true,
 			text_id = "menu_bloodthirst",
 			icon_data = {
 				source = "skill",
 				skill_id = "bloodthirst",
 				tree = 5
 			},
---			get_display_string = function(buff,value)
---				return string.format("%0.2f%%",value*100)
---			end,
 			is_aced = false,
 			is_basic = true,
 			is_cooldown = false,
@@ -1234,8 +1226,7 @@ local data = {
 				enabled = false
 			}
 		},
-		berserker = { --berserker (basic: melee damage bonus inverse to health ratio; aced: ranged damage bonus inverse to health ratio)
-			disabled = true, --not implemented; requires upd_func
+		berserker_basic = { --berserker basic: melee damage bonus inverse to health ratio
 			menu_source = "st_fugitive",
 			sources = nil,
 			show_timer = false,
@@ -1246,10 +1237,32 @@ local data = {
 				skill_id = "wolverine",
 				tree = 5
 			},
---			get_display_string = function(buff,value)
---				return string.format("%i%%",value*100)
---			end,
+			is_persistent = false, -- i should be able to pull off using OnPlayerDamage message event
 			is_aced = false,
+			is_basic = true,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_threshold_upper = {
+					default_value = 2.5,
+					min = 0,
+					max = 2.5,
+					step = 0.1
+				}
+			}
+		},
+		berserker_aced = { --berserker aced: ranged damage bonus inverse to health ratio
+			menu_source = "st_fugitive",
+			sources = nil,
+			show_timer = false,
+			show_value = true,
+			text_id = "menu_wolverine_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "wolverine",
+				tree = 5
+			},
+			is_aced = true,
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
@@ -1257,7 +1270,7 @@ local data = {
 				value_threshold_upper = {
 					default_value = 1,
 					min = 0,
-					max = 0.5,
+					max = 1,
 					step = 0.1
 				}
 			}
@@ -1397,9 +1410,62 @@ local data = {
 					step = 1
 				}
 			}
-		}
+		},
 --rogue
-		
+
+--yakuza
+		koi_irezumi = { --koi irezumi/tora irezumi/ryu irezumi (armor recovery rate inverse to health)
+			menu_source = "spec_yakuza",
+			sources = nil,
+			show_timer = false,
+			show_value = true,
+			text_id = "menu_deck12_1",
+			icon_data = {
+				source = "perk",
+				tree = 12,
+				card = 1
+			},
+			is_persistent = true, -- not strictly needed since this fires from its own event, not polling, but i want the "always show" menu option to be populated for this buff
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_threshold_upper = {
+					default_value = 0.6,
+					min = 0,
+					max = 0.6,
+					step = 0.01
+				}
+			}
+		},
+		hebi_irezumi = { --hebi irezumi (move speed inverse to health)
+			menu_source = "spec_yakuza",
+			sources = nil,
+			show_timer = false,
+			show_value = true,
+			text_id = "menu_deck12_3",
+			icon_data = {
+				source = "perk",
+				tree = 12,
+				card = 3
+			},
+			is_persistent = true,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_threshold_upper = {
+					default_value = 0.2,
+					min = 0,
+					max = 0.2,
+					step = 0.01
+				}
+			}
+		}
+
+
 	},
 	handlers = {}
 }
@@ -1705,7 +1771,7 @@ end
 local BuffHandlerSecondWind = new_handler("second_wind")
 function BuffHandlerSecondWind:get_value_display_string(value)
 	if value then
-		return string.format("+%i%%",math.ceil((1 - value) * 100))
+		return string.format("+%i%%",math.ceil((value-1) * 100))
 	end
 end
 
@@ -1729,10 +1795,10 @@ function BuffHandlerPainkillers:get_value_display_string(value)
 		return string.format("%i%%",math.ceil((1 - value) * 100))
 	end
 end
-local BuffHandlerQuickFix = new_handler("inspire_basic")
-function BuffHandlerQuickFix:get_value_display_string(value)
+local BuffHandlerInspireBasic = new_handler("inspire_basic")
+function BuffHandlerInspireBasic:get_value_display_string(value)
 	if value then
-		return string.format("%i%%",math.ceil((1 - value) * 100))
+		return string.format("+%i%%",math.ceil((1 - value) * 100))
 	end
 end
 
@@ -1753,6 +1819,22 @@ end
 
 
 local BuffHandlerDieHard = new_handler("die_hard")
+--[[ -- not needed since i'm checking+setting the value manually in on_player_spawn()
+function BuffHandlerDieHard:init(...)
+	BuffHandlerDieHard.super.init(self,...)
+	if managers.player and managers.player:has_category_upgrade("player","interacting_damage_multiplier") then
+		self:set_value(managers.player:upgrade_value("player","interacting_damage_multiplier"))
+	else
+		-- the player doesn't have the upgrade, so remove the buff
+		-- actually, no. i'm just gonna make this buff not persistent
+		-- and manually check for the skill + add the buff in check_skills or whatever
+		
+		-- both of these are very hacky ways to remove this buff from the buff "efficiently"
+		--self.upd_poll_value = function() return self._manager.BUFF_STATES.REMOVE end
+		--self._manager:RemoveBuff(self._id)
+	end
+end
+--]]
 function BuffHandlerDieHard:upd_poll_value(t,dt)
 	local pm = managers.player
 	local state = pm:get_current_state()
@@ -1770,7 +1852,7 @@ end
 
 function BuffHandlerDieHard:get_value_display_string(value)
 	if value then
-		return string.format("%i%%",math.ceil((1 - value) * 100))
+		return string.format("%i%%",math.ceil((1-value) * 100))
 	end
 end
 
@@ -1818,6 +1900,54 @@ function BuffHandlerScavenger:upd_poll_value(t,dt)
 	if self._buff_settings.always_show_persistent then
 		return self._manager.BUFF_STATES.RESUME
 	else
+		local visible = self._value and self._value > 0
+		if visible ~= self:visible() then
+			self:set_visible(visible)
+			return self._manager.BUFF_STATES.CHANGE
+		else
+			-- no timer
+			return self._manager.BUFF_STATES.RESUME
+		end
+	end
+end
+
+local BuffHandlerBerserkerBasic = new_handler("berserker_basic")
+--[[ old polling-based buff checking
+function BuffHandlerBerserkerBasic:init(...) -- update the buff value on init, since it's actually set by a playermanager hook and is therefore technically inaccurate until the first kill
+	BuffHandlerBerserkerBasic.super.init(self,...)
+	local pm = managers.player
+	self._user_data = {
+		ranged_upgrade_level = pm:has_category_upgrade("player","damage_health_ratio_multiplier"),
+		melee_upgrade_level = pm:has_category_upgrade("player","melee_damage_health_ratio_multiplier")
+	}
+end
+function BuffHandlerBerserkerBasic:upd_poll_value(t,dt)
+	
+	
+	local pm = managers.player
+	local player = pm and pm:local_player()
+	if not alive(player) then
+		return
+	end
+	local dmg_ext = player:character_damage()
+	if not dmg_ext then 
+		return
+	end
+	
+	local health_ratio = dmg_ext:health_ratio()
+	local value = pm:get_damage_health_ratio(health_ratio)
+	self:set_value(value)
+--	self._value = value
+--	local display_string = self:get_value_display_string(value)
+	
+	
+--	if self._user_data.ranged_upgrade_level then end
+	
+	
+	
+	if self._buff_settings.always_show_persistent then
+		return self._manager.BUFF_STATES.RESUME
+	else
 		local visible = value > 0
 		if visible ~= self:visible() then
 			self:set_visible(visible)
@@ -1826,6 +1956,122 @@ function BuffHandlerScavenger:upd_poll_value(t,dt)
 			-- no timer
 			return self._manager.BUFF_STATES.RESUME
 		end
+	end
+end
+--]]
+function BuffHandlerBerserkerBasic:upd_poll_value(t,dt)
+	local value = self:value()
+	if self._buff_settings.always_show_persistent then
+		return self._manager.BUFF_STATES.RESUME
+	else
+		local visible = value > 0
+		if visible ~= self:visible() then
+			self:set_visible(visible)
+			return self._manager.BUFF_STATES.CHANGE
+		else
+			-- no timer
+			return self._manager.BUFF_STATES.RESUME
+		end
+	end
+end
+function BuffHandlerBerserkerBasic:get_value_display_string(value)
+	if value then
+		return string.format("+%i%%",math.ceil(value * 100))
+	end
+end
+
+local BuffHandlerBloodthirstBasic = new_handler("bloodthirst_basic")
+function BuffHandlerBloodthirstBasic:upd_poll_value(t,dt)
+	local value = self:value()
+	if self._buff_settings.always_show_persistent then
+		return self._manager.BUFF_STATES.RESUME
+	else
+		local visible = value > 0
+		if visible ~= self:visible() then
+			self:set_visible(visible)
+			return self._manager.BUFF_STATES.CHANGE
+		else
+			-- no timer
+			return self._manager.BUFF_STATES.RESUME
+		end
+	end
+end
+function BuffHandlerBloodthirstBasic:get_value_display_string(value)
+	if value then
+		return string.format("+%i%%",math.ceil((value - 1) * 100))
+	end
+end
+
+local BuffHandlerBloodthirstAced = new_handler("bloodthirst_aced")
+function BuffHandlerBloodthirstAced:get_value_display_string(value)
+	if value then
+		return string.format("+%i%%",math.ceil((value - 1) * 100))
+	end
+end
+
+local BuffHandlerBerserkerAced = new_handler("berserker_aced")
+function BuffHandlerBerserkerAced:upd_poll_value(t,dt)
+	local value = self:value()
+	if self._buff_settings.always_show_persistent then
+		return self._manager.BUFF_STATES.RESUME
+	else
+		local visible = value > 0
+		if visible ~= self:visible() then
+			self:set_visible(visible)
+			return self._manager.BUFF_STATES.CHANGE
+		else
+			-- no timer
+			return self._manager.BUFF_STATES.RESUME
+		end
+	end
+end
+function BuffHandlerBerserkerAced:get_value_display_string(value)
+	if value then
+		return string.format("+%i%%",math.ceil(value * 100))
+	end
+end
+
+local BuffHandlerKoiIrezumi = new_handler("koi_irezumi")
+function BuffHandlerKoiIrezumi:upd_poll_value(t,dt)
+	local value = self:value()
+	if self._buff_settings.always_show_persistent then
+		return self._manager.BUFF_STATES.RESUME
+	else
+		local visible = value > 0
+		if visible ~= self:visible() then
+			self:set_visible(visible)
+			return self._manager.BUFF_STATES.CHANGE
+		else
+			-- no timer
+			return self._manager.BUFF_STATES.RESUME
+		end
+	end
+end
+function BuffHandlerKoiIrezumi:get_value_display_string(value)
+	if value then
+		return string.format("+%i%%",math.ceil(value * 100))
+	end
+end
+
+local BuffHandlerHebiIrezumi = new_handler("hebi_irezumi")
+function BuffHandlerHebiIrezumi:upd_poll_value(t,dt)
+	local value = self:value()
+	if self._buff_settings.always_show_persistent then
+		return self._manager.BUFF_STATES.RESUME
+	else
+		local visible = value > 0
+		if visible ~= self:visible() then
+			self:set_visible(visible)
+			return self._manager.BUFF_STATES.CHANGE
+		else
+			-- no timer
+			return self._manager.BUFF_STATES.RESUME
+		end
+	end
+end
+function BuffHandlerHebiIrezumi:get_value_display_string(value)
+	if value then
+		return string.format("+%i%%",math.ceil(value * 100))
 	end
 end
 
