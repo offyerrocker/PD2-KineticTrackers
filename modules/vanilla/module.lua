@@ -500,7 +500,7 @@ local data = {
 			is_cooldown = false
 		},
 		stockholm_syndrome = { --stockholm syndrome aced (hostages autotrade for your return)
-			disabled = true, --not implemented
+			disabled = true, --not implemented, probably not worth it
 			menu_source = "st_mastermind",
 			sources = nil,
 			show_timer = false,
@@ -1278,30 +1278,9 @@ local data = {
 --------------------------------------------------------------------------------------------------------------------------------------------------------------
 --------------------------------------------------------------------------------------------------------------------------------------------------------------
 --crew chief
-		marathon_man = { --(3) marathon man (damage reduction in medium range of enemies)
-			disabled = true, --not implemented
-			menu_source = "spec_crewchief",
-			sources = nil,
-			show_timer = false,
-			show_value = true,
-			text_id = "menu_deck1_1",
-			icon_data = {
-				source = "perk",
-				tree = 1,
-				card = 1
-			},
---			get_display_string = function(buff,value)
---				return string.format("%i%%",value*100)
---			end,
-			is_aced = false,
-			is_basic = false,
-			is_cooldown = false,
-			menu_options = {
-				enabled = true
-			}
-		},
+		-- marathon man: see sociopath 1
 		hostage_situation = { --hostage situation (damage resistance per hostage)
-			disabled = true, --not implemented
+			disabled = true, --not implemented; probably not worth it, there's already a counter
 			menu_source = "spec_crewchief",
 			sources = nil,
 			show_timer = false,
@@ -1456,8 +1435,33 @@ local data = {
 					step = 0.01
 				}
 			}
-		}
+		},
 
+-- sociopath
+		overdog = { -- (also used for crew chief 3, infiltrator 1, sociopath 1): damage reduction in medium range of 3 enemies
+			menu_source = "spec_sociopath",
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"dmg_dampener_close_contact"
+					}
+				}
+			},
+			show_timer = true,
+			show_value = true,
+			text_id = "menu_deck9_1",
+			icon_data = {
+				source = "perk",
+				tree = 9,
+				card = 1
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = false
+			}
+		}
 
 	},
 	handlers = {}
@@ -2147,5 +2151,15 @@ function BuffHandlerSixthSense:upd_poll_value(t,dt)
 		return self._manager.BUFF_STATES.RESUME
 	end
 end
+
+
+local BuffHandlerOverdog = new_handler("overdog")
+function BuffHandlerOverdog:get_value_display_string(value)
+	if value then
+		return string.format("%i%%",(1-value) * 100)
+	end
+end
+
+
 
 return data
