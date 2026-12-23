@@ -19,7 +19,7 @@ Hooks:PostHook(PlayerDamage,"pre_destroy","kt_playerdamage_pre_destroy",function
 end)
 
 Hooks:PostHook(PlayerDamage,"set_health","kt_playerdamage_set_health",function(self,health)
-	managers.kinetictrackers:chk_health_ratio(self)
+	managers.kinetictrackers:on_player_set_health(self,health)
 end)
 
 

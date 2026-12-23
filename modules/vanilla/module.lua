@@ -1352,16 +1352,9 @@ local data = {
 			}
 		},
 --armorer
-		reinforced_armor = { --reinforced armor (temporary invuln on armor break)
-			disabled = false, --not implemented (is implemented but needs testing)
+		reinforced_armor = { -- also used by anarchist; reinforced armor (temporary invuln on armor break); needs to poll PlayerDamage._can_take_dmg_timer or _update_can_take_dmg_timer()
 			menu_source = "spec_armorer",
-			sources = {
-				temporary_upgrade = {
-					temporary = {
-						"armor_break_invulnerable"
-					}
-				}
-			},
+			sources = nil,
 			show_timer = true,
 			show_value = false,
 			text_id = "menu_deck3_7",
@@ -1370,9 +1363,6 @@ local data = {
 				tree = 3,
 				card = 7
 			},
---			get_display_string = function(buff,value)
---				return string.format("%i%%",value*100)
---			end,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
@@ -1387,9 +1377,15 @@ local data = {
 				}
 			}
 		},
-		reinforced_armor_cooldown = { --(temp invuln cooldown)
-			disabled = true, --not implemented; needs to poll PlayerDamage._can_take_dmg_timer 
+		reinforced_armor_cooldown = { -- also used by anarchist; invuln cooldown
 			menu_source = "spec_armorer",
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"armor_break_invulnerable"
+					}
+				}
+			},
 			show_timer = true,
 			show_value = false,
 			text_id = "menu_deck3_7",

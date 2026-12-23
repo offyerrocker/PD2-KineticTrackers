@@ -957,6 +957,9 @@ function BuffManager:on_chk_wild_kill_counter()
 --]]
 end
 
+
+
+
 -- berserker basic/aced, and yakuza perks
 function BuffManager:chk_health_ratio(dmg_ext)
 	local pm = managers.player
@@ -981,6 +984,7 @@ function BuffManager:chk_health_ratio(dmg_ext)
 	end
 end
 
+
 function BuffManager:on_enter_custody(pm,player,already_dead)
 --[[
 	if player == pm:local_player() then
@@ -989,7 +993,6 @@ function BuffManager:on_enter_custody(pm,player,already_dead)
 --]]
 end
 
--- check berserker
 function BuffManager:on_revive_event(dmg_ext)
 --	self:chk_health_ratio(dmg_ext)
 end
@@ -998,8 +1001,19 @@ function BuffManager:on_enter_bleedout(dmg_ext)
 	--self:chk_health_ratio(dmg_ext)
 end
 
+-- does not trigger from environmental damage
 function BuffManager:on_player_damaged(dmg_ext,unit,damage_info)
 --	self:chk_health_ratio(dmg_ext)
+end
+
+-- use this as the true universal "on damage from any source" event
+function BuffManager:on_player_set_health(dmg_ext,health)
+	-- check berserker
+	self:chk_health_ratio(dmg_ext)
+	
+	if dmg_ext._can_take_dmg_timer and dmg_ext._can_take_dmg_timer > 0 then -- armorer invuln
+		self:AddBuff("reinforced_armor",{end_t=Application:time() + dmg_ext._can_take_dmg_timer,total_t=dmg_ext._can_take_dmg_timer})
+	end
 end
 
 function BuffManager:on_player_spawn(base,unit)
