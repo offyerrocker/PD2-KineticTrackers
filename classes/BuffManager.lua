@@ -1069,7 +1069,7 @@ end
 
 function BuffManager:on_player_spawn(base,unit)
 	for buff_id,buff_data in pairs(self._tweakdata) do 
-		if buff_data.is_persistent then
+		if buff_data.is_persistent and not buff_data.disabled then
 			self:AddBuff(buff_id,{value=0})
 		end
 	end
