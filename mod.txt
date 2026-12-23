@@ -40,6 +40,10 @@
 		{
 			"hook_id" : "lib/units/beings/player/states/playerstandard",
 			"script_path" : "hooks/buffs/playerstandard.lua"
+		},
+		{
+			"hook_id" : "lib/managers/group_ai_states/groupaistatebesiege",
+			"script_path" : "hooks/buffs/groupaistatebesiege.lua"
 		}
 	],
 	"keybinds" : [
@@ -69,10 +73,6 @@
 		{
 			"DISABLEDhook_id" : "lib/managers/hud/hudteammate",
 			"script_path" : "hooks/buffs/hudteammate.lua"
-		},
-		{
-			"hook_id" : "lib/managers/group_ai_states/groupaistatebesiege",
-			"script_path" : "hooks/buffs/groupaistatebesiege.lua"
 		}
 	]
 }

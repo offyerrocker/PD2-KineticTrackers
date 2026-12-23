@@ -623,7 +623,7 @@ local data = {
 			}
 		},
 		far_away = { --far away basic (accuracy bonus while ads with shotguns)
-			disabled = true --not implemented
+			disabled = true --not implemented; not worth
 		},
 		close_by = { --close by (rof increase while hipfire with shotguns)
 			disabled = true 
@@ -821,8 +821,8 @@ local data = {
 		},
 --------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- ghost
-		chameleon = { --sixth sense basic (mark nearby enemies)
-			disabled = true, --not implemented; requires hooking to playerstandard:_update_omniscience()
+		sixth_sense = { --sixth sense basic (mark nearby enemies)
+		--not implemented; requires hooking to playerstandard:_update_omniscience()
 			menu_source = "st_ghost",
 			sources = nil,
 			show_timer = true,
@@ -833,9 +833,10 @@ local data = {
 				skill_id = "chameleon",
 				tree = 4
 			},
+			is_persistent = true,
 			is_aced = false,
 			is_basic = true,
-			is_cooldown = false,
+			is_cooldown = true,
 			menu_options = {
 				enabled = true,
 				timer_flashing_mode = 3,
@@ -1330,7 +1331,7 @@ local data = {
 		},
 --muscle
 		meat_shield = { --meat shield (increased threat when close to allies)
-			disabled = true, --not implemented
+			disabled = true, --not implemented; looks like "close to allies" just means both within targeting range of enemy (and that can vary), so not worth implementing
 			menu_source = "spec_muscle",
 			sources = nil,
 			show_timer = false,
@@ -1341,9 +1342,6 @@ local data = {
 				tree = 2,
 				card = 3
 			},
---			get_display_string = function(buff,value)
---				return string.format("%i%%",value*100)
---			end,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
@@ -1408,7 +1406,7 @@ local data = {
 			}
 		},
 --rogue
-
+		
 --yakuza
 		koi_irezumi = { --koi irezumi/tora irezumi/ryu irezumi (armor recovery rate inverse to health)
 			menu_source = "spec_yakuza",
@@ -2068,6 +2066,80 @@ end
 function BuffHandlerHebiIrezumi:get_value_display_string(value)
 	if value then
 		return string.format("+%i%%",math.ceil(value * 100))
+	end
+end
+
+
+
+
+local BuffHandlerSixthSense = new_handler("sixth_sense")
+function BuffHandlerSixthSense:init(...)
+	BuffHandlerSixthSense.super.init(self,...)
+	
+	self._user_data.interval_start = tweak_data.player.omniscience.start_t
+	self._user_data.interval_repeat = tweak_data.player.omniscience.interval_t
+	
+	-- tracks current interval
+	self._user_data._interval = self._user_data.interval_start
+	self._user_data._last_t = 0
+	
+end
+function BuffHandlerSixthSense:upd_poll_value(t,dt)
+	local pm = managers.player
+	local player = pm:local_player()
+	local mov_ext = alive(player) and player:movement()
+	local state = mov_ext and mov_ext:current_state()
+	if not state then
+		return
+	end
+	
+	-- don't need this check, as a separate hook removes the buff if/when the heist goes loud
+--	if not managers.groupai:state():whisper_mode() then
+--		return self._manager.BUFF_STATES.REMOVE
+--	end
+	
+	local next_t = state._state_data.omniscience_t
+	if next_t then
+		local time_rem = math.max(next_t - t,0)
+		
+		-- kind of a janky way of guessing the current interval size
+		if next_t > self._user_data._last_t then
+			-- assume timer was refreshed
+			if time_rem > self._user_data.interval_repeat then
+				self._user_data._interval = self._user_data.interval_start
+			else
+				self._user_data._interval = self._user_data.interval_repeat
+			end
+		end
+		self._user_data._last_t = next_t
+		
+		if self._buff_settings.timer_enabled then
+			local time_format_func = self._clbk_format_time
+			self:set_secondary_text(time_format_func(time_rem))
+		end
+		
+		self:set_progress(time_rem/self._user_data._interval)
+		
+		if not self:visible() then
+			self:set_visible(true)
+			return self._manager.BUFF_STATES.CHANGE
+		else
+			return self._manager.BUFF_STATES.RESUME
+		end
+	else
+		local visible = self._buff_settings.always_show_persistent
+
+		self:set_progress(1)
+		if self._buff_settings.timer_enabled then
+			self:set_secondary_text("...")
+		end
+		
+		if self:visible() ~= visible then
+			self:set_visible(visible)
+			return self._manager.BUFF_STATES.CHANGE
+		end
+		
+		return self._manager.BUFF_STATES.RESUME
 	end
 end
 

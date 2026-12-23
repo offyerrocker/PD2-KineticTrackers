@@ -48,7 +48,7 @@ TODO
 - figure out how style addons will work
 
 
-
+- need to test going back to stealth (alesso) adds omniscience buff again
 
 
 -- modules:

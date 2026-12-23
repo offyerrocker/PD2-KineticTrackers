@@ -8,3 +8,7 @@ Hooks:PostHook(GroupAIStateBesiege,"set_phalanx_damage_reduction_buff","kt_group
 		managers.kinetictrackers:RemoveBuff("winters_resistance")
 	end
 end)
+
+Hooks:PostHook(GroupAIStateBesiege,"set_whisper_mode","kt_groupaistatebesiege_setwhispermode",function(self,enabled)
+	managers.kinetictrackers:on_whisper_mode_changed(self,enabled)
+end)

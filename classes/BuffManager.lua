@@ -1030,7 +1030,13 @@ function BuffManager:on_player_despawn(base,unit)
 	self:ClearBuffs()
 end
 
-
+function BuffManager:on_whisper_mode_changed(groupaistate,enabled)
+	if enabled and managers.player:has_category_upgrade("player","standstill_omniscience") then
+		self:AddBuff("sixth_sense",{})
+	else
+		self:RemoveBuff("sixth_sense")
+	end
+end
 
 
 return BuffManager
