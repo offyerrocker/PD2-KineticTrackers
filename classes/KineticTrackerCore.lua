@@ -39,10 +39,6 @@ TODO
 	- overdog is identical on two perk decks AND has two perks on it which both have associated buffs. auuuuuu
 		- they need different icons.
 		- i have to decide whether to duplicate the menu options to multiple deck submenus. i don't want to
-- "show value" setting
-	- idk why this wasn't in my original plans
-	- i guess i kind of assumed people were forgetful like me and would want a reminder of the specific value of a buff
-	- it is still useful in some cases where the value can change, like stacking buffs, or different basic/aced values
 	
 
 - fix menu option ordering
@@ -72,6 +68,8 @@ TODO
 
 
 KNOWN ISSUES
+	- preview's all fucky in the main menu, i probably parented something wrong when setting up the customize
+		- seriously it's all sorts of fucked, straighten that out
 	- too many sorts while customizing seems to crash the sort thread lol.
 	- pressing escape to cancel customize dialogue briefly opens and closes the menu
 		- i am probably not going to fix this
