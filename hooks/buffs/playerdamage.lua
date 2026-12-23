@@ -22,6 +22,15 @@ Hooks:PostHook(PlayerDamage,"set_health","kt_playerdamage_set_health",function(s
 	managers.kinetictrackers:on_player_set_health(self,health)
 end)
 
+Hooks:PostHook(PlayerDamage,"add_armor_stored_health","kt_playerdamage_add_stored_health",function(self,amount)
+	managers.kinetictrackers:on_add_stored_health(self,amount)
+end)
+Hooks:PostHook(PlayerDamage,"clear_armor_stored_health","kt_playerdamage_clear_stored_health",function(self)
+	managers.kinetictrackers:on_clear_stored_health(self)
+end)
+Hooks:PostHook(PlayerDamage,"consume_armor_stored_health","kt_playerdamage_consume_stored_health",function(self,amount)
+	managers.kinetictrackers:on_consume_stored_health(self,amount)
+end)
 
 do return end
 

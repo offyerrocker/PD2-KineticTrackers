@@ -1008,6 +1008,28 @@ function BuffManager:chk_health_ratio(dmg_ext)
 	end
 end
 
+function BuffManager:on_add_stored_health(dmg_ext,amount)
+	self:chk_stored_health(dmg_ext)
+end
+
+function BuffManager:on_clear_stored_health(dmg_ext)
+	self:chk_stored_health(dmg_ext)
+end
+
+function BuffManager:on_consume_stored_health(dmg_ext,amount)
+--	self:chk_stored_health(dmg_ext) 
+-- this calls clear_armor_stored_health() anyway
+end
+
+function BuffManager:chk_stored_health(dmg_ext)
+	local amount = dmg_ext:armor_stored_health()
+	if amount and amount > 0 then
+		self:AddBuff("point_break",{value=amount,user_data = {max=dmg_ext:max_armor_stored_health()}})
+	else
+		self:RemoveBuff("point_break")
+	end
+end
+
 
 function BuffManager:on_enter_custody(pm,player,already_dead)
 --[[
@@ -1051,8 +1073,13 @@ function BuffManager:on_player_spawn(base,unit)
 			self:AddBuff(buff_id,{value=0})
 		end
 	end
-	if managers.player and managers.player:has_category_upgrade("player","interacting_damage_multiplier") then
-		self:AddBuff("die_hard",{value=managers.player:upgrade_value("player","interacting_damage_multiplier")})
+	if managers.player then 
+		if managers.player:has_category_upgrade("player","interacting_damage_multiplier") then
+			self:AddBuff("die_hard",{value=managers.player:upgrade_value("player","interacting_damage_multiplier")})
+		end
+		if not managers.player:has_category_upgrade("player", "damage_to_hot") then
+			self:RemoveBuff("histamine")
+		end
 	end
 	if managers.groupai and not managers.groupai:state():whisper_mode() then
 		self:RemoveBuff("sixth_sense")

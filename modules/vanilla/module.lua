@@ -1843,6 +1843,46 @@ local data = {
 					step = 0.01
 				}
 			}
+		},
+--ex-president
+		point_break = { --point break (stored health per kill) (this was renamed to Break after the great de-licensing update lmao)
+			menu_source = "spec_expresident",
+			sources = nil,
+			show_timer = false,
+			show_value = true,
+			text_id = "menu_deck13_1",
+			icon_data = {
+				source = "perk",
+				tree = 13,
+				card = 1
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true
+				-- upper threshold is skill dependent
+			}
+		},
+		perfect_line = { --card 9, the perfect line: speed up armor recovery on kill
+			disabled = true, -- not practical to show, as it is not visible for more than a frame lol
+			menu_source = "spec_expresident",
+			sources = nil,
+			show_timer = false,
+			show_value = true,
+			text_id = "menu_deck13_9",
+			icon_data = {
+				source = "perk",
+				tree = 13,
+				card = 9
+			},
+			is_persistent = true,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = false
+			}
 		}
 	},
 	
@@ -2724,5 +2764,62 @@ function BuffHandlerHistamine:get_value_display_string(value)
 end
 
 
+local BuffHandlerPointBreak = new_handler("point_break")
+function BuffHandlerPointBreak:init(...)
+	-- self._user_data = {max=1} -- fallback, should be overwritten 
+	BuffHandlerPointBreak.super.init(self,...)
+end
+function BuffHandlerPointBreak:is_value_at_threshold_maximum()
+	local value = self._value
+	if value and self._user_data.max and value >= self._user_data.max then
+		return true
+	end
+	return false
+end
+function BuffHandlerPointBreak:get_value_display_string(value)
+	if value then
+		return string.format("x%i",math.ceil(value * 10))
+	end
+end
+
+--[[
+local BuffHandlerPerfectLine = new_handler("perfect_line")
+function BuffHandlerPerfectLine:upd_poll_value(t,dt)
+	local pm = managers.player
+	local player = pm and pm:local_player()
+	if not alive(player) then
+		return
+	end
+	local dmg_ext = player:character_damage()
+	if not dmg_ext then 
+		return
+	end
+	
+	local value = dmg_ext._regenerate_speed
+	if value ~= self:value() then
+		local visible
+		if value and value ~= 1 then
+			self:set_value(value)
+			visible = true
+		else
+			self:set_value(1)
+			visible = self._buff_settings.always_show_persistent
+		end
+		
+		if visible ~= self:visible() then
+			self:set_visible(visible)
+			return self._manager.BUFF_STATES.CHANGE
+		end
+	end
+
+	
+	return self._manager.BUFF_STATES.RESUME
+end
+function BuffHandlerPerfectLine:get_value_display_string(value)
+	if value then
+		return string.format("x%0.2f",value)
+	end
+end
+--]]
 
 return data
