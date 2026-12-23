@@ -159,6 +159,9 @@ Hooks:PreHook(PlayerManager,"on_enter_custody","kt_pm_on_enter_custody",function
 	managers.kinetictrackers:on_enter_custody(self,_player,already_dead)
 end)
 
+Hooks:PostHook(PlayerManager,"chk_wild_kill_counter","kt_pm_chk_biker",function(self,killed_unit,variant)
+	managers.kinetictrackers:on_chk_wild_kill_counter(self,killed_unit,variant)
+end)
 
 
 
