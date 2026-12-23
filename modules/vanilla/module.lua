@@ -1792,59 +1792,60 @@ local data = {
 					step = 1
 				}
 			}
-		}
-	},
+		},
 --yakuza
-	koi_irezumi = { --koi irezumi/tora irezumi/ryu irezumi (armor recovery rate inverse to health)
-		menu_source = "spec_yakuza",
-		sources = nil,
-		show_timer = false,
-		show_value = true,
-		text_id = "menu_deck12_1",
-		icon_data = {
-			source = "perk",
-			tree = 12,
-			card = 1
+		koi_irezumi = { --koi irezumi/tora irezumi/ryu irezumi (armor recovery rate inverse to health)
+			menu_source = "spec_yakuza",
+			sources = nil,
+			show_timer = false,
+			show_value = true,
+			text_id = "menu_deck12_1",
+			icon_data = {
+				source = "perk",
+				tree = 12,
+				card = 1
+			},
+			is_persistent = true, -- not strictly needed since this fires from its own event, not polling, but i want the "always show" menu option to be populated for this buff
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_threshold_upper = {
+					default_value = 0.6,
+					min = 0,
+					max = 0.6,
+					step = 0.01
+				}
+			}
 		},
-		is_persistent = true, -- not strictly needed since this fires from its own event, not polling, but i want the "always show" menu option to be populated for this buff
-		is_aced = false,
-		is_basic = false,
-		is_cooldown = false,
-		menu_options = {
-			enabled = true,
-			value_threshold_upper = {
-				default_value = 0.6,
-				min = 0,
-				max = 0.6,
-				step = 0.01
+		hebi_irezumi = { --hebi irezumi (move speed inverse to health)
+			menu_source = "spec_yakuza",
+			sources = nil,
+			show_timer = false,
+			show_value = true,
+			text_id = "menu_deck12_3",
+			icon_data = {
+				source = "perk",
+				tree = 12,
+				card = 3
+			},
+			is_persistent = true,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_threshold_upper = {
+					default_value = 0.2,
+					min = 0,
+					max = 0.2,
+					step = 0.01
+				}
 			}
 		}
 	},
-	hebi_irezumi = { --hebi irezumi (move speed inverse to health)
-		menu_source = "spec_yakuza",
-		sources = nil,
-		show_timer = false,
-		show_value = true,
-		text_id = "menu_deck12_3",
-		icon_data = {
-			source = "perk",
-			tree = 12,
-			card = 3
-		},
-		is_persistent = true,
-		is_aced = false,
-		is_basic = false,
-		is_cooldown = false,
-		menu_options = {
-			enabled = true,
-			value_threshold_upper = {
-				default_value = 0.2,
-				min = 0,
-				max = 0.2,
-				step = 0.01
-			}
-		}
-	},
+	
 	
 	
 	handlers = {}
