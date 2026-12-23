@@ -1883,6 +1883,33 @@ local data = {
 			menu_options = {
 				enabled = false
 			}
+		},
+--maniac
+		hysteria = { --excitement (hysteria stacks + decay timer)
+			menu_source = "spec_maniac",
+			sources = nil,
+			show_timer = true,
+			show_value = true,
+			text_id = "menu_deck14_1",
+			icon_data = {
+				source = "perk",
+				tree = 14,
+				card = 1
+			},
+			is_persistent = true,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_mode = 3,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 8,
+					step = 1
+				}
+			}
 		}
 	},
 	
@@ -2765,10 +2792,10 @@ end
 
 
 local BuffHandlerPointBreak = new_handler("point_break")
-function BuffHandlerPointBreak:init(...)
-	-- self._user_data = {max=1} -- fallback, should be overwritten 
-	BuffHandlerPointBreak.super.init(self,...)
-end
+--function BuffHandlerPointBreak:init(...)
+--	self._user_data = {max=1} -- fallback, should be overwritten 
+--	BuffHandlerPointBreak.super.init(self,...)
+--end
 function BuffHandlerPointBreak:is_value_at_threshold_maximum()
 	local value = self._value
 	if value and self._user_data.max and value >= self._user_data.max then
@@ -2821,5 +2848,76 @@ function BuffHandlerPerfectLine:get_value_display_string(value)
 	end
 end
 --]]
+
+
+
+local BuffHandlerHysteria = new_handler("hysteria")
+function BuffHandlerHysteria:init(...)
+	BuffHandlerHysteria.super.init(self,...)
+	self._user_data.max = tweak_data.upgrades.max_total_cocaine_stacks or 600
+end
+function BuffHandlerHysteria:recreate_gui(gui_index,...)
+	local gui_item = BuffHandlerHysteria.super.recreate_gui(self,gui_index,...)
+	if gui_item then
+		if alive(gui_item._cooldown_texture) then
+			gui_item._cooldown_texture:show()
+		end
+	end
+	return gui_item
+end
+
+function BuffHandlerHysteria:upd_poll_value(t,dt)
+	local pm = managers.player
+	local player = pm and pm:local_player()
+	if not alive(player) then
+		return
+	end
+	
+	local local_peer_id = managers.network:session() and managers.network:session():local_peer():id()
+	if not local_peer_id then
+		return
+	end
+	
+	local hysteria_decay_t = pm._damage_dealt_to_cops_decay_t
+	if hysteria_decay_t then
+		local time_rem = math.max(0,hysteria_decay_t - t)
+		self:set_progress(time_rem / tweak_data.upgrades.cocaine_stacks_decay_t)
+	end
+	
+	local hysteria_convert_t = pm._damage_dealt_to_cops_t
+	if hysteria_convert_t then
+		if self._buff_settings.timer_enabled then
+			local time_rem = math.max(0,hysteria_convert_t - t)
+			local time_format_func = self._clbk_format_time
+			self:set_secondary_text(time_format_func(time_rem))
+		end
+	end
+	
+	local data = pm:get_synced_cocaine_stacks(local_peer_id)
+	if data and data.amount then
+		self:set_value(data.amount)
+	end
+	
+	local visible = self._buff_settings.always_show_persistent or self:value() > 0
+	if visible ~= self:visible() then
+		self:set_visible(visible)
+		return self._manager.BUFF_STATES.CHANGE
+	end
+	
+	return self._manager.BUFF_STATES.RESUME
+end
+function BuffHandlerHysteria:get_value_display_string(value)
+	if value then
+		return string.format("x%0.2f",value)
+	end
+end
+
+function BuffHandlerHysteria:is_value_at_threshold_maximum()
+	local value = self._value
+	if value and self._user_data.max and value >= self._user_data.max then
+		return true
+	end
+	return false
+end
 
 return data
