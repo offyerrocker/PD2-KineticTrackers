@@ -5,13 +5,16 @@ BuffItemGui = blt_class()
 BuffItemGui.STYLE = {
 	panel_width = 256,
 	panel_height = 32,
+	timer_max_width = 36,
 	icon_max_width = 24,
 	icon_max_height = 24,
+	icon_hor_spacer = 2,
 	icon_halign = "left",
 	icon_valign = "center",
 	icon_blend_mode = "normal",
 	cooldown_texture = "guis/textures/pd2/hud_cooldown_timer", -- guis/textures/pd2/icon_conflict or guis/textures/pd2/none_icon or guis/textures/pd2/hud_cooldown_timer
 	cooldown_rect = nil,
+	name_hor_spacer = 4,
 	name_label_halign = "left",
 	name_label_valign = "center",
 	name_label_font = tweak_data.hud.medium_font,
@@ -24,15 +27,13 @@ BuffItemGui.STYLE = {
 	primary_label_valign = "center",
 	primary_label_font = tweak_data.hud.medium_font,
 	primary_label_font_size = 16,
-	primary_label_align_to_name = true,
 	primary_label_blend_mode = "normal",
 	primary_label_alpha = 1,
-	secondary_label_halign = "left",
+	secondary_label_halign = "right",
 	secondary_label_valign = "center",
 	secondary_label_font = tweak_data.hud.medium_font_noshadow,
 	secondary_label_font_size = 16,
 	secondary_label_blend_mode = "normal",
-	secondary_label_align_to_primary = true,
 	secondary_label_alpha = 1,
 	reversed_color_scheme = false,
 	primary_bg_blend_mode = "normal",
@@ -229,21 +230,21 @@ end
 function BuffItemGui:set_icon_color(color)
 	self._icon:set_color(color)
 end
-function BuffItemGui:set_name_text(s,skip_align)
+function BuffItemGui:set_name_text(s,do_realign)
 	self._name_label:set_text(s)
-	if not skip_align then
+	if do_realign then
 		self:align_labels()
 	end
 end
-function BuffItemGui:set_primary_text(s,skip_align)
+function BuffItemGui:set_primary_text(s,do_realign)
 	self._primary_label:set_text(s)
-	if not skip_align then
+	if do_realign then
 		self:align_labels()
 	end
 end
-function BuffItemGui:set_secondary_text(s,skip_align)
+function BuffItemGui:set_secondary_text(s,do_realign)
 	self._secondary_label:set_text(s)
-	if not skip_align then
+	if do_realign then
 		self:align_labels()
 	end
 end
@@ -260,15 +261,14 @@ end
 
 function BuffItemGui:align_labels()
 	local style = self.STYLE
-	if style.primary_label_align_to_name then
-		local x1,y1,w1,h1 = self._name_label:text_rect()
-		self._primary_label:set_x(self._name_label:x() + w1 + style.margin_medium)
-	end
+	local timer_max_width = style.timer_max_width
+	self._secondary_label:set_x(timer_max_width-self._panel:w()) -- timer on the left, right-aligned
+	self._icon_frame:set_x(timer_max_width + style.icon_hor_spacer) -- to the right of the timer (even if it is invisible)
+	self._name_label:set_x(self._icon_frame:right() + style.name_hor_spacer) -- to the right of the icon
 	
-	if style.secondary_label_align_to_primary then
-		local x2,y2,w2,h2 = self._primary_label:text_rect()
-		self._secondary_label:set_x(self._primary_label:x() + w2 + style.margin_medium)
-	end
+	local x1,y1,w1,h1 = self._name_label:text_rect()
+	self._primary_label:set_x(self._name_label:x() + w1 + style.margin_medium) -- value to the right of the text
+	
 end
 
 function BuffItemGui:set_primary_text_color(color)
