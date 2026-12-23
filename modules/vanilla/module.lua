@@ -3048,8 +3048,9 @@ function BuffHandlerLustForLife:upd_poll_value(t,dt)
 	local data = dmg_ext._damage_to_armor
 	if data then
 		local total_t = data.target_tick
-		local time_rem = math.max(0,t - data.elapsed)
-		if time_rem <= total_t then
+		local elapsed = math.max(0,t - data.elapsed)
+		if elapsed <= total_t then
+			local time_rem = total_t - elapsed
 			self:set_progress(time_rem / total_t)
 			if self._buff_settings.timer_enabled then
 				local time_format_func = self._clbk_format_time
