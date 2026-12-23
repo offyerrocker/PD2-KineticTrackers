@@ -1015,6 +1015,11 @@ function BuffManager:on_player_set_health(dmg_ext,health)
 	if dmg_ext._can_take_dmg_timer and dmg_ext._can_take_dmg_timer > 0 then -- armorer invuln
 		self:AddBuff("reinforced_armor",{end_t=Application:time() + dmg_ext._can_take_dmg_timer,total_t=dmg_ext._can_take_dmg_timer})
 	end
+	
+	-- hitman guaranteed regen; todo hook to PlayerDamage:_start_regen_on_the_side() for optimization
+	if dmg_ext._regen_on_the_side_timer and dmg_ext._regen_on_the_side_timer > 0 then
+		self:AddBuff("tooth_and_claw",{end_t=Application:time() + dmg_ext._regen_on_the_side_timer,total_t=dmg_ext._regen_on_the_side_timer})
+	end
 end
 
 function BuffManager:on_player_spawn(base,unit)

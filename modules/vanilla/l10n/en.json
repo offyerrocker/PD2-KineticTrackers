@@ -70,6 +70,11 @@
 	"menu_kitr_bottom" : "Bottom",
 	"menu_kitr_center" : "Center",
 	
+	"kitr_buff_overdog_resist_title" : "OVERDOG Resist",
+	"kitr_buff_overdog_resist_desc" : "Damage resistance from nearby enemies.",
+	"kitr_buff_overdog_melee_title" : "OVERDOG Melee",
+	"kitr_buff_overdog_melee_desc" : "Stacking consecutive melee damage multiplier."
+	
 	
 	
 }

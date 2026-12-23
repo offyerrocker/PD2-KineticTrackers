@@ -36,6 +36,9 @@ TODO
 		- can trigger without timer, needs to be able to remove timer if it procs again
 	- unseen strike "cooldown" (countdown timer after hit, before crit boost)
 	- transporter?
+	- overdog is identical on two perk decks AND has two perks on it which both have associated buffs. auuuuuu
+		- they need different icons.
+		- i have to decide whether to duplicate the menu options to multiple deck submenus. i don't want to
 - "show value" setting
 	- idk why this wasn't in my original plans
 	- i guess i kind of assumed people were forgetful like me and would want a reminder of the specific value of a buff

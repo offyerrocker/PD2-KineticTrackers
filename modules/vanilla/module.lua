@@ -1279,8 +1279,8 @@ local data = {
 --------------------------------------------------------------------------------------------------------------------------------------------------------------
 --crew chief
 		-- marathon man: see sociopath 1
-		hostage_situation = { --hostage situation (damage resistance per hostage)
-			disabled = true, --not implemented; probably not worth it, there's already a counter
+		hostage_situation = { --hostage situation (health/stamina/damage resistance per hostage)
+			disabled = true, -- not implemented, needs adjustments
 			menu_source = "spec_crewchief",
 			sources = nil,
 			show_timer = false,
@@ -1291,14 +1291,12 @@ local data = {
 				tree = 1,
 				card = 5
 			},
---			get_display_string = function(buff,value)
---				return string.format("%i%%",value*100)
---			end,
+			is_persistent = true,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = true,
+				enabled = false,
 				value_threshold_upper = {
 					default_value = 4,
 					min = 0,
@@ -1324,7 +1322,7 @@ local data = {
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = true
+				enabled = false
 			}
 		},
 --armorer
@@ -1384,7 +1382,90 @@ local data = {
 			}
 		},
 --rogue
-		
+		elusive = { --elusive (decreased threat when close to allies)
+			disabled = true, --not implemented; same as meat shield, nothing to check
+			menu_source = "spec_rogue",
+			sources = nil,
+			show_timer = false,
+			show_value = true,
+			text_id = "menu_deck4_3",
+			icon_data = {
+				source = "perk",
+				tree = 4,
+				card = 3
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = false
+			}
+		},
+--hitman
+		tooth_and_claw = { --tooth and claw (guaranteed armor regen timer after break)
+			menu_source = "spec_hitman",
+			sources = nil,
+			show_timer = true,
+			show_value = false,
+			text_id = "menu_deck5_9",
+			icon_data = {
+				source = "perk",
+				tree = 5,
+				card = 9
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_mode = 3,
+				timer_flashing_threshold = {
+					default_value = 1.5,
+					min = 0,
+					max = 1.5,
+					step = 1
+				}
+			}
+		},
+	--burglar
+		bag_of_tricks = { --bag of tricks/luck of the irish/dutch courage (reduced target chance from crouching still)
+			disabled = true, --not implemented
+			menu_source = "spec_burglar",
+			sources = nil,
+			show_timer = false,
+			show_value = true,
+			text_id = "menu_deck7_3",
+			icon_data = {
+				source = "perk",
+				tree = 7,
+				card = 3
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = false
+			}
+		},
+		breath_of_fresh_air = { --breath of fresh air (increased armor recovery rate when standing still)
+			disabled = true, --not implemented
+			menu_source = "spec_burglar",
+			sources = nil,
+			show_timer = false,
+			show_value = true,
+			text_id = "menu_deck7_9",
+			icon_data = {
+				source = "perk",
+				tree = 7,
+				card = 9
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = false
+			}
+		},
 --yakuza
 		koi_irezumi = { --koi irezumi/tora irezumi/ryu irezumi (armor recovery rate inverse to health)
 			menu_source = "spec_yakuza",
@@ -1437,8 +1518,9 @@ local data = {
 			}
 		},
 
--- sociopath
-		overdog = { -- (also used for crew chief 3, infiltrator 1, sociopath 1): damage reduction in medium range of 3 enemies
+--infiltrator
+		basic_close_combat = { --basic close combat/advanced close combat/expert close combat (damage resist when within medium range of enemy)
+			-- (also used for crew chief 3, infiltrator 3/5/7)
 			menu_source = "spec_sociopath",
 			sources = {
 				temporary_upgrade = {
@@ -1449,7 +1531,56 @@ local data = {
 			},
 			show_timer = true,
 			show_value = true,
-			text_id = "menu_deck9_1",
+			text_id = "menu_deck8_3",
+			icon_data = {
+				source = "perk",
+				tree = 8,
+				card = 3
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true
+			}
+		},
+		life_leech = { --life drain (melee hit restores health cooldown)
+			disabled = false, --not implemented
+			show_timer = true,
+			show_value = false,
+			source = "perk",
+			text_id = "menu_deck8_9",
+			icon_data = {
+				source = "perk",
+				tree = 8,
+				card = 9
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = true,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 10,
+					step = 1
+				}
+			}
+		},
+		overdog_resist = { -- (also used for infiltrator 1, sociopath 1): damage reduction in medium range of 3 enemies
+			menu_source = "spec_infiltrator",
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"dmg_dampener_outnumbered_strong"
+					}
+				}
+			},
+			show_timer = true,
+			show_value = true,
+			text_id = "kitr_buff_overdog_resist_title", -- was menu_deck8_1 or menu_deck9_1, but there's two buffs that need to be differentiated
+			desc_id = "kitr_buff_overdog_resist_desc",
 			icon_data = {
 				source = "perk",
 				tree = 9,
@@ -1459,10 +1590,37 @@ local data = {
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = false
+				enabled = false -- redundant proc with basic close combat
+			}
+		},
+		overdog_melee = { -- (also used for infiltrator 1, sociopath 1): stacking melee damage mul within n seconds
+			menu_source = "spec_infiltrator",
+			sources = nil,
+			show_timer = true,
+			show_value = true,
+			text_id = "kitr_buff_overdog_melee_title",
+			desc_id = "kitr_buff_overdog_melee_desc",
+			icon_data = {
+				source = "perk",
+				tree = 9,
+				card = 1
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_threshold_upper = {
+					default_value = 10,
+					min = 0,
+					max = 10,
+					step = 1
+				}
 			}
 		}
 
+-- sociopath
+	
 	},
 	handlers = {}
 }
@@ -1857,7 +2015,7 @@ end
 
 
 local BuffHandlerHostageSituation = new_handler("hostage_situation")
-function BuffHandlerHostageSituation:upd_poll_value(t,dt)
+function BuffHandlerHostageSituation:upd_poll_value(t,dt) -- todo need to change this to on num hostages changed hook
 	local hostages = managers.groupai and managers.groupai:state():hostage_count() or 0
 	local minions = managers.player:num_local_minions() or 0
 	
@@ -1876,6 +2034,11 @@ function BuffHandlerHostageSituation:upd_poll_value(t,dt)
 		return self._manager.BUFF_STATES.CHANGE
 	else
 		return self._manager.BUFF_STATES.RESUME
+	end
+end
+function BuffHandlerHostageSituation:get_value_display_string(value)
+	if value then
+		return string.format("xi",value)
 	end
 end
 
@@ -2153,13 +2316,78 @@ function BuffHandlerSixthSense:upd_poll_value(t,dt)
 end
 
 
-local BuffHandlerOverdog = new_handler("overdog")
-function BuffHandlerOverdog:get_value_display_string(value)
+local BuffHandlerOverdogResist = new_handler("overdog_resist")
+function BuffHandlerOverdogResist:get_value_display_string(value)
 	if value then
 		return string.format("%i%%",(1-value) * 100)
 	end
 end
 
+local BuffHandlerOverdogMelee = new_handler("overdog_melee")
+--[[ custom poll method for compatibility, if i decide the playerstandard hook isn't worth it
+function BuffHandlerOverdogMelee:upd_poll_value(t,dt)
+	local pm = managers.player
+	local player = pm:local_player()
+	local mov_ext = alive(player) and player:movement()
+	local state = mov_ext and mov_ext:current_state()
+	if not state then
+		return
+	end
+	
+	local visible
+	local data = state._state_data.stacking_dmg_mul and state._state_data.stacking_dmg_mul.melee
+	if data then
+		local end_t = data[1]
+		local mul = data[2]
+		if end_t and mul then
+			self:set_value(mul)
+			self:set_end_t(end_t)
+			return
+		end
+	end
+	return self._manager.BUFF_STATES.REMOVE
+end--]]
+function BuffHandlerOverdogMelee:get_value_display_string(value)
+	if value then
+		return string.format("%ix",value * 100)
+	end
+end
+
+
+local BuffHandlerBasicCloseCombat = new_handler("basic_close_combat")
+function BuffHandlerBasicCloseCombat:recreate_gui(gui_index,...)
+	-- update icon to highest applicable card
+	local gui_item = BuffHandlerBasicCloseCombat.super.recreate_gui(self,gui_index,...)
+	if gui_item then
+		local stm = managers.skilltree
+		local spec_index = Application:digest_value(stm._global.specializations.current_specialization, false)
+		if spec_index == 8 then -- infiltrator
+			local current_tier = stm:current_specialization_tier()
+			local tier
+			if current_tier >= 7 then
+				tier = 7
+			elseif current_tier >= 5 then
+				tier = 5
+			else
+				tier = 3
+			end
+			
+			local texture,rect,name_id = self.get_specialization_icon_data_by_tier(spec_index,tier,false)
+			if texture then
+				gui_item:set_icon_texture(texture,rect)
+			end
+			if name_id then
+				gui_item:set_name_text(managers.localization:text(name_id))
+			end
+		end
+	end
+	return gui_item
+end
+function BuffHandlerBasicCloseCombat:get_value_display_string(value)
+	if value then
+		return string.format("%i%%",(1-value) * 100)
+	end
+end
 
 
 return data

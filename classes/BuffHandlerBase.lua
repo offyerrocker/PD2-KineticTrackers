@@ -43,7 +43,7 @@ function BuffHandlerBase.get_specialization_icon_data_by_tier(spec,tier,no_fallb
 		y * 64,
 		64,
 		64
-	}
+	},tier_data.name_id
 end
 
 
