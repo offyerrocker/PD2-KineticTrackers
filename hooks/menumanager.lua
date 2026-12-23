@@ -818,7 +818,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 			"menu_kitr_timer_display_seconds"
 		},
 		value = KineticTrackerCore.settings.global_timer_minutes_display,
-		menu_id = "menu_kitr_appearance"
+		menu_id = "menu_kitr_appearance",
+		priority = 10
 	})
 	
 	
@@ -834,7 +835,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 			"menu_kitr_buff_option_generic_multiplechoice_timer_precision_two" -- 2 (eg: 12.34)
 		},
 		value = KineticTrackerCore.settings.global_timer_precision_places,
-		menu_id = "menu_kitr_appearance"
+		menu_id = "menu_kitr_appearance",
+		priority = 9
 	})
 	
 	MenuCallbackHandler.callback_kitr_global_timer_precision_threshold = generate_float_setting_clbk("global_timer_precision_threshold")
@@ -851,7 +853,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 			"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_always"
 		},
 		value = KineticTrackerCore.settings.global_timer_precision_threshold,
-		menu_id = "menu_kitr_appearance"
+		menu_id = "menu_kitr_appearance",
+		priority = 8
 	})
 	
 	
@@ -867,7 +870,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 			"menu_kitr_timer_flashing_mode_never"
 		},
 		value = KineticTrackerCore.settings.global_timer_flashing_mode,
-		menu_id = "menu_kitr_appearance"
+		menu_id = "menu_kitr_appearance",
+		priority = 7
 	})
 	
 	MenuCallbackHandler.callback_kitr_global_timer_flashing_threshold = generate_float_setting_clbk("global_timer_flashing_threshold")
@@ -881,7 +885,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 		max = 10,
 		step = 1,
 		show_value = true,
-		menu_id = "menu_kitr_appearance"
+		menu_id = "menu_kitr_appearance",
+		priority = 6
 	})
 	
 	MenuCallbackHandler.callback_kitr_global_timer_flashing_speed = generate_float_setting_clbk("timer_flashing_speed")
@@ -895,7 +900,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 		max = 5,
 		step = 1,
 		show_value = true,
-		menu_id = "menu_kitr_appearance"
+		menu_id = "menu_kitr_appearance",
+		priority = 5
 	})
 	
 	
@@ -929,7 +935,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 		title = "menu_kitr_buff_option_generic_colorpicker_set_buff_value_normal_title",
 		desc = "menu_kitr_buff_option_generic_colorpicker_set_buff_value_normal_desc",
 		callback = "callback_kitr_global_buff_color_value_normal",
-		menu_id = "menu_kitr_appearance"
+		menu_id = "menu_kitr_appearance",
+		priority = 4
 	})
 	MenuCallbackHandler.callback_kitr_global_buff_color_value_full = generate_colorpicker_clbk("buff_color_value_full")
 	MenuHelper:AddButton({
@@ -937,7 +944,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 		title = "menu_kitr_buff_option_generic_colorpicker_set_buff_value_full_title",
 		desc = "menu_kitr_buff_option_generic_colorpicker_set_buff_value_full_desc",
 		callback = "callback_kitr_global_buff_color_value_full",
-		menu_id = "menu_kitr_appearance"
+		menu_id = "menu_kitr_appearance",
+		priority = 3
 	})
 	
 	MenuCallbackHandler.callback_kitr_global_buff_color_timer_normal = generate_colorpicker_clbk("buff_color_timer_normal")
@@ -946,7 +954,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 		title = "menu_kitr_buff_option_generic_colorpicker_set_buff_timer_normal_title",
 		desc = "menu_kitr_buff_option_generic_colorpicker_set_buff_timer_normal_desc",
 		callback = "callback_kitr_global_buff_color_timer_normal",
-		menu_id = "menu_kitr_appearance"
+		menu_id = "menu_kitr_appearance",
+		priority = 2
 	})
 	MenuCallbackHandler.callback_kitr_global_buff_color_timer_cooldown = generate_colorpicker_clbk("buff_color_timer_cooldown")
 	MenuHelper:AddButton({
@@ -954,7 +963,8 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 		title = "menu_kitr_buff_option_generic_colorpicker_set_buff_timer_cooldown_title",
 		desc = "menu_kitr_buff_option_generic_colorpicker_set_buff_timer_cooldown_desc",
 		callback = "callback_kitr_global_buff_color_timer_cooldown",
-		menu_id = "menu_kitr_appearance"
+		menu_id = "menu_kitr_appearance",
+		priority = 1
 	})
 	
 	
