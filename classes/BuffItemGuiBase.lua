@@ -248,6 +248,16 @@ function BuffItemGui:set_secondary_text(s,skip_align)
 	end
 end
 
+function BuffItemGui:set_icon_texture(texture,texture_rect)
+	if alive(self._icon) then
+		if texture_rect then
+			self._icon:set_image(texture,unpack(texture_rect))
+		else
+			self._icon:set_image(texture)
+		end
+	end
+end
+
 function BuffItemGui:align_labels()
 	local style = self.STYLE
 	if style.primary_label_align_to_name then
