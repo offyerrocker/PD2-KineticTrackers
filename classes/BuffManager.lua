@@ -1030,7 +1030,6 @@ function BuffManager:chk_stored_health(dmg_ext)
 	end
 end
 
-
 function BuffManager:on_enter_custody(pm,player,already_dead)
 --[[
 	if player == pm:local_player() then
@@ -1079,6 +1078,12 @@ function BuffManager:on_player_spawn(base,unit)
 		end
 		if not managers.player:has_category_upgrade("player", "damage_to_hot") then
 			self:RemoveBuff("histamine")
+		end
+		if not managers.player:has_category_upgrade("player", "armor_grinding") then
+			self:RemoveBuff("blitzkrieg_bop")
+		end
+		if not managers.player:has_category_upgrade("player", "damage_to_armor") then
+			self:RemoveBuff("lust_for_life")
 		end
 	end
 	if managers.groupai and not managers.groupai:state():whisper_mode() then

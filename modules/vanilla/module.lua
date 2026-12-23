@@ -1910,7 +1910,56 @@ local data = {
 					step = 1
 				}
 			}
+		},
+--anarchist
+		blitzkrieg_bop = { --blitzkrieg bop (armor regen timer)
+			menu_source = "spec_anarchist",
+			sources = nil,
+			show_timer = true,
+			show_value = false,
+			text_id = "menu_deck15_1",
+			icon_data = {
+				source = "perk",
+				tree = 15,
+				card = 1
+			},
+			is_persistent = true,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_enabled = false, -- default off since it shows the progress bar instead
+				timer_flashing_mode = 3,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 3, --todo
+					step = 1
+				}
+			}
+		},
+		lust_for_life = { --lust for life (armor on damage cooldown)
+			menu_source = "spec_anarchist",
+			sources = nil,
+			show_timer = true,
+			show_value = true,
+			text_id = "menu_deck15_9",
+			icon_data = {
+				source = "perk",
+				tree = 15,
+				card = 9
+			},
+			is_persistent = true,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = true,
+			menu_options = {
+				enabled = true,
+				value_enabled = false -- default false
+			}
 		}
+
 	},
 	
 	
@@ -2865,7 +2914,6 @@ function BuffHandlerHysteria:recreate_gui(gui_index,...)
 	end
 	return gui_item
 end
-
 function BuffHandlerHysteria:upd_poll_value(t,dt)
 	local pm = managers.player
 	local player = pm and pm:local_player()
@@ -2908,16 +2956,119 @@ function BuffHandlerHysteria:upd_poll_value(t,dt)
 end
 function BuffHandlerHysteria:get_value_display_string(value)
 	if value then
-		return string.format("x%0.2f",value)
+		return string.format("x%i",value)
 	end
 end
-
 function BuffHandlerHysteria:is_value_at_threshold_maximum()
 	local value = self._value
 	if value and self._user_data.max and value >= self._user_data.max then
 		return true
 	end
 	return false
+end
+
+
+
+
+local BuffHandlerBlitzkriegBop = new_handler("blitzkrieg_bop")
+function BuffHandlerBlitzkriegBop:init(...)
+	BuffHandlerBlitzkriegBop.super.init(self,...)
+	--self:set_value(3)
+end
+function BuffHandlerBlitzkriegBop:recreate_gui(gui_index,...)
+	local gui_item = BuffHandlerBlitzkriegBop.super.recreate_gui(self,gui_index,...)
+	if gui_item then
+		if alive(gui_item._cooldown_texture) then
+			gui_item._cooldown_texture:show()
+		end
+	end
+	return gui_item
+end
+function BuffHandlerBlitzkriegBop:upd_poll_value(t,dt)
+	local pm = managers.player
+	local player = pm and pm:local_player()
+	if not alive(player) then
+		return
+	end
+	
+	local dmg_ext = player:character_damage()
+	if not dmg_ext then 
+		return
+	end
+	
+	local data = dmg_ext._armor_grinding
+	if data and data ~= 0 then
+		local time_rem = math.max(0,data.target_tick - data.elapsed)
+		
+		self:set_progress(time_rem / data.target_tick)
+		if self._buff_settings.timer_enabled then
+			local time_format_func = self._clbk_format_time
+			self:set_secondary_text(time_format_func(time_rem))
+		end
+	end
+	
+	return self._manager.BUFF_STATES.RESUME
+end
+function BuffHandlerBlitzkriegBop:get_value_display_string(value)
+	if value then
+		return string.format("x%i",value * 10)
+	end
+end
+
+
+local BuffHandlerLustForLife = new_handler("lust_for_life")
+function BuffHandlerLustForLife:init(...)
+	-- i'd prefer to use an on-damage event but there's no guarantee it will consistently run before or after the original hook
+	-- so i guess uh. i'll just poll it.
+	BuffHandlerLustForLife.super.init(self,...)
+	--self:set_value(3)
+end
+function BuffHandlerLustForLife:recreate_gui(gui_index,...)
+	local gui_item = BuffHandlerLustForLife.super.recreate_gui(self,gui_index,...)
+	if gui_item then
+		if alive(gui_item._cooldown_texture) then
+			gui_item._cooldown_texture:show()
+		end
+	end
+	return gui_item
+end
+function BuffHandlerLustForLife:upd_poll_value(t,dt)
+	local pm = managers.player
+	local player = pm and pm:local_player()
+	if not alive(player) then
+		return
+	end
+	
+	local dmg_ext = player:character_damage()
+	if not dmg_ext then 
+		return
+	end
+	
+	local visible = self._buff_settings.always_show_persistent
+	local data = dmg_ext._damage_to_armor
+	if data then
+		local total_t = data.target_tick
+		local time_rem = math.max(0,t - data.elapsed)
+		if time_rem <= total_t then
+			self:set_progress(time_rem / total_t)
+			if self._buff_settings.timer_enabled then
+				local time_format_func = self._clbk_format_time
+				self:set_secondary_text(time_format_func(time_rem))
+			end
+			visible = true
+		end
+	end
+	
+	if visible ~= self:visible() then
+		self:set_visible(visible)
+		return self._manager.BUFF_STATES.CHANGE
+	end
+	
+end
+function BuffHandlerLustForLife:get_value_display_string(value)
+	if value then
+		return string.format("x%i",value * 10)
+	end
 end
 
 return data
