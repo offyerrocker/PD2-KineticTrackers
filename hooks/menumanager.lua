@@ -803,6 +803,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 	-- toggles need to check item:value() == "on"
 	local function generate_float_setting_clbk(var_name)
 		return function(self,item)
+			KineticTrackerCore:CreateRandomBuffPreview()
 			KineticTrackerCore:ChangeSetting(var_name,tonumber(item:value()))
 			KineticTrackerCore:SaveSettings()
 		end
@@ -915,6 +916,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 						done_callback = function(color,palettes,success)
 							KineticTrackerCore:SetColorPickerPalettes(palettes)
 							if success then
+								KineticTrackerCore:CreateRandomBuffPreview()
 								KineticTrackerCore:ChangeSetting(var_name,KineticTrackerCore.color_to_decimal(color))
 							end
 							KineticTrackerCore:SaveSettings()
@@ -1039,16 +1041,11 @@ Hooks:Add("MenuManagerBuildCustomMenus", "MenuManagerBuildCustomMenus_KineticTra
 	--build menus here using AddMenuItem()
 	
 	MenuCallbackHandler.callback_kitr_focus_global_buffs = function(self,focus)
-		local all_buffs = {}
-		for k,v in pairs(KineticTrackerCore._buff_tweakdata) do 
-			if not v.disabled and KineticTrackerCore.buff_settings[k] and KineticTrackerCore.buff_settings[k].enabled then
-				table.insert(all_buffs,k)
-			end
+		if focus then
+--			KineticTrackerCore:CreateHUD()
 		end
-		
-		local buff_id = table.random(all_buffs)
-		
-		KineticTrackerCore:callback_on_buffmenu_focus_changed(buff_id,self,focus)
+		KineticTrackerCore:CreateRandomBuffPreview()
+		KineticTrackerCore:callback_on_buffmenu_focus_changed(nil,self,focus)
 	end
 	
 	local function create_menu(index,data)

@@ -70,7 +70,9 @@ TODO
 		- handlers for each buff
 
 
+
 KNOWN ISSUES
+	- too many sorts while customizing seems to crash the sort thread lol.
 	- pressing escape to cancel customize dialogue briefly opens and closes the menu
 		- i am probably not going to fix this
 	- technically requires a closedcaption texture asset for the bgbox atlas
@@ -1873,6 +1875,11 @@ function KineticTrackerCore:RemovePreviewPanel()
 	self._preview_panel = nil
 end
 
+function KineticTrackerCore:ClearBuffPreview()
+	if self._preview_event_handler then
+		self._preview_event_handler:ClearBuffs()
+	end
+end
 
 function KineticTrackerCore:callback_on_buffmenu_focus_changed(buff_id,menucallbackhandler,focus)
 	if focus then
@@ -1949,6 +1956,18 @@ function KineticTrackerCore:CreateBuffPreview(buff_id,peer_id,force_recreate)
 	end
 end
 
+function KineticTrackerCore:CreateRandomBuffPreview()
+	local all_buffs = {}
+	for k,v in pairs(self._buff_tweakdata) do 
+		if not v.disabled and self.buff_settings[k] and self.buff_settings[k].enabled then
+			table.insert(all_buffs,k)
+		end
+	end
+	
+	local buff_id = table.random(all_buffs)
+	
+	return self:CreateBuffPreview(buff_id,nil,nil)
+end
 
 function KineticTrackerCore:RealignHUD()
 	if self._event_handler then
@@ -1978,8 +1997,8 @@ function KineticTrackerCore:CreateCustomizeDialog()
 			customize_panel = self._customize_panel,
 			save_settings_callback = callback(self,self,"SaveSettings"),
 			realign_hud_callback = callback(self,self,"RealignHUD"),
-	--		clear_sample_callback = callback(self,self,"ClearAllSubtitles"),
-	--		add_sample_callback = callback(self,self,"AddTestSubtitles"),
+			clear_sample_callback = callback(self,self,"ClearBuffPreview"),
+			add_sample_callback = callback(self,self,"CreateRandomBuffPreview"),
 			workspace = self._ws,
 			button_list = {} --not used
 		}

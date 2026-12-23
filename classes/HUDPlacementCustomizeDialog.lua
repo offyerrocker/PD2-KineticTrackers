@@ -80,7 +80,6 @@ function HUDPlacementCustomizeDialog:create_gui()
 	})
 	self._parent_panel = parent_panel
 	
-	
 	local tooltip_panel = parent_panel:panel({
 		name = "tooltip_panel",
 		layer = 6,
