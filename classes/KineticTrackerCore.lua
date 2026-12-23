@@ -1004,6 +1004,9 @@ Hooks:Add("KineticTrackers_SetupBuffModules","kt_onbuffmodulesetup",callback(Kin
 -------------------------------------------------------------
 --*********************    I/O    *********************--
 -------------------------------------------------------------
+function KineticTrackerCore:ChangeSetting(setting_id,value)
+	self.settings[setting_id] = value
+end
 
 function KineticTrackerCore:SaveSettings()
 	local file = io.open(self._save_path_general,"w+")

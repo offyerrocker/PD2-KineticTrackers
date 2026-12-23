@@ -116,7 +116,10 @@
 	"menu_kitr_buff_option_generic_multiplechoice_timer_flashing_speed_desc" : "Change how fast the buff flashes",
 	
 	"menu_kitr_buff_option_generic_colorpicker_set_buff_timer_normal_title" : "Timer Color",
-	"menu_kitr_buff_option_generic_colorpicker_set_buff_timer_normal_desc" : "Set the color of the timer text."
+	"menu_kitr_buff_option_generic_colorpicker_set_buff_timer_normal_desc" : "Set the color of the timer text.",
+	
+	"menu_kitr_buff_option_generic_colorpicker_set_buff_timer_cooldown_title" : "Cooldown Color",
+	"menu_kitr_buff_option_generic_colorpicker_set_buff_timer_cooldown_desc" : "Set the color used for cooldown buffs."
 	
 	
 }

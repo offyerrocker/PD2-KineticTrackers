@@ -796,6 +796,166 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 	--]]
 	
 	
+	----------------------------------------------------------------------------------------------
+	-- global settings
+	
+	-- only works for multiplechoice/sliders or other option types that return a number as the item value
+	-- toggles need to check item:value() == "on"
+	local function generate_float_setting_clbk(var_name)
+		return function(self,item)
+			KineticTrackerCore:ChangeSetting(var_name,tonumber(item:value()))
+			KineticTrackerCore:SaveSettings()
+		end
+	end
+	MenuCallbackHandler.callback_kitr_global_timer_minutes_display = generate_float_setting_clbk("global_timer_minutes_display")
+	MenuHelper:AddMultipleChoice({
+		id = "menu_kitr_global_timer_minutes_display",
+		title = "menu_kitr_buff_option_generic_multiplechoice_timer_display_minutes_title",
+		desc = "menu_kitr_buff_option_generic_multiplechoice_timer_display_minutes_desc",
+		callback = "callback_kitr_global_timer_minutes_display",
+		items = {
+			"menu_kitr_timer_display_minutes",
+			"menu_kitr_timer_display_seconds"
+		},
+		value = KineticTrackerCore.settings.global_timer_minutes_display,
+		menu_id = "menu_kitr_appearance"
+	})
+	
+	
+	MenuCallbackHandler.callback_kitr_global_timer_precision_places = generate_float_setting_clbk("global_timer_precision_places")
+	MenuHelper:AddMultipleChoice({
+		id = "menu_kitr_global_timer_precision_places",
+		title = "menu_kitr_buff_option_generic_multiplechoice_timer_precision_title",
+		desc = "menu_kitr_buff_option_generic_multiplechoice_timer_precision_desc",
+		callback = "callback_kitr_global_timer_precision_places",
+		items = {
+			"menu_kitr_buff_option_generic_multiplechoice_timer_precision_zero", -- 0 (integer only, eg "12") 
+			"menu_kitr_buff_option_generic_multiplechoice_timer_precision_one", -- 1 (eg: 12.3)
+			"menu_kitr_buff_option_generic_multiplechoice_timer_precision_two" -- 2 (eg: 12.34)
+		},
+		value = KineticTrackerCore.settings.global_timer_precision_places,
+		menu_id = "menu_kitr_appearance"
+	})
+	
+	MenuCallbackHandler.callback_kitr_global_timer_precision_threshold = generate_float_setting_clbk("global_timer_precision_threshold")
+	MenuHelper:AddMultipleChoice({
+		id = "menu_kitr_global_timer_precision_threshold",
+		title = "menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_title",
+		desc = "menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_desc",
+		callback = "callback_kitr_global_timer_precision_threshold",
+		items = {
+			"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_never",
+			"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_three",
+			"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_five",
+			"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_ten",
+			"menu_kitr_buff_option_generic_multiplechoice_timer_precision_threshold_always"
+		},
+		value = KineticTrackerCore.settings.global_timer_precision_threshold,
+		menu_id = "menu_kitr_appearance"
+	})
+	
+	
+	MenuCallbackHandler.callback_kitr_global_timer_flashing_mode = generate_float_setting_clbk("global_timer_flashing_mode")
+	MenuHelper:AddMultipleChoice({
+		id = "menu_kitr_global_timer_flashing_mode",
+		title = "menu_kitr_buff_option_generic_multiplechoice_timer_flashing_mode_title",
+		desc = "menu_kitr_buff_option_generic_multiplechoice_timer_flashing_mode_desc",
+		callback = "callback_kitr_global_timer_flashing_mode",
+		items = {
+			"menu_kitr_timer_flashing_mode_below_threshold",
+			"menu_kitr_timer_flashing_mode_always",
+			"menu_kitr_timer_flashing_mode_never"
+		},
+		value = KineticTrackerCore.settings.global_timer_flashing_mode,
+		menu_id = "menu_kitr_appearance"
+	})
+	
+	MenuCallbackHandler.callback_kitr_global_timer_flashing_threshold = generate_float_setting_clbk("global_timer_flashing_threshold")
+	MenuHelper:AddSlider({
+		id = "menu_kitr_global_timer_flashing_threshold",
+		title = "menu_kitr_buff_option_generic_multiplechoice_timer_flashing_threshold_title",
+		desc = "menu_kitr_buff_option_generic_multiplechoice_timer_flashing_threshold_desc",
+		callback = "callback_kitr_global_timer_flashing_threshold",
+		value = KineticTrackerCore.settings.global_timer_flashing_threshold,
+		min = 0,
+		max = 10,
+		step = 1,
+		show_value = true,
+		menu_id = "menu_kitr_appearance"
+	})
+	
+	MenuCallbackHandler.callback_kitr_global_timer_flashing_speed = generate_float_setting_clbk("timer_flashing_speed")
+	MenuHelper:AddSlider({
+		id = "menu_kitr_global_timer_flashing_speed",
+		title = "menu_kitr_buff_option_generic_multiplechoice_timer_flashing_speed_title",
+		desc = "menu_kitr_buff_option_generic_multiplechoice_timer_flashing_speed_desc",
+		callback = "callback_kitr_global_timer_flashing_speed",
+		value = KineticTrackerCore.settings.timer_flashing_speed,
+		min = 0,
+		max = 5,
+		step = 1,
+		show_value = true,
+		menu_id = "menu_kitr_appearance"
+	})
+	
+	
+	
+	local function generate_colorpicker_clbk(var_name)
+		return function(self,item)
+			if ColorPicker then 
+				if KineticTrackerCore._colorpicker then 
+					KineticTrackerCore._colorpicker:Show({
+						color = KineticTrackerCore.decimal_to_color(KineticTrackerCore.settings[var_name]),
+						done_callback = function(color,palettes,success)
+							KineticTrackerCore:SetColorPickerPalettes(palettes)
+							if success then
+								KineticTrackerCore:ChangeSetting(var_name,KineticTrackerCore.color_to_decimal(color))
+							end
+							KineticTrackerCore:SaveSettings()
+						end,
+						changed_callback = function(color)
+							-- nothin'!
+						end
+					})
+				end
+			else
+				KineticTrackerCore:callback_show_dialogue_missing_colorpicker()
+			end
+		end
+	end
+	MenuCallbackHandler.callback_kitr_global_buff_color_value_normal = generate_colorpicker_clbk("buff_color_value_normal")
+	MenuHelper:AddButton({
+		id = "menu_kitr_global_buff_color_value_normal",
+		title = "menu_kitr_buff_option_generic_colorpicker_set_buff_value_normal_title",
+		desc = "menu_kitr_buff_option_generic_colorpicker_set_buff_value_normal_desc",
+		callback = "callback_kitr_global_buff_color_value_normal",
+		menu_id = "menu_kitr_appearance"
+	})
+	MenuCallbackHandler.callback_kitr_global_buff_color_value_full = generate_colorpicker_clbk("buff_color_value_full")
+	MenuHelper:AddButton({
+		id = "menu_kitr_global_buff_color_value_full",
+		title = "menu_kitr_buff_option_generic_colorpicker_set_buff_value_full_title",
+		desc = "menu_kitr_buff_option_generic_colorpicker_set_buff_value_full_desc",
+		callback = "callback_kitr_global_buff_color_value_full",
+		menu_id = "menu_kitr_appearance"
+	})
+	
+	MenuCallbackHandler.callback_kitr_global_buff_color_timer_normal = generate_colorpicker_clbk("buff_color_timer_normal")
+	MenuHelper:AddButton({
+		id = "menu_kitr_global_buff_color_timer_normal",
+		title = "menu_kitr_buff_option_generic_colorpicker_set_buff_timer_normal_title",
+		desc = "menu_kitr_buff_option_generic_colorpicker_set_buff_timer_normal_desc",
+		callback = "callback_kitr_global_buff_color_timer_normal",
+		menu_id = "menu_kitr_appearance"
+	})
+	MenuCallbackHandler.callback_kitr_global_buff_color_timer_cooldown = generate_colorpicker_clbk("buff_color_timer_cooldown")
+	MenuHelper:AddButton({
+		id = "menu_kitr_global_buff_color_timer_cooldown",
+		title = "menu_kitr_buff_option_generic_colorpicker_set_buff_timer_cooldown_title",
+		desc = "menu_kitr_buff_option_generic_colorpicker_set_buff_timer_cooldown_desc",
+		callback = "callback_kitr_global_buff_color_timer_cooldown",
+		menu_id = "menu_kitr_appearance"
+	})
 	
 	
 	----------------------------------------------------------------------------------------------
