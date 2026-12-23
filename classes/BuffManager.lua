@@ -775,6 +775,29 @@ function BuffManager:on_killshot(pm,killed_unit,variant,headshot,weapon_id)
 	if pm._target_kills_double_drop then
 		self:AddBuff("scavenger",{value = pm._target_kills_double_drop - (pm._num_kills % pm._target_kills_double_drop)})
 	end
+	
+	local gain_throwable_per_kill = pm:upgrade_value("team", "crew_throwable_regen", 0)
+	if gain_throwable_per_kill ~= 0 then
+		self:AddBuff("crew_throwable_per_kill",{value=gain_throwable_per_kill - pm._throw_regen_kills})
+	end
+
+	
+	local end_t = pm._on_killshot_t
+	local total_t = Application:time() - end_t
+	if pm:has_category_upgrade("player","killshot_regen_armor_bonus") then
+		self:AddBuff("tension",{end_t = end_t,total_t = total_t})
+	end
+	if pm:has_category_upgrade("player","killshot_close_regen_armor_bonus") then
+		self:AddBuff("overdose",{end_t = end_t,total_t = total_t})
+	end
+	if pm:has_category_upgrade("player","melee_kill_life_leech") then
+		self:AddBuff("clean_hit",{end_t = end_t,total_t = total_t})
+	end
+	if pm:has_category_upgrade("player","killshot_close_panic_chance") then
+		self:AddBuff("showdown",{end_t = end_t,total_t = total_t})
+	end
+	
+	
 end
 
 -- for some reason this is called directly from the temporarypropertymanager and not through the playermanager wrapper

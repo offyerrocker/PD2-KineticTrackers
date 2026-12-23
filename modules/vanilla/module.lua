@@ -274,6 +274,25 @@ local data = {
 				-- has a value but don't add a threshold, as it's secondary/tied to the timer
 			}
 		},
+		crew_throwable_per_kill = { -- team crew_throwable_regen upgrade (gain a throwable for every 36 kills)
+			menu_source = "general",
+			sources = nil, --manual proc from on_killshot
+			show_timer = true,
+			show_value = true,
+			text_id = "kitr_buff_crew_throwable_regen_title",
+			desc_id = "kitr_buff_crew_throwable_regen_desc",
+			icon_data = {
+				source = "hud_icon",
+				skill_id = "csb_throwables"
+			},
+			is_persistent = false,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true
+			}
+		},
 		
 		
 --------------------------------------------------------------------------------------------------------------------------------------------------------------
@@ -584,6 +603,27 @@ local data = {
 					step = 1
 				}
 			}
+		},
+		hostage_taker = { -- passive hp regen from hostages
+			disabled = true,
+			menu_source = "st_mastermind",
+			sources = nil,
+			show_value = true,
+			show_timer = true,
+			text_id = "menu_black_marketeer_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "black_marketeer",
+				tree = 2
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true
+			}
+			--"player","hostage_health_regen_addend"
+			
 		},
 --------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- enforcer
@@ -1617,10 +1657,107 @@ local data = {
 					step = 1
 				}
 			}
-		}
+		},
 
 -- sociopath
-	
+		tension = { --tension (armor gate on kill cooldown)
+			menu_source = "spec_sociopath",
+			sources = nil,
+			show_timer = true,
+			show_value = false,
+			text_id = "menu_deck9_3",
+			icon_data = {
+				source = "perk",
+				tree = 9,
+				card = 3
+				
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = true,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 1,
+					min = 0,
+					max = 1,
+					step = 0.1
+				}
+			}
+		},
+		clean_hit = { --clean hit (health on melee kill cooldown)
+			menu_source = "spec_sociopath",
+			sources = nil,
+			show_timer = true,
+			show_value = false,
+			source = "perk",
+			text_id = "menu_deck9_5",
+			icon_data = {
+				source = "perk",
+				tree = 9,
+				card = 5
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = true,
+			menu_options = {
+				enabled = false,
+				timer_flashing_threshold = {
+					default_value = 1,
+					min = 0,
+					max = 1,
+					step = 0.1
+				}
+			}
+		},
+		overdose = { --overdose (armor gate on medium range kill cooldown)
+			menu_source = "spec_sociopath",
+			sources = nil,
+			show_timer = true,
+			show_value = false,
+			text_id = "menu_deck9_7",
+			icon_data = {
+				source = "perk",
+				tree = 9,
+				card = 7
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = true,
+			menu_options = {
+				enabled = false,
+				timer_flashing_threshold = {
+					default_value = 1,
+					min = 0,
+					max = 1,
+					step = 0.1
+				}
+			}
+		},
+		showdown = { --showdown (panic chance on close range kill)
+			menu_source = "spec_sociopath",
+			sources = nil,
+			show_timer = true,
+			show_value = false,
+			text_id = "menu_deck9_9",
+			icon_data = {
+				source = "perk",
+				tree = 9,
+				card = 7
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = true,
+			menu_options = {
+				enabled = false,
+				timer_flashing_threshold = {
+					default_value = 1,
+					min = 0,
+					max = 1,
+					step = 0.1
+				}
+			}
+		},
 	},
 	handlers = {}
 }

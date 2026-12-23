@@ -38,7 +38,8 @@
 	"kitr_buff_ecm_jammer_desc" : "Show the duration of ECM Jammers.",
 	"kitr_buff_ecm_feedback_title" : "ECM Feedback",
 	"kitr_buff_ecm_feedback_desc" : "Show the duration of ECM Feedback.",
-	
+	"kitr_buff_crew_throwable_regen_title" : "Stockpiler",
+	"kitr_buff_crew_throwable_regen_desc" : "Kill counter for throwable regen from Teammate AI Crew Bonus",
 	"kitr_buff_copycat_primarykills_title" : "Tactical Reload (Primary Kills)",
 	"kitr_buff_copycat_secondarykills_title" : "Tactical Reload (Secondary Kills)",
 	
