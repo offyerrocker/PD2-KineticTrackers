@@ -56,6 +56,7 @@ TODO
 - messiah needs custom options
 	- flash on ready to proc
 	- maybe it's fine? if not always show, then track charges but don't show unless ready to proc
+- gambler medical supplies icon tiering
 
 -- modules:
 	- needs resto mod support

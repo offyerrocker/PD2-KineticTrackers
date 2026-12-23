@@ -1743,7 +1743,7 @@ local data = {
 			icon_data = {
 				source = "perk",
 				tree = 9,
-				card = 7
+				card = 9
 			},
 			is_aced = false,
 			is_basic = false,
@@ -1758,7 +1758,70 @@ local data = {
 				}
 			}
 		},
+-- gambler
+		ammo_box_pickup_health = { --medical supplies (health on ammo box pickup cooldown); should also show 20% bonus lowest health status
+			menu_source = "spec_gambler",
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"loose_ammo_restore_health"
+					}
+				}
+			},
+			show_timer = true,
+			show_value = false,
+			text_id = "menu_deck10_1",
+			icon_data = {
+				source = "perk",
+				tree = 10,
+				card = 1
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = true,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 3,
+					step = 1
+				}
+			}
+		},
+		ammo_box_pickup_share = { --ammo give out (ammo box team share cooldown)
+			menu_source = "spec_gambler",
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"loose_ammo_give_team"
+					}
+				}
+			},
+			show_timer = true,
+			show_value = false,
+			text_id = "menu_deck10_3",
+			icon_data = {
+				source = "perk",
+				tree = 10,
+				card = 3
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = true,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 5,
+					step = 1
+				}
+			}
+		},
 	},
+	
+	
 	handlers = {}
 }
 
