@@ -1038,6 +1038,19 @@ Hooks:Add("MenuManagerBuildCustomMenus", "MenuManagerBuildCustomMenus_KineticTra
 	
 	--build menus here using AddMenuItem()
 	
+	MenuCallbackHandler.callback_kitr_focus_global_buffs = function(self,focus)
+		local all_buffs = {}
+		for k,v in pairs(KineticTrackerCore._buff_tweakdata) do 
+			if not v.disabled and KineticTrackerCore.buff_settings[k] and KineticTrackerCore.buff_settings[k].enabled then
+				table.insert(all_buffs,k)
+			end
+		end
+		
+		local buff_id = table.random(all_buffs)
+		
+		KineticTrackerCore:callback_on_buffmenu_focus_changed(buff_id,self,focus)
+	end
+	
 	local function create_menu(index,data)
 		if not data.disabled then 
 			local menu_name = data.id

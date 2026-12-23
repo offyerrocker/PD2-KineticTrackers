@@ -248,7 +248,7 @@ KineticTrackerCore.menu_data = {
 			parent = "menu_kitr_main",
 			area_bg = "none",
 			back_callback_name = nil,
-			focus_changed_callback_name = nil,
+			focus_changed_callback_name = "callback_kitr_focus_global_buffs",
 			menu_position = nil,
 			subposition = nil
 		},
@@ -1882,7 +1882,9 @@ function KineticTrackerCore:callback_on_buffmenu_focus_changed(buff_id,menucallb
 				self._preview_event_handler:SetPanel(buff_preview_panel)
 				self._preview_event_handler:RecreateBuffGuis()
 				self:AddUpdater("previeweventhandler_upd",callback(self._preview_event_handler,self._preview_event_handler,"Update"),false,false,true)
-				self:CreateBuffPreview(buff_id)
+				if buff_id then
+					self:CreateBuffPreview(buff_id)
+				end
 			else
 				self:Log("Could not create buff preview - BuffManager is not instantiated!",{color=Color.red})
 			end
