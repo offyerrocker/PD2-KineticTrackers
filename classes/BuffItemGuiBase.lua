@@ -137,7 +137,7 @@ function BuffItemGui:recreate_panel(id,params,parent_panel)
 		texture = style.cooldown_texture,
 		texture_rect = style.cooldown_rect,
 		render_template = "VertexColorTexturedRadial",
-		color = Color(1,1,1),
+		color = Color(0,1,1),
 		alpha = 1,
 		visible = params.cooldown,
 		layer = 2

@@ -1819,6 +1819,31 @@ local data = {
 				}
 			}
 		},
+		histamine = { --histamine (current health on damage stacks/current duration); should show num stacks
+			menu_source = "spec_grinder",
+			sources = nil,
+			show_timer = true,
+			show_value = true,
+			text_id = "menu_deck11_1",
+			icon_data = {
+				source = "perk",
+				tree = 11,
+				card = 1
+			},
+			is_persistent = true,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 3,
+					step = 1
+				}
+			}
+		}
 	},
 	
 	
@@ -2588,6 +2613,115 @@ function BuffHandlerBasicCloseCombat:get_value_display_string(value)
 		return string.format("%i%%",(1-value) * 100)
 	end
 end
+
+
+
+local BuffHandlerHistamine = new_handler("histamine")
+function BuffHandlerHistamine:init(...)
+	BuffHandlerHistamine.super.init(self,...)
+	self._user_data.stacking_cooldown = tweak_data.upgrades.damage_to_hot_data.stacking_cooldown
+end
+function BuffHandlerHistamine:recreate_gui(gui_index,...)
+	-- update icon to highest applicable card
+	local gui_item = BuffHandlerHistamine.super.recreate_gui(self,gui_index,...)
+	if gui_item then
+		local stm = managers.skilltree
+		local spec_index = Application:digest_value(stm._global.specializations.current_specialization, false)
+		if spec_index == 11 then -- grinder
+			local current_tier = stm:current_specialization_tier()
+			local tier
+			
+			if current_tier >= 9 then
+				tier = 9
+			elseif current_tier >= 7 then
+				tier = 7
+			elseif current_tier >= 5 then
+				tier = 5
+			elseif current_tier >= 3 then
+				tier = 3
+			else
+				tier = 1
+			end
+			
+			local texture,rect,name_id = self.get_specialization_icon_data_by_tier(spec_index,tier,false)
+			if texture then
+				gui_item:set_icon_texture(texture,rect)
+			end
+			if name_id then
+				gui_item:set_name_text(managers.localization:text(name_id))
+			end
+		end
+		if alive(gui_item._cooldown_texture) then
+			gui_item._cooldown_texture:show()
+		end
+	end
+	return gui_item
+end
+
+function BuffHandlerHistamine:upd_poll_value(t,dt)
+-- stacks are updated from TimerManager:game():time(), hopefully that's the same thing
+	local pm = managers.player
+	local player = pm and pm:local_player()
+	if not alive(player) then
+		return
+	end
+	local dmg_ext = player:character_damage()
+	if not dmg_ext then 
+		return
+	end
+	
+	local hot_stacks = dmg_ext._damage_to_hot_stack
+	local num_stacks = #hot_stacks
+	local has_stacks = num_stacks > 0 
+	local visible = has_stacks or self._buff_settings.always_show_persistent
+	if has_stacks then
+		if self._buff_settings.timer_enabled then
+			local tick_time = dmg_ext._doh_data.tick_time or 1
+--			local ticks_count = 0
+			local time_rem = 0
+			for k,doh in pairs(hot_stacks) do 
+				if doh.ticks_left then 
+					time_rem = math.max(time_rem,((doh.ticks_left - 1) * tick_time) + doh.next_tick - t)
+	--					ticks_count = ticks_count + doh.ticks_left
+				end
+			end
+--			self:set_value(ticks_count)
+		
+--			local end_t = hot_stacks[num_stacks].next_tick
+--			time_rem = math.max(time_rem,0)
+			
+			local time_format_func = self._clbk_format_time
+			self:set_secondary_text(time_format_func(time_rem))
+		end
+	else
+--			self:set_value(0)
+	end
+		
+	local next_allowed_doh_t = pm._next_allowed_doh_t
+	if next_allowed_doh_t and next_allowed_doh_t > t then
+		self:set_progress((next_allowed_doh_t - t) / self._user_data.stacking_cooldown)
+	else
+		self:set_progress(0)
+	end
+	
+	if num_stacks ~= self:value() then
+		self:set_value(num_stacks)
+	
+		-- only update visibility on num stacks changed
+		if visible ~= self:visible() then
+			self:set_visible(visible)
+			return self._manager.BUFF_STATES.CHANGE
+		end
+	end
+	return self._manager.BUFF_STATES.RESUME
+end
+
+function BuffHandlerHistamine:get_value_display_string(value)
+	if value then
+		return string.format("x%i",value)
+	end
+end
+
 
 
 return data
