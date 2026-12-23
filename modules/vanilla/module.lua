@@ -822,7 +822,6 @@ local data = {
 --------------------------------------------------------------------------------------------------------------------------------------------------------------
 -- ghost
 		sixth_sense = { --sixth sense basic (mark nearby enemies)
-		--not implemented; requires hooking to playerstandard:_update_omniscience()
 			menu_source = "st_ghost",
 			sources = nil,
 			show_timer = true,
@@ -849,7 +848,7 @@ local data = {
 			}
 		},
 		second_chances = { --nimble basic (camera loop)
-			disabled = true, --not implemented
+			disabled = true, --not implemented; probably requires hooking to SecurityCamera base
 			menu_source = "st_ghost",
 			sources = nil,
 			show_timer = true,
@@ -1129,7 +1128,6 @@ local data = {
 			}
 		},
 		messiah = { --messiah: kill an enemy to self-revive
-			disabled = true, --not implemented; requires hooking to playermanager to get var ._messiah_charges
 			menu_source = "st_fugitive",
 			sources = nil,
 			show_timer = false,
@@ -1140,11 +1138,12 @@ local data = {
 				skill_id = "messiah",
 				tree = 5
 			},
+			is_persistent = true,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = true
+				enabled = false
 			}
 		},
 		bloodthirst_basic = { --bloodthirst basic: stacking melee damage bonus per kill
@@ -2069,8 +2068,14 @@ function BuffHandlerHebiIrezumi:get_value_display_string(value)
 	end
 end
 
-
-
+--[[ messiah; doesn't need the value display format since i have the value display disabled
+local BuffHandlerMessiah = new_handler("messiah")
+function BuffHandlerMessiah:get_value_display_string(value)
+	if value then
+		return string.format("x%i",value)
+	end
+end
+--]]
 
 local BuffHandlerSixthSense = new_handler("sixth_sense")
 function BuffHandlerSixthSense:init(...)

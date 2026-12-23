@@ -49,7 +49,10 @@ TODO
 
 
 - need to test going back to stealth (alesso) adds omniscience buff again
-
+	- also needs custom buff options so that i can replace the "persistent" flag; shouldn't *always* be added on spawn since groupaistate hook manages that
+- messiah needs custom options
+	- flash on ready to proc
+	- maybe it's fine? if not always show, then track charges but don't show unless ready to proc
 
 -- modules:
 	- needs resto mod support

@@ -895,26 +895,27 @@ end
 function BuffManager:on_messiah_recharge_event(pm)
 	local count = pm._messiah_charges
 	if count > 0 then 
-		self:AddBuff("messiah_charge",{value = count})
+		self:AddBuff("messiah",{value = count})
 	else
-		self:RemoveBuff("messiah_charge")
+		self:RemoveBuff("messiah")
 	end
 end
 
 -- should be posthooked to the coroutine
 function BuffManager:on_messiah_event(pm)
-	if pm._messiah_charges > 0 and pm._current_state == "bleed_out" and not pm._coroutine_mgr:is_running("get_up_messiah") then
-		self:AddBuff("messiah_ready",{value=true})
-	end
+-- todo flash the existing buff
+--	if pm._messiah_charges > 0 and pm._current_state == "bleed_out" and not pm._coroutine_mgr:is_running("get_up_messiah") then
+--		self:AddBuff("messiah_ready",{value=true})
+--	end
 end
 
 function BuffManager:on_use_messiah_charge(pm)
-	self:RemoveBuff("messiah_ready")
+	--self:RemoveBuff("messiah_ready")
 	local count = pm._messiah_charges
 	if count > 0 then 
-		self:AddBuff("messiah_charge",{value = count})
+		self:AddBuff("messiah",{value = count})
 	else
-		self:RemoveBuff("messiah_charge")
+		self:RemoveBuff("messiah")
 	end
 end
 
@@ -1024,6 +1025,9 @@ function BuffManager:on_player_spawn(base,unit)
 	end
 	if managers.player and managers.player:has_category_upgrade("player","interacting_damage_multiplier") then
 		self:AddBuff("die_hard",{value=managers.player:upgrade_value("player","interacting_damage_multiplier")})
+	end
+	if managers.groupai and not managers.groupai:state():whisper_mode() then
+		self:RemoveBuff("sixth_sense")
 	end
 end
 function BuffManager:on_player_despawn(base,unit)
