@@ -1402,6 +1402,7 @@ function KineticTrackerCore:CreateHUD()
 	local resizer_w = 64
 	local resizer_h = 64
 	
+	
 	self._panel = self._ws:panel():panel({
 		name = "kt_panel_master",
 		x = x,
@@ -1970,6 +1971,9 @@ end
 function KineticTrackerCore:RealignHUD()
 	if self._event_handler then
 		self._event_handler:SortBuffs()
+	end
+	if self._preview_event_handler then
+		self._preview_event_handler:SortBuffs()
 	end
 end
 
