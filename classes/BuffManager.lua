@@ -1000,19 +1000,19 @@ function BuffManager:chk_health_ratio(dmg_ext)
 	
 	if pm:has_category_upgrade("player","melee_damage_health_ratio_multiplier") then
 		local value = pm:get_damage_health_ratio(health_ratio,"melee")
-		self:AddBuff("berserker_basic",{value=value * pm:upgrade_value("player", "melee_damage_health_ratio_multiplier", 0)})
+		self:SetBuff("berserker_basic",{value=value * pm:upgrade_value("player", "melee_damage_health_ratio_multiplier", 0)})
 	end
 	if pm:has_category_upgrade("player","damage_health_ratio_multiplier") then
 		local value = pm:get_damage_health_ratio(health_ratio,"damage")
-		self:AddBuff("berserker_aced",{value=value * pm:upgrade_value("player", "damage_health_ratio_multiplier", 0)})
+		self:SetBuff("berserker_aced",{value=value * pm:upgrade_value("player", "damage_health_ratio_multiplier", 0)})
 	end
 	if pm:has_category_upgrade("player","armor_regen_damage_health_ratio_multiplier") then
 		local value = pm:get_damage_health_ratio(health_ratio,"armor_regen")
-		self:AddBuff("koi_irezumi",{value=value * pm:upgrade_value("player", "armor_regen_damage_health_ratio_multiplier", 0)})
+		self:SetBuff("koi_irezumi",{value=value * pm:upgrade_value("player", "armor_regen_damage_health_ratio_multiplier", 0)})
 	end
 	if pm:has_category_upgrade("player","movement_speed_damage_health_ratio_multiplier") then
 		local value = pm:get_damage_health_ratio(health_ratio,"movement_speed")
-		self:AddBuff("hebi_irezumi",{value=value * pm:upgrade_value("player", "movement_speed_damage_health_ratio_multiplier", 0)})
+		self:SetBuff("hebi_irezumi",{value=value * pm:upgrade_value("player", "movement_speed_damage_health_ratio_multiplier", 0)})
 	end
 end
 

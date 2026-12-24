@@ -780,6 +780,12 @@ local data = {
 				skill_id = "scavenging",
 				tree = 2
 			},
+			autoadd_req = {
+				upgrade = {
+					category = "player",
+					upgrade = "double_drop"
+				}
+			},
 			is_persistent = true,
 			is_aced = true,
 			is_basic = false,
@@ -817,8 +823,7 @@ local data = {
 				}
 			}
 		},
-		fully_loaded = { --fully loaded aced (escalating throwable restore chance from ammo boxes)
-			disabled = true, --not implemented; requires guessing FullyLoaded coroutine
+		fully_loaded = { --fully loaded aced (escalating throwable restore chance from ammo boxes); requires guessing FullyLoaded coroutine
 			menu_source = "st_enforcer",
 			sources = nil,
 			show_timer = false,
@@ -829,17 +834,20 @@ local data = {
 				skill_id = "bandoliers",
 				tree = 2
 			},
---			get_display_string = function(buff,value)
---				return string.format("%0.2f%%",value)
---			end,
+			autoadd_req = {
+				upgrade = {
+					category = "player",
+					upgrade = "regain_throwable_from_ammo"
+				}
+			},
 			is_persistent = true,
 			is_aced = true,
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
-				value_threshold_upper = {
 				always_show_persistent = true,
+				value_threshold_upper = {
 					default_value = 1,
 					min = 0.05,
 					max = 1,
@@ -1307,6 +1315,12 @@ local data = {
 				skill_id = "wolverine",
 				tree = 5
 			},
+			autoadd_req = {
+				upgrade = {
+					category = "player",
+					upgrade = "melee_damage_health_ratio_multiplier"
+				}
+			},
 			is_persistent = false, -- i should be able to pull off using OnPlayerDamage message event
 			is_aced = false,
 			is_basic = true,
@@ -1332,6 +1346,12 @@ local data = {
 				source = "skill",
 				skill_id = "wolverine",
 				tree = 5
+			},
+			autoadd_req = {
+				upgrade = {
+					category = "player",
+					upgrade = "damage_health_ratio_multiplier"
+				}
 			},
 			is_aced = true,
 			is_basic = false,
@@ -1542,7 +1562,7 @@ local data = {
 --infiltrator
 		basic_close_combat = { --basic close combat/advanced close combat/expert close combat (damage resist when within medium range of enemy)
 			-- (also used for crew chief 3, infiltrator 3/5/7)
-			menu_source = "spec_sociopath",
+			menu_source = "spec_infiltrator",
 			sources = {
 				temporary_upgrade = {
 					temporary = {
@@ -1566,10 +1586,16 @@ local data = {
 			}
 		},
 		life_leech = { --life drain (melee hit restores health cooldown)
-			disabled = false, --not implemented
+			menu_source = "spec_infiltrator",
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"melee_life_leech"
+					}
+				}
+			},
 			show_timer = true,
 			show_value = false,
-			source = "perk",
 			text_id = "menu_deck8_9",
 			icon_data = {
 				source = "perk",
@@ -1845,6 +1871,12 @@ local data = {
 				tree = 12,
 				card = 1
 			},
+			autoadd_req = {
+				upgrade = {
+					category = "player",
+					upgrade = "armor_regen_damage_health_ratio_multiplier"
+				}
+			},
 			is_persistent = true, -- not strictly needed since this fires from its own event, not polling, but i want the "always show" menu option to be populated for this buff
 			is_aced = false,
 			is_basic = false,
@@ -1870,6 +1902,12 @@ local data = {
 				source = "perk",
 				tree = 12,
 				card = 3
+			},
+			autoadd_req = {
+				upgrade = {
+					category = "player",
+					upgrade = "movement_speed_damage_health_ratio_multiplier"
+				}
 			},
 			is_persistent = true,
 			is_aced = false,
@@ -1917,6 +1955,12 @@ local data = {
 				source = "perk",
 				tree = 13,
 				card = 9
+			},
+			autoadd_req = {
+				upgrade = {
+					category = "player",
+					upgrade = "kill_change_regenerate_speed"
+				}
 			},
 			is_persistent = true,
 			is_aced = false,
@@ -2324,6 +2368,59 @@ local BuffHandlerUnderdog = new_handler("underdog")
 function BuffHandlerUnderdog:get_value_display_string(value)
 	if value then
 		return string.format("%i%%",math.ceil((1 - value) * 100))
+	end
+end
+
+local BuffHandlerFullyLoaded = new_handler("fully_loaded")
+function BuffHandlerFullyLoaded:init(...)
+	BuffHandlerFullyLoaded.super.init(self,...)
+	
+	local pm = managers.player
+	self._user_data.upgrade_data = pm and pm:upgrade_value("player", "regain_throwable_from_ammo", nil)
+	
+	pm:register_message(Message.OnAmmoPickup, "kt_fullyloaded_listener", function(unit)
+		if pm._coroutine_mgr:is_running("regain_throwable_from_ammo") then
+			-- a 1-frame delay to this would probably work, to guarantee it runs after the original message registered by the vannilla coroutine
+			-- then i wouldn't need the upd poll function
+			self:set_value(self:value() + self._user_data.upgrade_data.chance_inc)
+		else
+			self:set_value(self._user_data.upgrade_data.chance)
+		end
+	end)
+end
+function BuffHandlerFullyLoaded:upd_poll_value(...)
+	-- check coroutine running; if not, then it probably just proc'd
+	local visible = true
+	if managers.player then
+		if managers.player:got_max_grenades() then
+			visible = self._buff_settings.always_show_persistent
+		elseif not managers.player._coroutine_mgr:is_running("regain_throwable_from_ammo") then
+			local value = self._user_data.upgrade_data.chance
+			if value and self:value() ~= value then
+				self:set_value(value)
+			end
+		end
+	else
+		visible = false
+	end
+	
+	if visible ~= self:visible() then
+		self:set_visible(visible)
+		return self._manager.BUFF_STATES.CHANGE
+	end
+	
+	return self._manager.BUFF_STATES.RESUME
+end
+function BuffHandlerFullyLoaded:pre_destroy(...)
+	BuffHandlerFullyLoaded.super.pre_destroy(self,...)
+	local pm = managers.player
+	if pm then
+		pm:unregister_message(Message.OnAmmoPickup, "kt_fullyloaded_listener")
+	end
+end
+function BuffHandlerFullyLoaded:get_value_display_string(value)
+	if value then
+		return string.format("%i%%",math.ceil(value * 100))
 	end
 end
 
