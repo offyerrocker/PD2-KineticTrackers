@@ -85,6 +85,38 @@ NOTES
 
 
 
+alignment snippets:
+2:
+	local max_per_row = math.max(1,math.floor(panel_w / w))
+	
+	local j = i-1
+	local num_this_row
+	if math.max(1,math.floor(j/max_per_row)) == math.max(1,math.floor((total-1)/max_per_row)) then -- in last row
+		num_this_row = total % (max_per_row + 1)
+	else
+		num_this_row = math.ceil(i / max_per_row) * (max_per_row + 1)
+	end
+	
+	local row_index = 1+((j-1) % num_this_row)
+	local row_w = num_this_row * w
+	
+	local x_left = (panel_w - row_w) / 2
+	
+	
+	
+	--local k = j % (num_per_row + 1)
+	--local hor_index = (num_per_row/2) - j
+	
+	--local odd = hor_index % 2 ~= 0
+	local x = x_left + (w * row_index)
+	
+	--local x = hor_index * w
+	--local x = panel_w/2 - (w * (j-(num_per_row/2)))
+	local y = math.floor(j / max_per_row) * h
+	return x,y
+
+
+
 REWRITE COUNT OF SHAME: 6
 THIS WORKPLACE HAS BEEN REWRITE-FREE FOR [0] DAYS
 --]]
