@@ -1389,6 +1389,9 @@ end
 --*********************    HUD/Workspace    *********************--
 -------------------------------------------------------------
 function KineticTrackerCore:CreateHUD()
+	if not managers.gui_data then return end
+	if alive(self._panel) then return end
+	
 	self._ws = self._ws or managers.gui_data:create_fullscreen_workspace()
 	self._ws:panel():set_layer(1000) -- draw on top of basically everything
 	
