@@ -2,6 +2,11 @@
 
 --[[
 TODO
+
+
+- compact mode
+	- hide name text and stack display, resize to be much smaller
+
 - let the gui base handle buff display name determination, since it's a style thing technically?
 - changing a setting doesn't actually seem to apply changes to extant buffs (tested with unseen strike and "show value" toggle)
 
@@ -15,9 +20,6 @@ TODO
 - max value ("full" color threshold) is redundant in most cases, should be replaced with per-buff basis
 	- like, most of these buffs have a hard defined max value in tweakdata (desperado), or only one possible value (inspire basic)
 	- in cases where it *could* be slightly useful, like dodge chance, it would really vary by your loadout
-
-- "persistent" flag in bufftweakdata
-	- separate into "give at spawn" and "always show", disconnect the latter from persistent flag in menu generation
 - custom menu options
 	- eg. for buffs that should logically be grouped together, eg. "disable x buff when y buff is active"
 	- or an option to show stacks vs value, eg. desperado where the user may prefer to see stacks vs raw acc. mul (which is a little counterintuitive to think about)
@@ -1165,10 +1167,7 @@ function KineticTrackerCore:GenerateBuffSettings(buff_tweakdata,module_id)
 			local buff_setting = {module_id = module_id}
 			
 			set_default_value(buff_setting,buff_data,"enabled")
-			
-			if buff_data.is_persistent then
-				buff_setting.always_show_persistent = buff_data.menu_options.always_show_persistent or false -- default false
-			end
+			set_default_value(buff_setting,buff_data,"always_show_persistent")
 			
 			if buff_data.show_value then 
 				if buff_data.menu_options.value_enabled ~= nil then

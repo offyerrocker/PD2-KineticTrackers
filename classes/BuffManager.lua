@@ -1075,27 +1075,33 @@ function BuffManager:on_player_set_health(dmg_ext,health)
 end
 
 function BuffManager:on_player_spawn(base,unit)
+	local whisper_mode = managers.groupai and managers.groupai:state():whisper_mode()
+	
 	for buff_id,buff_data in pairs(self._tweakdata) do 
 		if buff_data.is_persistent and not buff_data.disabled then
-			self:AddBuff(buff_id,{value=0})
+			local add = false
+			local value = 0
+			local autoadd_data = buff_data.autoadd_req 
+			if autoadd_data then
+				local upgrade_data = autoadd_data.upgrade
+				if upgrade_data then
+					add = managers.player:has_category_upgrade(upgrade_data.category,upgrade_data.upgrade)
+					if upgrade_data.should_set_value then
+						value = managers.player:upgrade_value(upgrade_data.category,upgrade_data.upgrade,value)
+					end
+				end
+				if autoadd_data.whisper_mode ~= nil then
+					if autoadd_data.whisper_mode == whisper_mode then
+						add = true
+					end
+				end
+			else
+				add = true
+			end
+			if add then
+				self:AddBuff(buff_id,{value=value})
+			end
 		end
-	end
-	if managers.player then 
-		if managers.player:has_category_upgrade("player","interacting_damage_multiplier") then
-			self:AddBuff("die_hard",{value=managers.player:upgrade_value("player","interacting_damage_multiplier")})
-		end
-		if not managers.player:has_category_upgrade("player", "damage_to_hot") then
-			self:RemoveBuff("histamine")
-		end
-		if not managers.player:has_category_upgrade("player", "armor_grinding") then
-			self:RemoveBuff("blitzkrieg_bop")
-		end
-		if not managers.player:has_category_upgrade("player", "damage_to_armor") then
-			self:RemoveBuff("lust_for_life")
-		end
-	end
-	if managers.groupai and not managers.groupai:state():whisper_mode() then
-		self:RemoveBuff("sixth_sense")
 	end
 end
 function BuffManager:on_player_despawn(base,unit)

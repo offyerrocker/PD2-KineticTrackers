@@ -77,6 +77,8 @@ local data = {
 			menu_options = {
 				enabled = true,
 				value_threshold_upper = {
+					enabled = false,
+					always_show_persistent = false,
 					min = 0,
 					max = 100,
 					step = 0.1
@@ -126,7 +128,8 @@ local data = {
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = true,
+				enabled = false,
+				always_show_persistent = false,
 				value_threshold_upper = {
 					default_value = 1,
 					min = 0,
@@ -159,6 +162,8 @@ local data = {
 			menu_options = {
 				enabled = true,
 				value_threshold_upper = {
+					enabled = false,
+					always_show_persistent = false,
 					default_value = 1,
 					min = 0,
 					max = 1,
@@ -182,7 +187,8 @@ local data = {
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = true
+				enabled = false,
+				always_show_persistent = false
 			}
 		},
 		health_regen = { --general fixed health regen (heal % of max health)
@@ -202,7 +208,8 @@ local data = {
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = true
+				enabled = false,
+				always_show_persistent = false
 			}
 		},
 		ecm_jammer = { --(ecm jammer timer)
@@ -285,12 +292,20 @@ local data = {
 				source = "hud_icon",
 				skill_id = "csb_throwables"
 			},
-			is_persistent = false,
+			autoadd_req = {
+				should_set_value = true,
+				upgrade = {
+					category = "team",
+					upgrade = "crew_throwable_regen"
+				}
+			},
+			is_persistent = true, -- technically not necessary since it's added on kill but whatevs
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = true
+				enabled = true,
+				always_show_persistent = true
 			}
 		},
 		
@@ -475,6 +490,7 @@ local data = {
 		},
 		forced_friendship = { --forced friendship aced (nearby civs give damage absorption)
 			--not implemented;  GroupAIStateBase:sync_hostage_headcount(nr_hostages)
+			disabled = true,
 			menu_source = "st_mastermind",
 			sources = nil,
 			show_timer = false,
@@ -491,6 +507,7 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = false, -- disabled by default because honestly it's just not a very useful buff
+				always_show_persistent = false,
 				value_threshold_upper = {
 					default_value = 4,
 					min = 0,
@@ -712,7 +729,14 @@ local data = {
 				skill_id = "show_of_force",
 				tree = 2
 			},
-			is_persistent = false, -- manually add this one, bc i don't want the "always show" option available
+			autoadd_req = {
+				should_set_value = true,
+				upgrade = {
+					category = "player",
+					upgrade = "interacting_damage_multiplier"
+				}
+			},
+			is_persistent = true,
 			is_aced = false,
 			is_basic = true,
 			is_cooldown = false,
@@ -815,6 +839,7 @@ local data = {
 			menu_options = {
 				enabled = true,
 				value_threshold_upper = {
+				always_show_persistent = true,
 					default_value = 1,
 					min = 0.05,
 					max = 1,
@@ -872,12 +897,16 @@ local data = {
 				skill_id = "chameleon",
 				tree = 4
 			},
+			autoadd_req = {
+				whisper_mode = true
+			},
 			is_persistent = true,
 			is_aced = false,
 			is_basic = true,
 			is_cooldown = true,
 			menu_options = {
 				enabled = true,
+				always_show_persistent = false,
 				timer_flashing_mode = 3,
 				timer_flashing_threshold = {
 					default_value = 3.5,
@@ -1183,7 +1212,8 @@ local data = {
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
-				enabled = false
+				enabled = false,
+				always_show_persistent = false
 			}
 		},
 		bloodthirst_basic = { --bloodthirst basic: stacking melee damage bonus per kill
@@ -1283,6 +1313,7 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
+				always_show_persistent = true,
 				value_threshold_upper = {
 					default_value = 2.5,
 					min = 0,
@@ -1337,6 +1368,7 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = false,
+				always_show_persistent = true,
 				value_threshold_upper = {
 					default_value = 4,
 					min = 0,
@@ -1768,6 +1800,7 @@ local data = {
 				}
 			}
 		},
+-- grinder
 		histamine = { --histamine (current health on damage stacks/current duration); should show num stacks
 			menu_source = "spec_grinder",
 			sources = nil,
@@ -1779,12 +1812,19 @@ local data = {
 				tree = 11,
 				card = 1
 			},
+			autoadd_req = {
+				upgrade = {
+					category = "player",
+					upgrade = "damage_to_hot"
+				}
+			},
 			is_persistent = true,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
+				always_show_persistent = true,
 				timer_flashing_threshold = {
 					default_value = 3,
 					min = 0,
@@ -1811,6 +1851,7 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
+				always_show_persistent = true,
 				value_threshold_upper = {
 					default_value = 0.6,
 					min = 0,
@@ -1836,6 +1877,7 @@ local data = {
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
+				always_show_persistent = true,
 				value_threshold_upper = {
 					default_value = 0.2,
 					min = 0,
@@ -1896,12 +1938,19 @@ local data = {
 				tree = 14,
 				card = 1
 			},
+			autoadd_req = {
+				upgrade = {
+					category = "player",
+					upgrade = "armor_grinding"
+				}
+			},
 			is_persistent = true,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
+				always_show_persistent = false,
 				timer_flashing_mode = 3,
 				timer_flashing_threshold = {
 					default_value = 3,
@@ -1923,12 +1972,19 @@ local data = {
 				tree = 15,
 				card = 1
 			},
+			autoadd_req = {
+				upgrade = {
+					category = "player",
+					upgrade = "armor_grinding"
+				}
+			},
 			is_persistent = true,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
 			menu_options = {
 				enabled = true,
+				always_show_persistent = true,
 				timer_enabled = false, -- default off since it shows the progress bar instead
 				timer_flashing_mode = 3,
 				timer_flashing_threshold = {
@@ -1949,6 +2005,12 @@ local data = {
 				source = "perk",
 				tree = 15,
 				card = 9
+			},
+			autoadd_req = {
+				upgrade = {
+					category = "player",
+					upgrade = "damage_to_armor"
+				}
 			},
 			is_persistent = true,
 			is_aced = false,
