@@ -1040,9 +1040,15 @@ Hooks:Add("MenuManagerBuildCustomMenus", "MenuManagerBuildCustomMenus_KineticTra
 	
 	--build menus here using AddMenuItem()
 	
+	-- janky but it works to create the hud
+	MenuCallbackHandler.callback_kitr_focus_buffs = function(self,focus)
+		if focus then
+			KineticTrackerCore:CreateHUD()
+		end
+	end
 	MenuCallbackHandler.callback_kitr_focus_global_buffs = function(self,focus)
 		if focus then
---			KineticTrackerCore:CreateHUD()
+			KineticTrackerCore:CreateHUD()
 		end
 		KineticTrackerCore:CreateRandomBuffPreview()
 		KineticTrackerCore:callback_on_buffmenu_focus_changed(nil,self,focus)
