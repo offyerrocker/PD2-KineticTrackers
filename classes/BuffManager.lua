@@ -342,6 +342,7 @@ function BuffManager:Update(t,dt)
 	end
 end
 
+-- only top left alignment is implemented
 function BuffManager:get_align_callbacks(index)
 	index = index or 1
 	
