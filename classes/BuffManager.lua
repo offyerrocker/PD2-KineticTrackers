@@ -445,7 +445,14 @@ function BuffManager:get_align_callbacks(index)
 	error("Unknown alignment index:" .. tostring(index))
 end
 
-
+function BuffManager:SetPreviewAreaVisible(state)
+	for _,buff in pairs(self._buffs) do 
+		local gui_item = buff:gui_item()
+		if gui_item then
+			gui_item:set_preview_area_visible(state)
+		end
+	end
+end
 
 
 

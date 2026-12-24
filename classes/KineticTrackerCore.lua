@@ -9,16 +9,15 @@ TODO
 	- store default buff settings after generation?
 	- this would also make it easier to implement ResetBuffSettings(module_id)
 
-- how to handle text realignment when a buff with no initial value or timer suddenly gets one?
-	- would it be disruptive to move the value over?
-	- or should it just start with space for a timer (can check for whether it should have a timer in buff tweakdata + buff settings)
-
+- apply text realignment when a buff with no initial value or timer suddenly gets one
+	- turns out i thought of that already, i just didn't implement it right
+	
 - max value ("full" color threshold) is redundant in most cases, should be replaced with per-buff basis
 	- like, most of these buffs have a hard defined max value in tweakdata (desperado), or only one possible value (inspire basic)
 	- in cases where it *could* be slightly useful, like dodge chance, it would really vary by your loadout
 
 - "persistent" flag in bufftweakdata
-- draw X over icon for cooldown type buffs
+	- separate into "give at spawn" and "always show", disconnect the latter from persistent flag in menu generation
 - custom menu options
 	- eg. for buffs that should logically be grouped together, eg. "disable x buff when y buff is active"
 	- or an option to show stacks vs value, eg. desperado where the user may prefer to see stacks vs raw acc. mul (which is a little counterintuitive to think about)
@@ -27,11 +26,6 @@ TODO
 	- damage absorption:
 		- raw hysteria stacks
 		- option to show only own absorption
-	- forced friendship hostage count
-	- partners in crime
-	- stockholm_syndrome
-	- stable_shot
-	- rifleman
 	- dire need
 		- can trigger without timer, needs to be able to remove timer if it procs again
 	- unseen strike "cooldown" (countdown timer after hit, before crit boost)
@@ -1788,14 +1782,15 @@ end
 
 
 
-
 function KineticTrackerCore:CreatePreviewPanel()
 	if not (self._preview_panel and alive(self._preview_panel)) then
-		local ws = managers.menu_component and managers.menu_component._fullscreen_ws
-		if ws then
-			self._preview_panel = ws:panel():panel({
+		local parent_panel = self._ws and self._ws:panel()
+		if alive(parent_panel) then
+			self._preview_panel = parent_panel:panel({
 				name = "preview_panel",
-				layer = 1000
+				layer = 1000,
+				valign = "grow",
+				halign = "grow"
 			})
 			local preview_text = self._preview_panel:text({
 				name = "preview_text",
@@ -1808,7 +1803,7 @@ function KineticTrackerCore:CreatePreviewPanel()
 				halign = "grow",
 				color = Color.white,
 				blend_mode = "normal",
-				x = 550,
+				x = self._preview_panel:w()/2,
 				y = 24,
 				alpha = 1,
 				layer = 2
@@ -1827,8 +1822,10 @@ function KineticTrackerCore:CreatePreviewPanel()
 				name = "preview_bg",
 				color = Color.black,
 				alpha = 0.66,
-				w = 0,
-				h = 0
+				valign = "grow",
+				halign = "grow",
+				w = 1,
+				h = 1
 			})
 			local x,y,w,h = preview_text:text_rect()
 			local wmargin = 6
@@ -1840,8 +1837,8 @@ function KineticTrackerCore:CreatePreviewPanel()
 				name = "blur_bg",
 				color = Color.white,
 				layer = 0,
-				w = self._preview_panel:w(),
-				h = self._preview_panel:h(),
+--				w = self._preview_panel:w(),
+--				h = self._preview_panel:h(),
 				valign = "grow",
 				halign = "grow",
 				texture = "guis/textures/test_blur_df",
@@ -1977,7 +1974,10 @@ end
 --********************* Customization Dialog Box *********************--
 -------------------------------------------------------------
 function KineticTrackerCore:CreateCustomizeDialog()
-	if alive(self._panel) then
+	if not alive(self._panel) then
+		self:CreateHUD()
+	end
+	if alive(self._panel) and not self._window_instance then
 		local dialog_data = {
 			parent = self,
 			id = "KineticTrackersCustomize",
@@ -2008,11 +2008,29 @@ end
 function KineticTrackerCore:ShowCustomizeDialog()
 	if self._window_instance then
 		managers.system_menu:_show_instance(self._window_instance,true)
+		if alive(self._preview_panel) then
+			self._preview_panel:child("blur_bg"):show()
+		end
+		if self._preview_event_handler then
+			self._preview_event_handler:SetPreviewAreaVisible(true)
+		end
+		if self._event_handler then
+			self._event_handler:SetPreviewAreaVisible(true)
+		end
 	end
 end
 function KineticTrackerCore:HideCustomizeDialog()
 	if self._window_instance then
 		self._window_instance:hide()
+		if alive(self._preview_panel) then
+			self._preview_panel:child("blur_bg"):hide()
+		end
+		if self._preview_event_handler then
+			self._preview_event_handler:SetPreviewAreaVisible(false)
+		end
+		if self._event_handler then
+			self._event_handler:SetPreviewAreaVisible(false)
+		end
 	end
 end
 function KineticTrackerCore:ToggleCustomizeDialog()

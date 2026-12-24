@@ -79,12 +79,6 @@ function BuffItemGui:recreate_panel(id,params,parent_panel)
 	})
 	self._panel = panel
 	
-	local debug_rect = panel:rect({
-		name = "debug",
-		layer = -100,
-		alpha = 0.2,
-		color = Color(math.random(),math.random(),1)
-	})
 	local icon_frame = panel:panel({
 		name = "icon_frame",
 		w = style.icon_max_width,
@@ -278,6 +272,27 @@ function BuffItemGui:set_secondary_text_color(color)
 	self._secondary_label:set_color(color)
 end
 
+function BuffItemGui:set_preview_area_visible(state)
+	-- actually create/delete the debug objects instead of hiding/showing them
+	-- since they won't be visible 99% of the time,
+	-- so no need to take up memory saving them
+	local debug_area = alive(self._panel) and self._panel:child("debug_area")
+	if state then
+		if not alive(debug_area) then
+			local debug_area = self._panel:rect({
+				name = "debug_area",
+				layer = -100,
+				alpha = 0.2,
+				color = Color(math.random(),math.random(),1)
+			})
+		end
+	else
+		if alive(debug_area) then
+			self._panel:remove(debug_area)
+		end
+	end
+	
+end
 
 function BuffItemGui:animate_move(x,y)
 	--self:animate(self._panel,"panel_fadein",self._animate_fade,0,1,0.15)
