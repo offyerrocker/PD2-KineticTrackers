@@ -250,7 +250,7 @@ KineticTrackerCore.menu_data = {
 			parent = "blt_options",
 			area_bg = nil,
 			back_callback_name = nil,
-			focus_changed_callback_name = nil,
+			focus_changed_callback_name = "callback_kitr_focus_main",
 			menu_position = nil,
 			subposition = nil
 		},
@@ -285,7 +285,7 @@ KineticTrackerCore.menu_data = {
 			parent = "menu_kitr_main",
 			area_bg = nil,
 			back_callback_name = nil,
-			focus_changed_callback_name = nil,
+			focus_changed_callback_name = "callback_kitr_focus_buffs",
 			menu_position = nil,
 			subposition = nil
 		},
