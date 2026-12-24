@@ -112,7 +112,7 @@ Hooks:Add("MenuManagerSetupCustomMenus", "MenuManagerSetupCustomMenus_KineticTra
 				
 				
 			else
-				KineticTrackerCore:Log("MenuManagerSetupCustomMenus: Error: Buff has no menu source defined:",buff_name)
+				KineticTrackerCore:Print("MenuManagerSetupCustomMenus: Error: Buff has no menu source defined:",buff_name)
 			end
 		end
 	end
