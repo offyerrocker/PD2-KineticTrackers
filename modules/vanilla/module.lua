@@ -2735,10 +2735,8 @@ end
 
 local BuffHandlerHistamine = new_handler("histamine")
 function BuffHandlerHistamine:init(...)
---	self._stacks = {
---		current = 0,
---		max = 3
---	}
+--	self._stacks_max = 3
+--	self._stacks_current = 3
 	BuffHandlerHistamine.super.init(self,...)
 	self._user_data.stacking_cooldown = tweak_data.upgrades.damage_to_hot_data.stacking_cooldown
 end
@@ -2775,8 +2773,8 @@ function BuffHandlerHistamine:recreate_gui(gui_index,...)
 		if alive(gui_item._cooldown_texture) then
 			gui_item._cooldown_texture:show()
 		end
---		gui_item:set_stacks_max(3)
---		gui_item:set_stacks_visible(true)
+--		self:set_stacks_max(3)
+--		self:set_stacks_visible(true)
 	end
 	return gui_item
 end

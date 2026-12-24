@@ -54,6 +54,7 @@ function BuffItemGui:init(id,params,parent_panel)
 	self._anim_threads = {}
 	
 	self._visible = params.visible ~= false -- this is really just for caching the animation state of the gui
+	self._stacks_max = 0 -- only used to track the number of stack guis so they can be deleted
 	
 	self:recreate_panel(id,params,parent_panel)
 end
@@ -165,11 +166,11 @@ function BuffItemGui:recreate_panel(id,params,parent_panel)
 		h = style.stacks_h,
 		y = panel:h() - style.stacks_h,
 		layer = 3,
-		visible = params.stacks and true or false
+		visible = false
 	})
 	self._stacks_panel = stacks_panel
-	if params.stacks then
-		self:set_stacks_max(params.stacks.max)
+	if params.stacks_max then
+		self:set_stacks_max(params.stacks_max)
 --		self:set_stacks_current(params.stacks.current)
 	end
 	
@@ -287,44 +288,59 @@ function BuffItemGui:set_stacks_max(n,reset)
 		if reset then
 			stacks_panel:clear()
 		end
-		local stack_w_bound = stack_size + stacks_margin_hor
-		stacks_panel:set_w(stack_w_bound * n)
-		for i=1,n do 
-			local name_main = string.format("stack_%i",i)
-			local name_ghost = string.format("ghost_%i",i)
-			if not alive(stacks_panel:child(name_main)) then
-				stacks_panel:bitmap({
-					name = string.format("stack_%i",i),
-					texture = "guis/textures/circlefill",
-					texture_rect = {
-						48,48,16,16
-					},
-					x = (i - 1) * stack_w_bound,
-					y = stacks_panel:h() - stack_size,
-					w = stack_size,
-					h = stack_size,
-		--			render_template = "VertexColorTexturedRadial",
-		--			color = Color(1,1,1),
-					layer = 2
-				})
+		if self._stacks_max > n then
+			for i=n+1,self._stacks_max do 
+				local stack_ghost = stacks_panel:child(string.format("ghost_%i",i))
+				local stack_main = stacks_panel:child(string.format("stack_%i",i))
+				if alive(stack_ghost) then
+					stacks_panel:remove(stack_ghost)
+				end
+				if alive(stack_main) then
+					stacks_panel:remove(stack_main)
+				end
 			end
-			if not alive(stacks_panel:child(name_ghost)) then
-				stacks_panel:bitmap({
-					name = name_ghost,
-					texture = "guis/textures/circlefill",
-					texture_rect = {
-						48,48,16,16
-					},
-					x = (i - 1) * stack_w_bound,
-					y = stacks_panel:h() - stack_size,
-					w = stack_size,
-					h = stack_size,
-					alpha = self.STYLE.stack_ghost_alpha,
-					layer = 2
-				})
+		end
+		if n > 0 then
+			local stack_w_bound = stack_size + stacks_margin_hor
+			stacks_panel:set_w(stack_w_bound * n)
+			for i=1,n do 
+				local name_main = string.format("stack_%i",i)
+				local name_ghost = string.format("ghost_%i",i)
+				if not alive(stacks_panel:child(name_main)) then
+					stacks_panel:bitmap({
+						name = string.format("stack_%i",i),
+						texture = "guis/textures/circlefill",
+						texture_rect = {
+							48,48,16,16
+						},
+						x = (i - 1) * stack_w_bound,
+						y = stacks_panel:h() - stack_size,
+						w = stack_size,
+						h = stack_size,
+			--			render_template = "VertexColorTexturedRadial",
+			--			color = Color(1,1,1),
+						layer = 2
+					})
+				end
+				if not alive(stacks_panel:child(name_ghost)) then
+					stacks_panel:bitmap({
+						name = name_ghost,
+						texture = "guis/textures/circlefill",
+						texture_rect = {
+							48,48,16,16
+						},
+						x = (i - 1) * stack_w_bound,
+						y = stacks_panel:h() - stack_size,
+						w = stack_size,
+						h = stack_size,
+						alpha = self.STYLE.stack_ghost_alpha,
+						layer = 2
+					})
+				end
 			end
 		end
 	end
+	self._stacks_max = n
 end
 
 function BuffItemGui:set_stacks_visible(state)

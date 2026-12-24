@@ -374,6 +374,36 @@ function BuffHandlerBase:set_progress(n,...)
 	end
 end
 
+
+function BuffHandlerBase:set_stack_color(i,color,...)
+	local gui_item = self:gui_item()
+	if gui_item then
+		gui_item:set_stack_color(i,color,...)
+	end
+end
+
+function BuffHandlerBase:set_stacks_max(n,reset,...)
+	local gui_item = self:gui_item()
+	if gui_item then
+		gui_item:set_stacks_max(n,reset,...)
+	end
+end
+
+function BuffHandlerBase:set_stacks_visible(state,...)
+	local gui_item = self:gui_item()
+	if gui_item then
+		gui_item:set_stacks_visible(state,...)
+	end
+end
+
+function BuffHandlerBase:set_stack_progress(id,progress,...)
+	local gui_item = self:gui_item()
+	if gui_item then
+		gui_item:set_stack_progress(id,progress,...)
+	end
+end
+
+
 function BuffHandlerBase:set_value(value)
 	if value ~= self._value then
 		self:_set_value(value)
