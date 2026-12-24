@@ -1103,7 +1103,7 @@ Hooks:Add("MenuManagerBuildCustomMenus", "MenuManagerBuildCustomMenus_KineticTra
 	end
 	
 	for buff_name,shortname in pairs(KineticTrackerCore.menu_data.buffs_lookup) do 
-		KineticTrackerCore:Log("Building buff menu " .. tostring(buff_name) .. ", shortname " .. tostring(shortname))
+--		KineticTrackerCore:Log("Building buff menu " .. tostring(buff_name) .. ", shortname " .. tostring(shortname))
 		local data = KineticTrackerCore.menu_data.menus[shortname]
 		if data then 
 			create_menu(nil,data)
