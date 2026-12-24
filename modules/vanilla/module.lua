@@ -2735,6 +2735,10 @@ end
 
 local BuffHandlerHistamine = new_handler("histamine")
 function BuffHandlerHistamine:init(...)
+--	self._stacks = {
+--		current = 0,
+--		max = 3
+--	}
 	BuffHandlerHistamine.super.init(self,...)
 	self._user_data.stacking_cooldown = tweak_data.upgrades.damage_to_hot_data.stacking_cooldown
 end
@@ -2771,6 +2775,8 @@ function BuffHandlerHistamine:recreate_gui(gui_index,...)
 		if alive(gui_item._cooldown_texture) then
 			gui_item._cooldown_texture:show()
 		end
+--		gui_item:set_stacks_max(3)
+--		gui_item:set_stacks_visible(true)
 	end
 	return gui_item
 end
@@ -2786,33 +2792,42 @@ function BuffHandlerHistamine:upd_poll_value(t,dt)
 	if not dmg_ext then 
 		return
 	end
+	local max_stacks = managers.player:upgrade_value("player", "damage_to_hot_extra_ticks", 0)
 	
 	local hot_stacks = dmg_ext._damage_to_hot_stack
 	local num_stacks = #hot_stacks
 	local has_stacks = num_stacks > 0 
 	local visible = has_stacks or self._buff_settings.always_show_persistent
+--	local gui_item = self:gui_item()
 	if has_stacks then
 		if self._buff_settings.timer_enabled then
 			local tick_time = dmg_ext._doh_data.tick_time or 1
---			local ticks_count = 0
+			local max_stack_time = tick_time * (1+dmg_ext._doh_data.total_ticks)
 			local time_rem = 0
-			for k,doh in pairs(hot_stacks) do 
+			for i,doh in ipairs(hot_stacks) do 
 				if doh.ticks_left then 
-					time_rem = math.max(time_rem,((doh.ticks_left - 1) * tick_time) + doh.next_tick - t)
-	--					ticks_count = ticks_count + doh.ticks_left
+					local this_time_rem = ((doh.ticks_left - 1) * tick_time) + doh.next_tick - t
+					time_rem = math.max(time_rem,this_time_rem)
+					-- because the order of grinder stacks in the game internally is sorted in a way that makes them inconsistent, 
+					-- the stack visualization is not fit for this buff
+					-- (ironic, considering this buff is the reason i made that visualization)
+--					if gui_item then
+--						local n = this_time_rem/max_stack_time
+--						gui_item:set_stack_progress(i,n)
+--					end
 				end
 			end
---			self:set_value(ticks_count)
-		
---			local end_t = hot_stacks[num_stacks].next_tick
---			time_rem = math.max(time_rem,0)
 			
 			local time_format_func = self._clbk_format_time
 			self:set_secondary_text(time_format_func(time_rem))
 		end
-	else
---			self:set_value(0)
 	end
+	
+--	if gui_item then
+--		for i=num_stacks,max_stacks,1 do 
+--			gui_item:set_stack_progress(i,0)
+--		end
+--	end
 		
 	local next_allowed_doh_t = pm._next_allowed_doh_t
 	if next_allowed_doh_t and next_allowed_doh_t > t then

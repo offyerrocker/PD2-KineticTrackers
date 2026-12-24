@@ -57,6 +57,15 @@ function BuffHandlerBase:init(data)
 	self._user_data = data.user_data or {} -- any userdata that a custom handler might want to store; not used by the default handler
 	self._visible = data.visible or false
 	
+	-- visual element representing a finite, bounded number of stacks;
+	-- should NOT be used for "infinite" stacks or stacks where the maximum is large (above 5 or so)
+	if data.stacks or data.max_stacks then
+		self._stacks = {
+			current = data.stacks or 0,
+			max = data.max_stacks or data.stacks or 0
+		}
+	end
+	
 	self._buff_settings = data.buff_settings
 	self._user_settings = data.user_settings
 	self._buff_tweakdata = data.buff_tweakdata
@@ -208,6 +217,7 @@ function BuffHandlerBase:recreate_gui(gui_index)
 		primary_text = self._buff_settings.value_enabled and self._primary_text or "",
 		secondary_text = self._buff_settings.timer_enabled and self._secondary_text or "",
 		aced = is_aced,
+		stacks = self._stacks,
 		cooldown = is_cooldown,
 		primary_color = value_color,
 		secondary_color = timer_color,

@@ -23,6 +23,9 @@ BuffItemGui.STYLE = {
 	name_label_alpha = 1,
 	name_label_visible = true,
 	name_label_align_to_icon = true,
+	stacks_h = 12,
+	stacks_margin_hor = 4,
+	stack_ghost_alpha = 0.15,
 	primary_label_halign = "left",
 	primary_label_valign = "center",
 	primary_label_font = tweak_data.hud.medium_font,
@@ -156,6 +159,20 @@ function BuffItemGui:recreate_panel(id,params,parent_panel)
 	})
 	self._name_label = name_label
 	
+	local stacks_panel = panel:panel({
+		name = "stacks_panel",
+		w = 1, -- reset on set stack max
+		h = style.stacks_h,
+		y = panel:h() - style.stacks_h,
+		layer = 3,
+		visible = params.stacks and true or false
+	})
+	self._stacks_panel = stacks_panel
+	if params.stacks then
+		self:set_stacks_max(params.stacks.max)
+--		self:set_stacks_current(params.stacks.current)
+	end
+	
 	-- should be used for buff stacks/value (if any)
 	local primary_label = panel:text({
 		name = "primary_label",
@@ -253,15 +270,100 @@ function BuffItemGui:set_icon_texture(texture,texture_rect)
 	end
 end
 
+function BuffItemGui:set_stack_color(i,color)
+	if alive(self._stacks_panel) then
+		local stack = self._stacks_panel:child(string.format("stack_%i",i))
+		if alive(stack) then
+			stack:set_color(color)
+		end
+	end
+end
+
+function BuffItemGui:set_stacks_max(n,reset)
+	local stacks_panel = self._stacks_panel
+	local stack_size = self.STYLE.stacks_h
+	local stacks_margin_hor = self.STYLE.stacks_margin_hor
+	if alive(stacks_panel) then
+		if reset then
+			stacks_panel:clear()
+		end
+		local stack_w_bound = stack_size + stacks_margin_hor
+		stacks_panel:set_w(stack_w_bound * n)
+		for i=1,n do 
+			local name_main = string.format("stack_%i",i)
+			local name_ghost = string.format("ghost_%i",i)
+			if not alive(stacks_panel:child(name_main)) then
+				stacks_panel:bitmap({
+					name = string.format("stack_%i",i),
+					texture = "guis/textures/circlefill",
+					texture_rect = {
+						48,48,16,16
+					},
+					x = (i - 1) * stack_w_bound,
+					y = stacks_panel:h() - stack_size,
+					w = stack_size,
+					h = stack_size,
+		--			render_template = "VertexColorTexturedRadial",
+		--			color = Color(1,1,1),
+					layer = 2
+				})
+			end
+			if not alive(stacks_panel:child(name_ghost)) then
+				stacks_panel:bitmap({
+					name = name_ghost,
+					texture = "guis/textures/circlefill",
+					texture_rect = {
+						48,48,16,16
+					},
+					x = (i - 1) * stack_w_bound,
+					y = stacks_panel:h() - stack_size,
+					w = stack_size,
+					h = stack_size,
+					alpha = self.STYLE.stack_ghost_alpha,
+					layer = 2
+				})
+			end
+		end
+	end
+end
+
+function BuffItemGui:set_stacks_visible(state)
+	if alive(self._stacks_panel) then
+		self._stacks_panel:set_visible(state)
+	end
+end
+
+function BuffItemGui:set_stack_progress(id,progress)
+	if alive(self._stacks_panel) then
+		local stack = self._stacks_panel:child("stack_" .. tostring(id))
+		if alive(stack) then
+			if progress <= 0 then
+--				stack:hide()
+			else
+--				stack:show()
+				local i = math.floor(math.clamp(progress,0,1) * 16)
+				local texture,rect = tweak_data.hud_icons:get_icon_data("icon_circlefill" .. i)
+				if texture then
+					stack:set_image(texture,unpack(rect))
+				end
+			end
+		end
+	end
+end
+
 function BuffItemGui:align_labels()
 	local style = self.STYLE
 	local timer_max_width = style.timer_max_width
 	self._secondary_label:set_x(timer_max_width-self._panel:w()) -- timer on the left, right-aligned
 	self._icon_frame:set_x(timer_max_width + style.icon_hor_spacer) -- to the right of the timer (even if it is invisible)
-	self._name_label:set_x(self._icon_frame:right() + style.name_hor_spacer) -- to the right of the icon
+	
+	local name_left = self._icon_frame:right() + style.name_hor_spacer
+	self._name_label:set_x(name_left) -- to the right of the icon
 	
 	local x1,y1,w1,h1 = self._name_label:text_rect()
 	self._primary_label:set_x(self._name_label:x() + w1 + style.margin_medium) -- value to the right of the text
+	
+	self._stacks_panel:set_x(name_left)
 	
 end
 
