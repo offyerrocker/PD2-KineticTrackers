@@ -2085,7 +2085,41 @@ local data = {
 				show_timer = false,
 				show_value = false
 			}
-		}
+		},
+--kingpin
+		kingpin_injector = { --injector throwable duration + damage resist
+			menu_source = "spec_kingpin",
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"chico_injector"
+					}
+				}
+			},
+			show_timer = true,
+			show_value = true,
+			source = "perk",
+			text_id = "menu_deck17_1",
+			icon_data = {
+				source = "perk",
+				tree = 17,
+				card = 1
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = true,
+			menu_options = {
+				enabled = true,
+				show_value = false,
+				timer_flashing_mode = 2,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 6,
+					step = 1
+				}
+			}
+		},
 	},
 	
 	
@@ -3286,6 +3320,14 @@ function BuffHandlerProspect:is_value_at_threshold_maximum()
 		return true
 	end
 	return false
+end
+
+
+local BuffHandlerKingpinInjector = new_handler("kingpin_injector")
+function BuffHandlerKingpinInjector:get_value_display_string(value)
+	if value then
+		return string.format("x%i",math.floor(value * 100))
+	end
 end
 
 return data
