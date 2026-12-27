@@ -59,7 +59,6 @@ function BuffHandlerBase:init(data)
 	
 	-- visual element representing a finite, bounded number of stacks;
 	-- should NOT be used for "infinite" stacks or stacks where the maximum is large (above 5 or so)
-	self._stack_order = {}
 	self._stacks = {}
 	
 	self._buff_settings = data.buff_settings
@@ -376,17 +375,11 @@ end
 function BuffHandlerBase:upd_stacks(t,dt)
 	local gui_item = self:gui_item()
 	
-	for i=#self._stack_order,1,-1 do 
-		local id = self._stack_order[i]
-		local stack = self._stacks[id]
+	for id,stack in pairs(self._stacks) do
 		if stack.end_t then
 			if stack.end_t <= t then
 				-- expired
-				table.remove(self._stack_order,i)
-				self._stacks[id] = nil
-				if gui_item then
-					gui_item:remove_stack(id)
-				end
+				self:remove_stack(id)
 			else
 				-- not expired yet, upd progress
 				if stack.total_t then
@@ -404,7 +397,7 @@ end
 -- stack management;
 -- basically a miniature buff with only a few specific visual features.
 -- no mutators!
-function BuffHandlerBase:add_stack(id,data,skip_sort)
+function BuffHandlerBase:add_stack(id,data)
 	local stack = self._stacks[id]
 	local gui_item = self:gui_item()
 	if stack then
@@ -420,11 +413,11 @@ function BuffHandlerBase:add_stack(id,data,skip_sort)
 				gui_item:set_stack_progress(id,data.progress)
 			end
 		elseif stack.total_t and stack.end_t then
-			local progress = (stack.total_t - (stack.end_t - Application:time())) / stack.total_t
-			stack.progress = progress
-			if gui_item then
-				gui_item:set_stack_progress(id,progress)
-			end
+--			local progress = (stack.end_t - Application:time()) / stack.total_t
+--			stack.progress = progress
+--			if gui_item then
+--				gui_item:set_stack_progress(id,progress)
+--			end
 		end
 		
 		if data.color then
@@ -441,7 +434,7 @@ function BuffHandlerBase:add_stack(id,data,skip_sort)
 	if data.progress then
 		progress = data.progress
 	elseif data.end_t and data.total_t then
-		progress = (data.total_t - (data.end_t - Application:time())) / data.total_t
+		progress = (data.end_t - Application:time()) / data.total_t
 	end
 	local new_stack = {
 		end_t = data.end_t,
@@ -450,44 +443,27 @@ function BuffHandlerBase:add_stack(id,data,skip_sort)
 		color = data.color
 	}
 	self._stacks[id] = new_stack
-	table.insert(self._stack_order,data.priority or #self._stack_order+1,id)
 	if gui_item then
 		gui_item:add_stack(id,new_stack)
-		if not skip_sort then
-			gui_item:sort_stacks(self._stack_order)
-		end
 	end
+	return new_stack
 end
 function BuffHandlerBase:remove_stack(id)
 	self._stacks[id] = nil
-	
-	for i,_id in pairs(self._stack_order) do 
-		if _id == id then
-			table.remove(self._stack_order,i)
-			if gui_item then
-				gui_item:remove_stack(id)
-			end
-			break
-		end
-	end
-end
-function BuffHandlerBase:sort_stacks()
 	local gui_item = self:gui_item()
 	if gui_item then
-		gui_item:sort_stacks(self._stack_order)
+		gui_item:remove_stack(id)
 	end
 end
 function BuffHandlerBase:clear_stacks()
 	local gui_item = self:gui_item()
-	for i=#self._stack_order,1,-1 do 
-		local id = table.remove(self._stack_order,i)
+	for id,stack in pairs(self._stacks) do 
 		self._stacks[id] = nil
 --		if gui_item then
 --			gui_item:remove_stack(id)
 --		end
 	end
 	if gui_item then
-	--gui_item:sort_stacks(self._stack_order)
 		gui_item:clear_stacks()
 	end
 end

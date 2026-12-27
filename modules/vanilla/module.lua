@@ -2897,6 +2897,7 @@ function BuffHandlerHistamine:init(...)
 --	self._stacks_max = 3
 --	self._stacks_current = 3
 	BuffHandlerHistamine.super.init(self,...)
+--	self._user_data.doh_stacks = {}
 	self._user_data.stacking_cooldown = tweak_data.upgrades.damage_to_hot_data.stacking_cooldown
 end
 function BuffHandlerHistamine:recreate_gui(gui_index,...)
@@ -2932,13 +2933,13 @@ function BuffHandlerHistamine:recreate_gui(gui_index,...)
 		if alive(gui_item._cooldown_texture) then
 			gui_item._cooldown_texture:show()
 		end
---		self:set_stacks_max(3)
 --		self:set_stacks_visible(true)
 	end
 	return gui_item
 end
 
 function BuffHandlerHistamine:upd_poll_value(t,dt)
+	
 -- stacks are updated from TimerManager:game():time(), hopefully that's the same thing
 	local pm = managers.player
 	local player = pm and pm:local_player()
@@ -2949,43 +2950,42 @@ function BuffHandlerHistamine:upd_poll_value(t,dt)
 	if not dmg_ext then 
 		return
 	end
-	local max_stacks = managers.player:upgrade_value("player", "damage_to_hot_extra_ticks", 0)
+	
+	--local max_stacks = managers.player:upgrade_value("player", "damage_to_hot_extra_ticks", 0)
 	
 	local hot_stacks = dmg_ext._damage_to_hot_stack
 	local num_stacks = #hot_stacks
 	local has_stacks = num_stacks > 0 
 	local visible = has_stacks or self._buff_settings.always_show_persistent
---	local gui_item = self:gui_item()
 	if has_stacks then
 		if self._buff_settings.timer_enabled then
 			local tick_time = dmg_ext._doh_data.tick_time or 1
-			local max_stack_time = tick_time * (1+dmg_ext._doh_data.total_ticks)
+			local max_stack_time = tick_time * (dmg_ext._doh_data.total_ticks + 2)
 			local time_rem = 0
 			for i,doh in ipairs(hot_stacks) do 
 				if doh.ticks_left then 
-					local this_time_rem = ((doh.ticks_left - 1) * tick_time) + doh.next_tick - t
+					local stack_end_t = ((doh.ticks_left - 1) * tick_time) + doh.next_tick
+					local this_time_rem = stack_end_t - t
 					time_rem = math.max(time_rem,this_time_rem)
-					-- because the order of grinder stacks in the game internally is sorted in a way that makes them inconsistent, 
-					-- the stack visualization is not fit for this buff
-					-- (ironic, considering this buff is the reason i made that visualization)
---					if gui_item then
---						local n = this_time_rem/max_stack_time
---						gui_item:set_stack_progress(i,n)
---					end
+					local id = string.match(tostring(doh),"%x+$") -- tostring(doh)
+					if this_time_rem > 0 then
+						self:add_stack(id,{end_t = stack_end_t,total_t = max_stack_time})
+					end
 				end
 			end
 			
 			local time_format_func = self._clbk_format_time
-			self:set_secondary_text(time_format_func(time_rem))
+			if time_rem > 0 then
+				self:set_secondary_text(time_format_func(time_rem))
+			else
+				self:set_secondary_text("")
+			end
 		end
 	end
 	
---	if gui_item then
---		for i=num_stacks,max_stacks,1 do 
---			gui_item:set_stack_progress(i,0)
---		end
---	end
-		
+	-- upd stack expiry
+	self:upd_stacks(t,dt)
+	
 	local next_allowed_doh_t = pm._next_allowed_doh_t
 	if next_allowed_doh_t and next_allowed_doh_t > t then
 		self:set_progress((next_allowed_doh_t - t) / self._user_data.stacking_cooldown)
@@ -3243,5 +3243,7 @@ function BuffHandlerLustForLife:get_value_display_string(value)
 		return string.format("x%i",value * 10)
 	end
 end
+
+
 
 return data

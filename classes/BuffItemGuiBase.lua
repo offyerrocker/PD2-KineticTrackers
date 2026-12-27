@@ -23,7 +23,7 @@ BuffItemGui.STYLE = {
 	name_label_alpha = 1,
 	name_label_visible = true,
 	name_label_align_to_icon = true,
-	stacks_h = 12,
+	stacks_h = 10,
 	stacks_margin_hor = 4,
 	stack_ghost_alpha = 0.15,
 	primary_label_halign = "left",
@@ -53,6 +53,10 @@ function BuffItemGui:init(id,params,parent_panel)
 	self._animthread_sort = nil
 	self._anim_threads = {}
 	
+	-- these are actually (re)set in recreate_panel, since they represent visual elements and not data
+	self._stack_order = {} -- [position] = [id]; NOT A LIST, can have gaps
+	self._num_stacks = 0 -- functionally size of _stack_order
+	
 	self._visible = params.visible ~= false -- this is really just for caching the animation state of the gui
 	self._stacks_max = 0 -- only used to track the number of stack guis so they can be deleted
 	
@@ -61,6 +65,8 @@ end
 
 -- todo delete prev panel; nts id should be concatenation of id and secondary identifier (peer_id) if any
 function BuffItemGui:recreate_panel(id,params,parent_panel)
+	self._stack_order = {}
+	self._num_stacks = 0
 	
 	local texture_data = params.texture_data
 	local style = self.STYLE
@@ -235,9 +241,17 @@ end
 function BuffItemGui:set_aced(state)
 	self._aced_icon:set_visible(state)
 end
-
 function BuffItemGui:set_icon_color(color)
 	self._icon:set_color(color)
+end
+function BuffItemGui:set_icon_texture(texture,texture_rect)
+	if alive(self._icon) then
+		if texture_rect then
+			self._icon:set_image(texture,unpack(texture_rect))
+		else
+			self._icon:set_image(texture)
+		end
+	end
 end
 function BuffItemGui:set_name_text(s,do_realign)
 	self._name_label:set_text(s)
@@ -257,17 +271,27 @@ function BuffItemGui:set_secondary_text(s,do_realign)
 		self:align_labels()
 	end
 end
-
-function BuffItemGui:set_icon_texture(texture,texture_rect)
-	if alive(self._icon) then
-		if texture_rect then
-			self._icon:set_image(texture,unpack(texture_rect))
-		else
-			self._icon:set_image(texture)
-		end
-	end
+function BuffItemGui:set_primary_text_color(color)
+	self._primary_label:set_color(color)
 end
-
+function BuffItemGui:set_secondary_text_color(color)
+	self._secondary_label:set_color(color)
+end
+function BuffItemGui:align_labels()
+	local style = self.STYLE
+	local timer_max_width = style.timer_max_width
+	self._secondary_label:set_x(timer_max_width-self._panel:w()) -- timer on the left, right-aligned
+	self._icon_frame:set_x(timer_max_width + style.icon_hor_spacer) -- to the right of the timer (even if it is invisible)
+	
+	local name_left = self._icon_frame:right() + style.name_hor_spacer
+	self._name_label:set_x(name_left) -- to the right of the icon
+	
+	local x1,y1,w1,h1 = self._name_label:text_rect()
+	self._primary_label:set_x(self._name_label:x() + w1 + style.margin_medium) -- value to the right of the text
+	
+	self._stacks_panel:set_x(name_left)
+	
+end
 
 function BuffItemGui:add_stack(id,data)
 	local stacks_panel = self._stacks_panel
@@ -275,7 +299,18 @@ function BuffItemGui:add_stack(id,data)
 	local stacks_margin_hor = self.STYLE.stacks_margin_hor
 	local stack_w_bound = stack_size + stacks_margin_hor
 	if alive(stacks_panel) then
-		local index = #stacks_panel:children()
+		local index = 0
+		local num_stacks = self._num_stacks + 1
+		for i=1,num_stacks,1 do 
+			if not self._stack_order[i] then
+				-- found gap, insert into this visual position
+				self._stack_order[i] = id
+				index = i - 1
+				self._num_stacks = num_stacks
+				break
+			end
+		end
+		
 		local new_stack = stacks_panel:panel({
 			name = tostring(id),
 			x = index * stack_w_bound,
@@ -284,7 +319,7 @@ function BuffItemGui:add_stack(id,data)
 			h = stack_size,
 			layer = 2
 		})
-		stacks_panel:set_w(new_stack:right())
+		stacks_panel:set_w(stack_w_bound * num_stacks)
 		new_stack:bitmap({
 			name = "icon",
 			texture = "guis/textures/circlefill",
@@ -317,38 +352,20 @@ function BuffItemGui:add_stack(id,data)
 		self:_set_stack_progress(new_stack,data.progress)
 	end
 end
-
-function BuffItemGui:remove_stack(id,sort_tbl)
+function BuffItemGui:remove_stack(id)
+	for i,_id in pairs(self._stack_order) do 
+		if id == _id then
+			self._stack_order[i] = nil
+			self._num_stacks = self._num_stacks - 1
+			break
+		end
+	end
+	
 	local stacks_panel = self._stacks_panel
 	if alive(stacks_panel) then
 		local child = stacks_panel:child(tostring(id))
 		if alive(child) then
 			stacks_panel:remove(child)
-		end
-	end
-end
-function BuffItemGui:sort_stacks(sort_tbl)
-	if alive(self._stacks_panel) then
-		local stack_size = self.STYLE.stacks_h
-		local stacks_margin_hor = self.STYLE.stacks_margin_hor
-		local stack_w_bound = stack_size + stacks_margin_hor
-		local i = 0
-		for _,id in ipairs(sort_tbl) do 
-			local stack = self._stacks_panel:child(tostring(id))
-			if alive(stack) then
-				stack:stop()
-				local _i = i
-				stack:animate(function(o)
-					local x1 = o:x()
-					local x2 = _i*stack_w_bound
-					local dx = x2 - x1
-					over(0.5,function(lerp)
-						o:set_x(x1+dx*lerp*lerp)
-					end)
-					o:set_x(x2)
-				end)
-				i = i + 1
-			end
 		end
 	end
 end
@@ -382,7 +399,6 @@ function BuffItemGui:_set_stack_progress(stack,progress)
 		end
 	end
 end
-
 function BuffItemGui:set_stacks_visible(state)
 	if alive(self._stacks_panel) then
 		self._stacks_panel:set_visible(state)
@@ -390,28 +406,6 @@ function BuffItemGui:set_stacks_visible(state)
 end
 
 
-function BuffItemGui:align_labels()
-	local style = self.STYLE
-	local timer_max_width = style.timer_max_width
-	self._secondary_label:set_x(timer_max_width-self._panel:w()) -- timer on the left, right-aligned
-	self._icon_frame:set_x(timer_max_width + style.icon_hor_spacer) -- to the right of the timer (even if it is invisible)
-	
-	local name_left = self._icon_frame:right() + style.name_hor_spacer
-	self._name_label:set_x(name_left) -- to the right of the icon
-	
-	local x1,y1,w1,h1 = self._name_label:text_rect()
-	self._primary_label:set_x(self._name_label:x() + w1 + style.margin_medium) -- value to the right of the text
-	
-	self._stacks_panel:set_x(name_left)
-	
-end
-
-function BuffItemGui:set_primary_text_color(color)
-	self._primary_label:set_color(color)
-end
-function BuffItemGui:set_secondary_text_color(color)
-	self._secondary_label:set_color(color)
-end
 
 function BuffItemGui:set_preview_area_visible(state)
 	-- actually create/delete the debug objects instead of hiding/showing them
@@ -511,7 +505,16 @@ function BuffItemGui._animate_fade(o,done_cb,a1,a2,duration)
 end
 
 function BuffItemGui._animate_move(o,done_cb,x1,y1,x2,y2,duration)
-	-- not yet implemented
+	x1 = x1 or o:x()
+	y1 = y1 or o:y()
+	
+	local dx = x2 - x1
+	local dy = y2 - y1
+	over(duration,function(lerp)
+		local n = math.min(lerp * lerp,1)
+		o:set_position(x1+dx*n,y1+dy*n)
+	end)
+	o:set_position(x2,y2)
 	if done_cb then
 		done_cb(o)
 	end
