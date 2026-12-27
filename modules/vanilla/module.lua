@@ -2126,6 +2126,35 @@ local data = {
 				}
 			}
 		},
+--sicario
+		sicario_smoke_bomb = { --smoke bomb (in-screen indicator)
+			menu_source = "spec_sicario",
+			sources = nil,
+			show_timer = true,
+			show_value = true,
+			source = "perk",
+			text_id = "menu_deck18_1",
+			icon_data = {
+				source = "perk",
+				tree = 18,
+				card = 1
+			},
+			autoadd_req = {
+				grenade = {
+					equipped = {
+						"smoke_screen_grenade"
+					}
+				}
+			},
+			is_persistent = true, -- no option to always show
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_enabled = false
+			}
+		},
 	},
 	
 	
@@ -3333,6 +3362,63 @@ local BuffHandlerKingpinInjector = new_handler("kingpin_injector")
 function BuffHandlerKingpinInjector:get_value_display_string(value)
 	if value then
 		return string.format("x%i",math.floor(value * 100))
+	end
+end
+
+local BuffHandlerSicarioSmokeBomb = new_handler("sicario_smoke_bomb")
+function BuffHandlerSicarioSmokeBomb:upd_poll_value(t,dt)
+	local visible,time_rem
+	
+	local pm = managers.player
+	if not pm then
+		visible = false
+	else
+		local player = pm:local_player()
+		local mov_ext = alive(player) and player:movement()
+		if not mov_ext then
+			visible = false
+		else
+			local m_pos = mov_ext:m_pos()
+
+			for _, smoke_screen in pairs(pm:smoke_screens()) do
+				local in_smoke, variant, tweak_entry = smoke_screen:is_in_smoke(m_pos)
+
+				if in_smoke then
+					self:set_value(tweak_entry.dodge_chance)
+					
+					if smoke_screen._timer then
+						time_rem = smoke_screen._timer
+					end
+					
+					visible = true
+					break
+				end
+			end
+		end
+		
+		
+	end
+	if self._buff_settings.timer_enabled then
+		if time_rem then
+			local time_format_func = self._clbk_format_time
+			if time_format_func then
+				self:set_secondary_text(time_format_func(time_rem))
+			end
+		end
+	else
+		self:set_secondary_text("")
+	end
+	
+	if visible ~= self:visible() then
+		self:set_visible(visible)
+		return self._manager.BUFF_STATES.CHANGE
+	else
+		return self._manager.BUFF_STATES.RESUME
+	end
+end
+function BuffHandlerSicarioSmokeBomb:get_value_display_string(value)
+	if value then
+		return string.format("+%i%%",math.floor(value * 100))
 	end
 end
 
