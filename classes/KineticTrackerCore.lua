@@ -3,6 +3,11 @@
 --[[
 TODO
 
+-- separate is_cooldown
+	- show timer as cooldown ticker
+	- set cooldown name color
+
+
 
 - compact mode
 	- hide name text and stack display, resize to be much smaller

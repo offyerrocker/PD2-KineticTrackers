@@ -972,26 +972,32 @@ function BuffManager:on_chk_wild_kill_counter(pm,killed_unit,variant)
 	local trigger_cooldown = tweak_data.upgrades.wild_trigger_time or 30
 	
 	local kill_triggers = pm._wild_kill_triggers
-	local num_triggers = #kill_triggers -- number of consumed stacks [on cooldown]
-	local buff = self:GetBuff("prospect")
-	if not buff then
-		buff = self:AddBuff("prospect",{value=num_triggers,end_t=Application:time()+trigger_cooldown})
-		if not buff then 
+	if kill_triggers then
+		local num_triggers = #kill_triggers -- number of consumed stacks [on cooldown]
+		if num_triggers == 0 then
+			self:RemoveBuff("prospect")
 			return
 		end
+		
+		local buff = self:GetBuff("prospect")
+		if not buff then
+			buff = self:AddBuff("prospect",{value=num_triggers,end_t=Application:time()+trigger_cooldown})
+			if not buff then 
+				return
+			end
+		end
+		
+		local max_end_t = 0
+		buff:clear_stacks()
+		for i=num_triggers,1,-1 do -- reverse order so that newer cooldowns are at the left of the stack list, which is itself left-aligned
+			local end_t = kill_triggers[i]
+		--for i,end_t in ipairs(kill_triggers) do -- use if you want newer cooldowns at the end (right most) of the stack list
+			buff:add_stack(i,{end_t=end_t,total_t=trigger_cooldown})
+			max_end_t = math.max(max_end_t,end_t)
+		end
+		buff:set_value(num_triggers)
+		buff:set_end_t(max_end_t)
 	end
-	
-	
-	local max_end_t = 0
-	buff:clear_stacks()
-	for i=num_triggers,1,-1 do -- reverse order so that newer cooldowns are at the left of the stack list, which is itself left-aligned
-		local end_t = kill_triggers[i]
-	--for i,end_t in ipairs(kill_triggers) do -- use if you want newer cooldowns at the end (right most) of the stack list
-		buff:add_stack(i,{end_t=end_t,total_t=trigger_cooldown})
-		max_end_t = math.max(max_end_t,end_t)
-	end
-	buff:set_value(num_triggers)
-	buff:set_end_t(max_end_t)
 end
 
 
@@ -1108,6 +1114,12 @@ function BuffManager:on_player_spawn(base,unit)
 			end
 		end
 	end
+	
+	local grenade_tweak = tweak_data.blackmarket.projectiles[managers.blackmarket:equipped_grenade()]
+	if not grenade_tweak or grenade_tweak.base_cooldown then
+		self:RemoveBuff("fully_loaded")
+	end
+	
 end
 function BuffManager:on_player_despawn(base,unit)
 	self:ClearBuffs()
