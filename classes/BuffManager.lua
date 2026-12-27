@@ -273,6 +273,9 @@ function BuffManager:ClearBuffs()
 end
 
 function BuffManager:SortBuffs()
+	if not alive(self._panel) then
+		return
+	end
 	local get_xy = self:get_align_callbacks(self._settings.buffs_orientation)
 	local anim_sort_duration_long = 1
 	local anim_sort_duration_short = 0.5

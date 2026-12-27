@@ -61,6 +61,7 @@ end
 
 -- todo delete prev panel; nts id should be concatenation of id and secondary identifier (peer_id) if any
 function BuffItemGui:recreate_panel(id,params,parent_panel)
+	
 	local texture_data = params.texture_data
 	local style = self.STYLE
 	local icon_color = params.icon_color or Color.white -- param.icon_color isn't used but just in case
@@ -166,13 +167,9 @@ function BuffItemGui:recreate_panel(id,params,parent_panel)
 		h = style.stacks_h,
 		y = panel:h() - style.stacks_h,
 		layer = 3,
-		visible = false
+		visible = true
 	})
 	self._stacks_panel = stacks_panel
-	if params.stacks_max then
-		self:set_stacks_max(params.stacks_max)
---		self:set_stacks_current(params.stacks.current)
-	end
 	
 	-- should be used for buff stacks/value (if any)
 	local primary_label = panel:text({
@@ -271,76 +268,119 @@ function BuffItemGui:set_icon_texture(texture,texture_rect)
 	end
 end
 
-function BuffItemGui:set_stack_color(i,color)
-	if alive(self._stacks_panel) then
-		local stack = self._stacks_panel:child(string.format("stack_%i",i))
-		if alive(stack) then
-			stack:set_color(color)
-		end
-	end
-end
 
-function BuffItemGui:set_stacks_max(n,reset)
+function BuffItemGui:add_stack(id,data)
 	local stacks_panel = self._stacks_panel
 	local stack_size = self.STYLE.stacks_h
 	local stacks_margin_hor = self.STYLE.stacks_margin_hor
+	local stack_w_bound = stack_size + stacks_margin_hor
 	if alive(stacks_panel) then
-		if reset then
-			stacks_panel:clear()
+		local index = #stacks_panel:children()
+		local new_stack = stacks_panel:panel({
+			name = tostring(id),
+			x = index * stack_w_bound,
+			y = stacks_panel:h() - stack_size,
+			w = stack_size,
+			h = stack_size,
+			layer = 2
+		})
+		stacks_panel:set_w(new_stack:right())
+		new_stack:bitmap({
+			name = "icon",
+			texture = "guis/textures/circlefill",
+			texture_rect = {
+				48,48,16,16
+			},
+			valign = "grow",
+			halign = "grow",
+			w = stack_size,
+			h = stack_size,
+--			render_template = "VertexColorTexturedRadial",
+--			color = Color(1,1,1),
+			color = data.color,
+			layer = 2
+		})
+		new_stack:bitmap({
+			name = "ghost",
+			texture = "guis/textures/circlefill",
+			texture_rect = {
+				48,48,16,16
+			},
+			valign = "grow",
+			halign = "grow",
+			w = stack_size,
+			h = stack_size,
+			alpha = self.STYLE.stack_ghost_alpha,
+			layer = 2
+		})
+		
+		self:_set_stack_progress(new_stack,data.progress)
+	end
+end
+
+function BuffItemGui:remove_stack(id,sort_tbl)
+	local stacks_panel = self._stacks_panel
+	if alive(stacks_panel) then
+		local child = stacks_panel:child(tostring(id))
+		if alive(child) then
+			stacks_panel:remove(child)
 		end
-		if self._stacks_max > n then
-			for i=n+1,self._stacks_max do 
-				local stack_ghost = stacks_panel:child(string.format("ghost_%i",i))
-				local stack_main = stacks_panel:child(string.format("stack_%i",i))
-				if alive(stack_ghost) then
-					stacks_panel:remove(stack_ghost)
-				end
-				if alive(stack_main) then
-					stacks_panel:remove(stack_main)
-				end
-			end
-		end
-		if n > 0 then
-			local stack_w_bound = stack_size + stacks_margin_hor
-			stacks_panel:set_w(stack_w_bound * n)
-			for i=1,n do 
-				local name_main = string.format("stack_%i",i)
-				local name_ghost = string.format("ghost_%i",i)
-				if not alive(stacks_panel:child(name_main)) then
-					stacks_panel:bitmap({
-						name = string.format("stack_%i",i),
-						texture = "guis/textures/circlefill",
-						texture_rect = {
-							48,48,16,16
-						},
-						x = (i - 1) * stack_w_bound,
-						y = stacks_panel:h() - stack_size,
-						w = stack_size,
-						h = stack_size,
-			--			render_template = "VertexColorTexturedRadial",
-			--			color = Color(1,1,1),
-						layer = 2
-					})
-				end
-				if not alive(stacks_panel:child(name_ghost)) then
-					stacks_panel:bitmap({
-						name = name_ghost,
-						texture = "guis/textures/circlefill",
-						texture_rect = {
-							48,48,16,16
-						},
-						x = (i - 1) * stack_w_bound,
-						y = stacks_panel:h() - stack_size,
-						w = stack_size,
-						h = stack_size,
-						alpha = self.STYLE.stack_ghost_alpha,
-						layer = 2
-					})
-				end
+	end
+end
+function BuffItemGui:sort_stacks(sort_tbl)
+	if alive(self._stacks_panel) then
+		local stack_size = self.STYLE.stacks_h
+		local stacks_margin_hor = self.STYLE.stacks_margin_hor
+		local stack_w_bound = stack_size + stacks_margin_hor
+		local i = 0
+		for _,id in ipairs(sort_tbl) do 
+			local stack = self._stacks_panel:child(tostring(id))
+			if alive(stack) then
+				stack:stop()
+				local _i = i
+				stack:animate(function(o)
+					local x1 = o:x()
+					local x2 = _i*stack_w_bound
+					local dx = x2 - x1
+					over(0.5,function(lerp)
+						o:set_x(x1+dx*lerp*lerp)
+					end)
+					o:set_x(x2)
+				end)
+				i = i + 1
 			end
 		end
 	end
-	self._stacks_max = n
+end
+function BuffItemGui:clear_stacks()
+	if alive(self._stacks_panel) then
+		self._stacks_panel:clear()
+	end
+end
+function BuffItemGui:set_stack_color(id,color)
+	if alive(self._stacks_panel) then
+		local stack = self._stacks_panel:child(tostring(id))
+		if alive(stack) then
+			stack:child("icon"):set_color(color)
+		end
+	end
+end
+function BuffItemGui:set_stack_progress(id,progress)
+	if alive(self._stacks_panel) then
+		local stack = self._stacks_panel:child(tostring(id))
+		if alive(stack) then
+			return self:_set_stack_progress(stack,progress)
+		end
+	end
+end
+function BuffItemGui:_set_stack_progress(stack,progress)
+	if progress and progress > 0 then
+		local i = math.floor(math.clamp(progress,0,1) * 16)
+		local texture,rect = tweak_data.hud_icons:get_icon_data("icon_circlefill" .. i)
+		if texture then
+			stack:child("icon"):set_image(texture,unpack(rect))
+		end
+	end
 end
 
 function BuffItemGui:set_stacks_visible(state)
@@ -349,23 +389,6 @@ function BuffItemGui:set_stacks_visible(state)
 	end
 end
 
-function BuffItemGui:set_stack_progress(id,progress)
-	if alive(self._stacks_panel) then
-		local stack = self._stacks_panel:child("stack_" .. tostring(id))
-		if alive(stack) then
-			if progress <= 0 then
---				stack:hide()
-			else
---				stack:show()
-				local i = math.floor(math.clamp(progress,0,1) * 16)
-				local texture,rect = tweak_data.hud_icons:get_icon_data("icon_circlefill" .. i)
-				if texture then
-					stack:set_image(texture,unpack(rect))
-				end
-			end
-		end
-	end
-end
 
 function BuffItemGui:align_labels()
 	local style = self.STYLE
