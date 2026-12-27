@@ -1087,37 +1087,70 @@ end
 
 function BuffManager:on_player_spawn(base,unit)
 	local whisper_mode = managers.groupai and managers.groupai:state():whisper_mode()
+	local equipped_grenade = managers.blackmarket:equipped_grenade()
+	local grenade_tweak = tweak_data.blackmarket.projectiles[equipped_grenade]
 	
 	for buff_id,buff_data in pairs(self._tweakdata) do 
 		if buff_data.is_persistent and not buff_data.disabled then
-			local add = false
+--			self:Print("Checking persistent buff",buff_id)
+			local missing_req 
 			local value = 0
 			local autoadd_data = buff_data.autoadd_req 
 			if autoadd_data then
 				local upgrade_data = autoadd_data.upgrade
 				if upgrade_data then
-					add = managers.player:has_category_upgrade(upgrade_data.category,upgrade_data.upgrade)
+					missing_req = not managers.player:has_category_upgrade(upgrade_data.category,upgrade_data.upgrade) -- TODO "missing_req or..."
+--					self:Print("Missing upgrade?",missing_req)
 					if upgrade_data.should_set_value then
 						value = managers.player:upgrade_value(upgrade_data.category,upgrade_data.upgrade,value)
 					end
 				end
 				if autoadd_data.whisper_mode ~= nil then
-					if autoadd_data.whisper_mode == whisper_mode then
-						add = true
+					missing_req = autoadd_data.whisper_mode ~= whisper_mode
+--					self:Print("Missing groupaistate",missing_req)
+				end
+				if autoadd_data.grenade then
+					if autoadd_data.grenade.attributes then
+						for k,v in pairs(autoadd_data.grenade.attributes) do 
+							local _v = grenade_tweak[k]
+							if type(v) == "boolean" then
+								if (not not _v) ~= (not not v) then
+									missing_req = true
+--									self:Print("Missing grenade attribute1",missing_req,k,_v,v)
+									break
+								end
+							else
+								if _v ~= v then
+									missing_req = true
+--									self:Print("Missing grenade attribute2",missing_req,k,_v,v)
+									break
+								end
+							end
+						end
+					end
+					if autoadd_data.grenade.equipped then
+						local has_any
+						-- equipped grenade whitelist
+						for _,v in pairs(autoadd_data.grenade.equipped) do 
+							if v == equipped_grenade then
+								has_any = true
+								break
+							end
+						end
+						
+						if not has_any then
+							missing_req = true
+--							self:Print("Missing grenade whitelist",missing_req)
+						end
 					end
 				end
 			else
-				add = true
+				missing_req = false
 			end
-			if add then
+			if not missing_req then
 				self:AddBuff(buff_id,{value=value})
 			end
 		end
-	end
-	
-	local grenade_tweak = tweak_data.blackmarket.projectiles[managers.blackmarket:equipped_grenade()]
-	if not grenade_tweak or grenade_tweak.base_cooldown then
-		self:RemoveBuff("fully_loaded")
 	end
 	
 end

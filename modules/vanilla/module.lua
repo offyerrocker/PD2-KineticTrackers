@@ -282,6 +282,7 @@ local data = {
 			}
 		},
 		crew_throwable_per_kill = { -- team crew_throwable_regen upgrade (gain a throwable for every 36 kills)
+			-- note: unlike fully loaded, this does appear to work on abilities like sicario's smoke bomb
 			menu_source = "general",
 			sources = nil, --manual proc from on_killshot
 			show_timer = true,
@@ -838,6 +839,11 @@ local data = {
 				upgrade = {
 					category = "player",
 					upgrade = "regain_throwable_from_ammo"
+				},
+				grenade = { -- checks for one of the equipped grenade
+					attributes = {
+						base_cooldown = false
+					}
 				}
 			},
 			is_persistent = true,
@@ -2082,8 +2088,8 @@ local data = {
 			is_cooldown = true,
 			menu_options = {
 				enabled = true,
-				show_timer = false,
-				show_value = false
+				timer_enabled = false,
+				value_enabled = false
 			}
 		},
 --kingpin
@@ -2110,7 +2116,7 @@ local data = {
 			is_cooldown = true,
 			menu_options = {
 				enabled = true,
-				show_value = false,
+				value_enabled = false,
 				timer_flashing_mode = 2,
 				timer_flashing_threshold = {
 					default_value = 3,
