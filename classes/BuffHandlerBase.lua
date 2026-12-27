@@ -60,6 +60,7 @@ function BuffHandlerBase:init(data)
 	-- visual element representing a finite, bounded number of stacks;
 	-- should NOT be used for "infinite" stacks or stacks where the maximum is large (above 5 or so)
 	self._stacks = {}
+	self._num_stacks = 0 -- refreshed every frame
 	
 	self._buff_settings = data.buff_settings
 	self._user_settings = data.user_settings
@@ -374,8 +375,9 @@ end
 
 function BuffHandlerBase:upd_stacks(t,dt)
 	local gui_item = self:gui_item()
-	
+	local num_stacks = 0
 	for id,stack in pairs(self._stacks) do
+		num_stacks = num_stacks + 1
 		if stack.end_t then
 			if stack.end_t <= t then
 				-- expired
@@ -392,6 +394,7 @@ function BuffHandlerBase:upd_stacks(t,dt)
 			end
 		end
 	end
+	self._num_stacks = num_stacks
 end
 
 -- stack management;
@@ -446,6 +449,7 @@ function BuffHandlerBase:add_stack(id,data)
 	if gui_item then
 		gui_item:add_stack(id,new_stack)
 	end
+	self._num_stacks = self._num_stacks + 1 -- the number of stacks is polled every frame, but updating the count here will ensure that any queries to the count will still be accurate between updates
 	return new_stack
 end
 function BuffHandlerBase:remove_stack(id)

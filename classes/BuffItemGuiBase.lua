@@ -370,6 +370,10 @@ function BuffItemGui:remove_stack(id)
 	end
 end
 function BuffItemGui:clear_stacks()
+	self._num_stacks = 0
+	for i,id in pairs(self._stack_order) do 
+		self._stack_order[i] = nil
+	end
 	if alive(self._stacks_panel) then
 		self._stacks_panel:clear()
 	end

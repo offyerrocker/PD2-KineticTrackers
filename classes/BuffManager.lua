@@ -968,28 +968,30 @@ function BuffManager:on_set_damage_absorption(absorption)
 end
 
 -- need to rethink how to measure biker stacks
-function BuffManager:on_chk_wild_kill_counter()
---[[
-	local player = self:local_player()
-	if not player then 
-		return
-	end
-	if not (self:has_category_upgrade("player", "wild_health_amount") or self:has_category_upgrade("player", "wild_armor_amount")) then
-		return
+function BuffManager:on_chk_wild_kill_counter(pm,killed_unit,variant)
+	local trigger_cooldown = tweak_data.upgrades.wild_trigger_time or 30
+	
+	local kill_triggers = pm._wild_kill_triggers
+	local num_triggers = #kill_triggers -- number of consumed stacks [on cooldown]
+	local buff = self:GetBuff("prospect")
+	if not buff then
+		buff = self:AddBuff("prospect",{value=num_triggers,end_t=Application:time()+trigger_cooldown})
+		if not buff then 
+			return
+		end
 	end
 	
---	local max_trigger_time
-	local wild_kill_triggers = self._wild_kill_triggers or {}
-	local triggers_count = #wild_kill_triggers
-	local triggers_left = tweak_data.upgrades.wild_max_triggers_per_time - triggers_count
-	if triggers_left > 0 then 
-		for i,trigger_time in pairs(wild_kill_triggers) do 
-			--NobleHUD:log("Triggered wild kill counter: " .. tostring(i) .. ": " .. tostring(trigger_time),{color=Color.green})
---			max_trigger_time = 
-		end
-		NobleHUD:AddBuff("wild_kill_counter",{value=triggers_left,start_t = Application:time(),end_t=wild_kill_triggers[#wild_kill_triggers]})
+	
+	local max_end_t = 0
+	buff:clear_stacks()
+	for i=num_triggers,1,-1 do -- reverse order so that newer cooldowns are at the left of the stack list, which is itself left-aligned
+		local end_t = kill_triggers[i]
+	--for i,end_t in ipairs(kill_triggers) do -- use if you want newer cooldowns at the end (right most) of the stack list
+		buff:add_stack(i,{end_t=end_t,total_t=trigger_cooldown})
+		max_end_t = math.max(max_end_t,end_t)
 	end
---]]
+	buff:set_value(num_triggers)
+	buff:set_end_t(max_end_t)
 end
 
 

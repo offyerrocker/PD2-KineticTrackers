@@ -2064,8 +2064,28 @@ local data = {
 				enabled = true,
 				value_enabled = false -- default false
 			}
+		},
+--biker
+		prospect = { --prospect (health/armor on any crew kill)
+			menu_source = "spec_biker",
+			sources = nil,
+			show_timer = true,
+			show_value = true,
+			text_id = "menu_deck16_1",
+			icon_data = {
+				source = "perk",
+				tree = 16,
+				card = 1
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = true,
+			menu_options = {
+				enabled = true,
+				show_timer = false,
+				show_value = false
+			}
 		}
-
 	},
 	
 	
@@ -3244,6 +3264,28 @@ function BuffHandlerLustForLife:get_value_display_string(value)
 	end
 end
 
-
+local BuffHandlerProspect = new_handler("prospect")
+function BuffHandlerProspect:init(...)
+	BuffHandlerProspect.super.init(self,...)
+	self._user_data.max = tweak_data.upgrades.wild_trigger_time or 30
+end
+function BuffHandlerProspect:upd_poll_value(t,dt)
+	if self._num_stacks <= 0 then
+		return self._manager.BUFF_STATES.REMOVE
+	end
+	-- nothing further, your honor, continue the update
+end
+function BuffHandlerProspect:get_value_display_string(value)
+	if value then
+		return string.format("x%i",value)
+	end
+end
+function BuffHandlerProspect:is_value_at_threshold_maximum()
+	local value = self._value
+	if value and self._user_data.max and value >= self._user_data.max then
+		return true
+	end
+	return false
+end
 
 return data
