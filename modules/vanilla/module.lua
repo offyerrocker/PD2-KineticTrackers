@@ -299,8 +299,8 @@ local data = {
 				skill_id = "csb_throwables"
 			},
 			autoadd_req = {
-				should_set_value = true,
 				upgrade = {
+					should_set_value = true,
 					category = "team",
 					upgrade = "crew_throwable_regen"
 				}
@@ -763,8 +763,8 @@ local data = {
 				tree = 2
 			},
 			autoadd_req = {
-				should_set_value = true,
 				upgrade = {
+					should_set_value = true,
 					category = "player",
 					upgrade = "interacting_damage_multiplier"
 				}

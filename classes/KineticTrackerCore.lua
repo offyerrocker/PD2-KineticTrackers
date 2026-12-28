@@ -3,15 +3,8 @@
 --[[
 TODO
 
+- minimal display mode
 -- buff-specific preview doesn't use the preview window?
-
--- separate is_cooldown
-	- show timer as cooldown ticker
-	- set cooldown name color
-
-- reinforced armor cooldown should be rolled into the regular buff probably?
-	- eh but then i'd have to do it for inspire as well
-- shockproof window
 
 
 - compact mode
@@ -45,7 +38,10 @@ TODO
 	- overdog is identical on two perk decks AND has two perks on it which both have associated buffs. auuuuuu
 		- they need different icons.
 		- i have to decide whether to duplicate the menu options to multiple deck submenus. i don't want to
-	
+	- reinforced armor cooldown should be rolled into the regular buff probably?
+		- eh but then i'd have to do it for inspire as well
+	- shockproof window
+
 
 - fix menu option ordering
 - different styles

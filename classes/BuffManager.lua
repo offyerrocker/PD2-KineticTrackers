@@ -342,7 +342,7 @@ function BuffManager:Update(t,dt)
 			
 			-- new buff, so send to back
 			buff = table.remove(self._buffs,i)
-			table.insert(self._buffs,#self._buffs,buff)
+			table.insert(self._buffs,#self._buffs+1,buff)
 			do_sort = true
 		end
 	end
