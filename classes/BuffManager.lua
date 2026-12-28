@@ -272,6 +272,8 @@ function BuffManager:ClearBuffs()
 	-- could sort here but tbh what's the point lol
 end
 
+-- only arranges visual order according to internal order;
+-- does not change internal order
 function BuffManager:SortBuffs()
 	if not alive(self._panel) then
 		return
@@ -337,6 +339,10 @@ function BuffManager:Update(t,dt)
 		elseif state == self.BUFF_STATES.CHANGE then
 			-- buff was hidden or shown on this frame after being previously shown or hidden (respectively)
 			-- so update the buff order here
+			
+			-- new buff, so send to back
+			buff = table.remove(self._buffs,i)
+			table.insert(self._buffs,#self._buffs,buff)
 			do_sort = true
 		end
 	end
@@ -1000,7 +1006,16 @@ function BuffManager:on_chk_wild_kill_counter(pm,killed_unit,variant)
 	end
 end
 
+function BuffManager:on_dodge_shot_gain(pm,gain_value)
+	if gain_value then
+		local value = pm._dodge_shot_gain_value
+		self:AddBuff("twitch",{value=value})
+	end
+end
 
+function BuffManager:on_dodge_shot_cooldown(pm,cooldown)
+	self:AddBuff("twitch",{end_t=Application:time() + cooldown,total_t=cooldown})
+end
 
 
 -- berserker basic/aced, and yakuza perks
@@ -1049,6 +1064,16 @@ function BuffManager:chk_stored_health(dmg_ext)
 	end
 end
 
+function BuffManager:on_check_bleed_out(pm, can_activate_berserker, ignore_movement_state, ignore_reduce_revive)
+	local t = Application:time()
+	if pm._uppers_elapsed then
+		local end_t = pm._uppers_elapsed + pm._UPPERS_COOLDOWN
+		if t < end_t then
+			self:AddBuff("uppers_aced",{end_t = end_t,total_t = pm._UPPERS_COOLDOWN})
+		end
+	end
+end
+	
 function BuffManager:on_enter_custody(pm,player,already_dead)
 --[[
 	if player == pm:local_player() then

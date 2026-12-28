@@ -3,10 +3,15 @@
 --[[
 TODO
 
+-- buff-specific preview doesn't use the preview window?
+
 -- separate is_cooldown
 	- show timer as cooldown ticker
 	- set cooldown name color
 
+- reinforced armor cooldown should be rolled into the regular buff probably?
+	- eh but then i'd have to do it for inspire as well
+- shockproof window
 
 
 - compact mode
@@ -1197,7 +1202,7 @@ function KineticTrackerCore:GenerateBuffSettings(buff_tweakdata,module_id)
 				end
 				
 				buff_setting.use_timer_override = buff_data.menu_options.use_timer_override and true or false -- override global timer settings
-				if buff_data.is_cooldown then
+				if buff_data.use_cooldown_color then
 					buff_setting.buff_color_timer_normal = default_settings.buff_color_timer_cooldown
 				else
 					buff_setting.buff_color_timer_normal = default_settings.buff_color_timer_normal

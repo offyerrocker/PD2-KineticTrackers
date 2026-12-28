@@ -557,6 +557,12 @@ function BuffItemGui:set_progress(n) -- float [0-1] progress of timer, in total
 	end
 end
 
+function BuffItemGui:set_progress_visible(state)
+	if alive(self._cooldown_texture) then
+		self._cooldown_texture:set_visible(state)
+	end
+end
+
 function BuffItemGui:visible()
 	return self._visible
 end

@@ -3,7 +3,7 @@
 	"menu_kitr_main_menu_title" : "KineticTrackers",
 	"menu_kitr_main_menu_desc" : "Edit KineticTrackers Options",
 	
-	"menu_kitr_language_selection_title" : "KineticTrackers Base",
+	"menu_kitr_language_selection_title" : "KineticTrackers Menu",
 	"menu_kitr_language_selection_desc" : "Change the language of the KineticTrackers menu",
 	
 	"menu_kitr_language_module_desc" : "Change the language of the buffs added by this module",

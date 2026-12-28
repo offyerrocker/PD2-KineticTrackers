@@ -32,21 +32,12 @@ Hooks:PostHook(PlayerDamage,"consume_armor_stored_health","kt_playerdamage_consu
 	managers.kinetictrackers:on_consume_stored_health(self,amount)
 end)
 
+Hooks:PreHook(PlayerDamage,"_check_bleed_out","kt_playerdamage_check_bleed_out",function(self, can_activate_berserker, ignore_movement_state, ignore_reduce_revive,...)
+	managers.kinetictrackers:on_check_bleed_out(self,can_activate_berserker, ignore_movement_state, ignore_reduce_revive, ...)
+end)
+
 do return end
 
-
-Hooks:PreHook(PlayerDamage,"_check_bleed_out","noblehud_buff_uppers_aced_cooldown",function(self,can_activate_berserker,ignore_movement_state,...)
-	if self:get_real_health() == 0 and not self._check_berserker_done then
-
-		if not self._block_medkit_auto_revive and self._uppers_elapsed + self._UPPERS_COOLDOWN < Application:time() then
-			local auto_recovery_kit = FirstAidKitBase.GetFirstAidKit(self._unit:position())
-
-			if auto_recovery_kit then
-				NobleHUD:AddBuff("uppers_aced_cooldown",{duration = self._UPPERS_COOLDOWN})
-			end
-		end
-	end
-end)
 
 Hooks:PostHook(PlayerDamage,"_upd_health_regen","noblehud_buff_hp_regen",function(self,t,dt)
 	if self._health_regen_update_timer then

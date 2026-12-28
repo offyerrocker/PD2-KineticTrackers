@@ -41,42 +41,6 @@ Hooks:Add("MenuManagerSetupCustomMenus", "MenuManagerSetupCustomMenus_KineticTra
 		
 	end
 	
-	--[[
-	local buff_parent_menu_name_lookup = {
-		general = "",
-		st_mastermind = "",
-		st_enforcer = "",
-		st_technician = "",
-		st_ghost = "",
-		st_fugitive = "",
-		spec_deck1  = "",
-		spec_deck2  = "",
-		spec_deck3  = "",
-		spec_deck4  = "",
-		spec_deck5  = "",
-		spec_deck6  = "",
-		spec_deck7  = "",
-		spec_deck8  = "",
-		spec_deck9  = "",
-		spec_deck10 = "",
-		spec_deck11  = "",
-		spec_deck12  = "",
-		spec_deck13  = "",
-		spec_deck14  = "",
-		spec_deck15  = "",
-		spec_deck16  = "",
-		spec_deck17  = "",
-		spec_deck18  = "",
-		spec_deck19  = "",
-		spec_deck20  = "",
-		spec_deck21  = "",
-		spec_deck22  = "",
-		spec_deck23  = ""
-	}
-	--]]
-	
-	
-	
 	--generate submenus for each buff here
 	for buff_name,buff_data in pairs(KineticTrackerCore._buff_tweakdata) do 
 		if not buff_data.disabled then

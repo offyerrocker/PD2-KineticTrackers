@@ -101,13 +101,18 @@ end
 -- generic timer-based buff;
 -- special behavior (eg. state checks like sicario in-smoke status) should be implemented as a child class with a method overload
 function BuffHandlerBase:update(t,dt,chk_poll)
+	local state 
 	if chk_poll then
-		local state = self:upd_poll_value(t,dt)
-		if state then 
-			return state
-		end
+		state = self:upd_poll_value(t,dt)
 	end
+
+	state = state or self:upd_timer(t,dt)
+	state = state or self:upd_stacks(t,dt)
 	
+	return state or self._manager.BUFF_STATES.RESUME
+end
+
+function BuffHandlerBase:upd_timer(t,dt)
 	if self._end_t then
 		local time_format_func = self._clbk_format_time
 		if self._end_t <= t then
@@ -118,32 +123,29 @@ function BuffHandlerBase:update(t,dt,chk_poll)
 			end
 			self._time_rem = 0
 --			KineticTrackerCore:Log("Buff expired " .. self._id,{color=Color("ffd700")})
-			return self._manager.BUFF_STATES.REMOVE
+			if not self._buff_tweakdata.no_timer_removal then
+				return self._manager.BUFF_STATES.REMOVE
+			end
 		else
-			if self._gui_item then
-				local time_rem = math.max(self._end_t - t,0)
-				self._time_rem = time_rem
-				local buff_setting = self._buff_settings
-				local flash_mode = buff_setting.timer_flashing_mode
-				local timer_flashing_threshold = buff_setting.timer_flashing_threshold or 0
-				if flash_mode == 2 or flash_mode == 1 and timer_flashing_threshold < time_rem then
+			local time_rem = math.max(self._end_t - t,0)
+			self._time_rem = time_rem
+			local buff_setting = self._buff_settings
+			local flash_mode = buff_setting.timer_flashing_mode
+			local timer_flashing_threshold = buff_setting.timer_flashing_threshold or 0
+			if flash_mode == 2 or flash_mode == 1 and timer_flashing_threshold < time_rem then
+				if self._gui_item then
 					self._gui_item:set_primary_text_flash(timer_flashing_speed)
 				end
-				
-				if self._total_t and self._buff_tweakdata.is_cooldown then
-					-- feed visual progress
-					self:set_progress(time_rem / self._total_t)
-				end
-				if self._buff_settings.timer_enabled and time_format_func then
-					self:set_secondary_text(time_format_func(time_rem))
-				end
+			end
+			if self._total_t and self._buff_tweakdata.should_show_progress then
+				-- feed visual progress
+				self:set_progress(time_rem / self._total_t)
+			end
+			if self._buff_settings.timer_enabled and time_format_func then
+				self:set_secondary_text(time_format_func(time_rem))
 			end
 		end
-	end
-	
-	self:upd_stacks(t,dt)
-	
-	return self._manager.BUFF_STATES.RESUME
+	end	
 end
 
 -- manually fetch/calculate values from the game, for cases where the buff's values are normally handled by an updater and polled on relevant event
@@ -192,7 +194,7 @@ function BuffHandlerBase:recreate_gui(gui_index)
 	local value_color = buff_tweakdata.show_value and self:get_value_display_color(self._value)
 	local timer_color = buff_tweakdata.show_timer and self:get_timer_display_color(self._time_rem)
 	local name_color = is_cooldown and self._user_settings.buff_color_timer_cooldown and self.decimal_to_color(self._user_settings.buff_color_timer_cooldown)
-	
+	local should_show_progress = buff_tweakdata.should_show_progress -- todo user option?
 	local icon_data = buff_tweakdata.icon_data
 	local texture_data = {}
 	if icon_data.source == "skill" then 
@@ -216,7 +218,7 @@ function BuffHandlerBase:recreate_gui(gui_index)
 		secondary_text = self._buff_settings.timer_enabled and self._secondary_text or "",
 		aced = is_aced,
 		stacks = self._stacks,
-		cooldown = is_cooldown,
+		cooldown = should_show_progress,
 		primary_color = value_color,
 		secondary_color = timer_color,
 		progress = self._progress,

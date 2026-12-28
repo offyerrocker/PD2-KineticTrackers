@@ -26,6 +26,29 @@ Hooks:PostHook(PlayerManager,"check_skills","kt_pm_checkskills",function(self,..
 		self:unregister_message(Message.OnPlayerDamage, "kt_chk_berserker")
 	end
 	--]]
+	
+	-- Sicario Twitch
+	-- i hate this but it's a local variable in an anonymous function
+	-- so "guessing" by duplicating its functionality is the only way to go
+	if self:has_category_upgrade("player", "dodge_shot_gain") then
+		local last_gain_time = 0
+		local cooldown = self:upgrade_value("player", "dodge_shot_gain")[2]
+
+		local function on_player_damage(attack_data)
+			local t = TimerManager:game():time()
+			
+			if attack_data.variant == "bullet" and t > last_gain_time + cooldown then
+				last_gain_time = t
+				managers.kinetictrackers:on_dodge_shot_cooldown(self,cooldown)
+			end
+		end
+
+		self:register_message(Message.OnPlayerDamage, "kt_dodge_shot_gain_damage", on_player_damage)
+	else
+		self:unregister_message(Message.OnPlayerDamage, "kt_dodge_shot_gain_damage")
+	end
+
+	
 end)
 
 -- property type
@@ -161,6 +184,10 @@ end)
 
 Hooks:PostHook(PlayerManager,"chk_wild_kill_counter","kt_pm_chk_biker",function(self,killed_unit,variant)
 	managers.kinetictrackers:on_chk_wild_kill_counter(self,killed_unit,variant)
+end)
+
+Hooks:PostHook(PlayerManager,"_dodge_shot_gain","kt_pm_on_dodge_shot_gain",function(self,gain_value)
+	managers.kinetictrackers:on_dodge_shot_gain(self,gain_value)
 end)
 
 
