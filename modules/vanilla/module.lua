@@ -189,6 +189,7 @@ local data = {
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
+			no_timer_removal = true,
 			menu_options = {
 				enabled = false,
 				always_show_persistent = false
@@ -246,6 +247,7 @@ local data = {
 			is_basic = false,
 			is_cooldown = false,
 			should_show_progress = true,
+			use_timer_progress = nil, -- not sure about this one
 			menu_options = {
 				enabled = true,
 				timer_precision_places = 2,
@@ -273,6 +275,7 @@ local data = {
 			is_basic = false,
 			is_cooldown = false,
 			should_show_progress = true,
+			use_timer_progress = nil, -- not sure about this one
 			menu_options = {
 				enabled = true,
 				timer_precision_places = 2,
@@ -404,6 +407,7 @@ local data = {
 			is_cooldown = true,
 			use_cooldown_color = true,
 			should_show_progress = true,
+			use_timer_progress = true,
 			menu_options = {
 				enabled = true,
 				timer_flashing_threshold = {
@@ -483,6 +487,7 @@ local data = {
 			is_cooldown = true,
 			use_cooldown_color = true,
 			should_show_progress = true,
+			use_timer_progress = true,
 			menu_options = {
 				enabled = true,
 				timer_flashing_threshold = {
@@ -514,6 +519,7 @@ local data = {
 			is_cooldown = true,
 			use_cooldown_color = true,
 			should_show_progress = true,
+			use_timer_progress = true,
 			menu_options = {
 				enabled = true,
 				timer_flashing_threshold = {
@@ -794,6 +800,7 @@ local data = {
 			is_cooldown = true,
 			use_cooldown_color = true,
 			should_show_progress = true,
+			use_timer_progress = true,
 			menu_options = {
 				enabled = true,
 				timer_flashing_threshold = {
@@ -953,6 +960,8 @@ local data = {
 			is_basic = true,
 			is_cooldown = false,
 			should_show_progress = true,
+			use_timer_progress = true, -- if true, uses the buff's timer as the progress (if total_t is also defined)
+			no_timer_removal = true,
 			menu_options = {
 				enabled = true,
 				always_show_persistent = false,
@@ -991,7 +1000,7 @@ local data = {
 			}
 		},
 		dire_chance = { --dire need (stagger chance when armor is broken); custom proc; needs coroutine guessing
-			disabled = true,
+			disabled = true, -- not implemented
 			menu_source = "st_ghost",
 			sources = nil,
 			show_timer = true,
@@ -1506,6 +1515,7 @@ local data = {
 			is_cooldown = true,
 			use_cooldown_color = true,
 			should_show_progress = true,
+			use_timer_progress = true,
 			menu_options = {
 				enabled = true,
 				timer_flashing_threshold = {
@@ -1650,6 +1660,7 @@ local data = {
 			is_cooldown = true,
 			use_cooldown_color = true,
 			should_show_progress = true,
+			use_timer_progress = true,
 			menu_options = {
 				enabled = true,
 				timer_flashing_threshold = {
@@ -1729,6 +1740,7 @@ local data = {
 			is_cooldown = true,
 			use_cooldown_color = true,
 			should_show_progress = true,
+			use_timer_progress = true,
 			menu_options = {
 				enabled = true,
 				timer_flashing_threshold = {
@@ -1756,6 +1768,7 @@ local data = {
 			is_cooldown = true,
 			use_cooldown_color = true,
 			should_show_progress = true,
+			use_timer_progress = true,
 			menu_options = {
 				enabled = false,
 				timer_flashing_threshold = {
@@ -1782,6 +1795,7 @@ local data = {
 			is_cooldown = true,
 			use_cooldown_color = true,
 			should_show_progress = true,
+			use_timer_progress = true,
 			menu_options = {
 				enabled = false,
 				timer_flashing_threshold = {
@@ -1808,6 +1822,7 @@ local data = {
 			is_cooldown = true,
 			use_cooldown_color = true,
 			should_show_progress = true,
+			use_timer_progress = true,
 			menu_options = {
 				enabled = false,
 				timer_flashing_threshold = {
@@ -1841,6 +1856,7 @@ local data = {
 			is_cooldown = true,
 			use_cooldown_color = true,
 			should_show_progress = true,
+			use_timer_progress = true,
 			menu_options = {
 				enabled = true,
 				timer_flashing_threshold = {
@@ -1873,6 +1889,7 @@ local data = {
 			is_cooldown = true,
 			use_cooldown_color = true,
 			should_show_progress = true,
+			use_timer_progress = true,
 			menu_options = {
 				enabled = true,
 				timer_flashing_threshold = {
@@ -1906,6 +1923,8 @@ local data = {
 			is_basic = false,
 			is_cooldown = false,
 			should_show_progress = true,
+			use_timer_progress = false,
+			no_timer_removal = true,
 			menu_options = {
 				enabled = true,
 				always_show_persistent = true,
@@ -2051,6 +2070,7 @@ local data = {
 			is_basic = false,
 			is_cooldown = false,
 			should_show_progress = true,
+			use_timer_progress = false,
 			no_timer_removal = true,
 			menu_options = {
 				enabled = true,
@@ -2088,6 +2108,7 @@ local data = {
 			is_cooldown = false,
 			no_timer_removal = true,
 			should_show_progress = true,
+			use_timer_progress = true,
 			menu_options = {
 				enabled = true,
 				always_show_persistent = true,
@@ -2124,6 +2145,7 @@ local data = {
 			is_cooldown = true,
 			use_cooldown_color = true,
 			should_show_progress = true,
+			use_timer_progress = true,
 			no_timer_removal = true,
 			menu_options = {
 				enabled = true,
@@ -2147,6 +2169,7 @@ local data = {
 			is_cooldown = true,
 			use_cooldown_color = false, -- wouldn't want to show the cooldown color when there are still stacks that can be consumed
 			should_show_progress = true,
+			use_timer_progress = false,
 			menu_options = {
 				enabled = true,
 				timer_enabled = false,
@@ -2238,6 +2261,8 @@ local data = {
 			is_basic = false,
 			is_cooldown = false,
 			should_show_progress = true,
+			use_timer_progress = false,
+			no_timer_removal = true,
 			menu_options = {
 				enabled = true
 			}
@@ -2281,18 +2306,6 @@ function BuffHandlerDamageAbsorption:upd_poll_value(t,dt)
 	local value = pm:damage_absorption()
 	
 	self:set_value(value)
-	
-	if self._buff_settings.always_show_persistent then
-		return self._manager.BUFF_STATES.RESUME
-	else
-		local visible = value > 0
-		if visible ~= self:visible() then
-			self:set_visible(visible)
-			return self._manager.BUFF_STATES.CHANGE
-		else
-			return self._manager.BUFF_STATES.RESUME
-		end
-	end
 end
 
 local BuffHandlerDodgeChance = new_handler("dodge_chance")
@@ -2346,18 +2359,6 @@ function BuffHandlerDodgeChance:upd_poll_value(t,dt)
 	dodge_value = 1 - (1 - dodge_value) * (1 - smoke_dodge)
 	
 	self:set_value(dodge_value)
-	
-	if self._buff_settings.always_show_persistent then
-		return self._manager.BUFF_STATES.RESUME
-	else
-		local visible = dodge_value > 0
-		if visible ~= self:visible() then
-			self:set_visible(visible)
-			return self._manager.BUFF_STATES.CHANGE
-		else
-			return self._manager.BUFF_STATES.RESUME
-		end
-	end
 end
 function BuffHandlerDodgeChance:get_value_display_string(value)
 	if value then
@@ -2379,18 +2380,6 @@ function BuffHandlerCritChance:upd_poll_value(t,dt)
 	local value = pm:critical_hit_chance(self._user_data.cached_conceal)
 	
 	self:set_value(value)
-	
-	if self._buff_settings.always_show_persistent then
-		return self._manager.BUFF_STATES.RESUME
-	else
-		local visible = value > 0
-		if visible ~= self:visible() then
-			self:set_visible(visible)
-			return self._manager.BUFF_STATES.CHANGE
-		else
-			return self._manager.BUFF_STATES.RESUME
-		end
-	end
 end
 function BuffHandlerCritChance:get_value_display_string(value)
 	if value then
@@ -2412,18 +2401,6 @@ function BuffHandlerDamageResistance:upd_poll_value(t,dt)
 	local value = 1 - pm:damage_reduction_skill_multiplier()
 	
 	self:set_value(value)
-	
-	if self._buff_settings.always_show_persistent then
-		return self._manager.BUFF_STATES.RESUME
-	else
-		local visible = value > 0
-		if visible ~= self:visible() then
-			self:set_visible(visible)
-			return self._manager.BUFF_STATES.CHANGE
-		else
-			return self._manager.BUFF_STATES.RESUME
-		end
-	end
 end
 function BuffHandlerDamageResistance:get_value_display_string(value)
 	if value then
@@ -2438,37 +2415,17 @@ function BuffHandlerFixedHealthRegen:upd_poll_value(t,dt)
 	if not alive(player) then
 		return
 	end
+	local dmg_ext = player:character_damage()
+	if not dmg_ext or not dmg_ext._health_regen_update_timer then
+		return 
+	end
+	
 	local value = pm:fixed_health_regen()
-	
-	-- this isn't a real expiry timer since it repeats, so we're not setting the actual end_t value
-	--self:set_end_t(t + dmg_ext._health_regen_update_timer)
-	
 	self:set_value(value)
+	self:set_end_t(t + dmg_ext._health_regen_update_timer)
 	
-	if self._buff_settings.timer_enabled then
-		local time_format_func = self._clbk_format_time
-		if time_format_func then
-			local dmg_ext = player:character_damage()
-			if dmg_ext and dmg_ext._health_regen_update_timer then
-				local time_rem = math.max(dmg_ext._health_regen_update_timer,0)
-				self:set_secondary_text(time_format_func(time_rem))
-			end
-		end
-	end
-	
-	self:upd_timer(t,dt)
-	
-	if self._buff_settings.always_show_persistent then
-		return self._manager.BUFF_STATES.RESUME
-	else
-		local visible = value > 0
-		if visible ~= self:visible() then
-			self:set_visible(visible)
-			return self._manager.BUFF_STATES.CHANGE
-		else
-			return self._manager.BUFF_STATES.RESUME
-		end
-	end
+--	local time_rem = math.max(dmg_ext._health_regen_update_timer,0)
+--	self:set_secondary_text(time_format_func(time_rem))
 end
 function BuffHandlerFixedHealthRegen:get_value_display_string(value)
 	if value then
@@ -2483,36 +2440,14 @@ function BuffHandlerPercentageHealthRegen:upd_poll_value(t,dt)
 	if not alive(player) then
 		return
 	end
+	local dmg_ext = player:character_damage()
+	if not dmg_ext or not dmg_ext._health_regen_update_timer then
+		return 
+	end
+	
 	local value = pm:health_regen()
-	
-	-- this isn't a real expiry timer since it repeats, so we're not setting the actual end_t value
-	--self:set_end_t(t + dmg_ext._health_regen_update_timer)
-	
 	self:set_value(value)
-	
-	if self._buff_settings.timer_enabled then
-		local time_format_func = self._clbk_format_time
-		if time_format_func then
-			local dmg_ext = player:character_damage()
-			if dmg_ext and dmg_ext._health_regen_update_timer then
-				local time_rem = math.max(dmg_ext._health_regen_update_timer,0)
-				self:set_secondary_text(time_format_func(time_rem))
-			end
-		end
-	end
-	
-	if self._buff_settings.always_show_persistent then
-		return self._manager.BUFF_STATES.RESUME
-	else
-		local visible = value > 0
-		if visible ~= self:visible() then
-			self:set_visible(visible)
-			return self._manager.BUFF_STATES.CHANGE
-		else
-			-- we're handling the timer display here, so don't calculate it in the main update
-			return self._manager.BUFF_STATES.RESUME
-		end
-	end
+	self:set_end_t(t + dmg_ext._health_regen_update_timer)
 end
 function BuffHandlerPercentageHealthRegen:get_value_display_string(value)
 	if value then
@@ -2563,15 +2498,7 @@ function BuffHandlerHostageSituation:upd_poll_value(t,dt) -- todo need to change
 	if hostage_max_num then
 		hostages = math.min(hostages, hostage_max_num)
 	end
-	local has_hostages = hostages > 0
 	self:set_value(hostages)
-	
-	if has_hostages ~= self:visible() then
-		self:set_visible(has_hostages)
-		return self._manager.BUFF_STATES.CHANGE
-	else
-		return self._manager.BUFF_STATES.RESUME
-	end
 end
 function BuffHandlerHostageSituation:get_value_display_string(value)
 	if value then
@@ -2629,7 +2556,6 @@ function BuffHandlerDieHard:upd_poll_value(t,dt)
 		self:set_visible(is_interacting)
 		return self._manager.BUFF_STATES.CHANGE
 	else
-		-- no timer to worry about
 		return self._manager.BUFF_STATES.RESUME
 	end
 end
@@ -2645,20 +2571,6 @@ function BuffHandlerScavenger:init(...) -- update the buff value on init, since 
 	local pm = managers.player
 	if pm and pm._target_kills_double_drop then
 		self:set_value(pm._target_kills_double_drop - (pm._num_kills % pm._target_kills_double_drop))
-	end
-end
-function BuffHandlerScavenger:upd_poll_value(t,dt)
-	if self._buff_settings.always_show_persistent then
-		return self._manager.BUFF_STATES.RESUME
-	else
-		local visible = self._value and self._value > 0
-		if visible ~= self:visible() then
-			self:set_visible(visible)
-			return self._manager.BUFF_STATES.CHANGE
-		else
-			-- no timer
-			return self._manager.BUFF_STATES.RESUME
-		end
 	end
 end
 
@@ -2679,7 +2591,7 @@ function BuffHandlerFullyLoaded:init(...)
 		end
 	end)
 end
-function BuffHandlerFullyLoaded:upd_poll_value(...)
+function BuffHandlerFullyLoaded:upd_poll_value(...) -- doesn't use chk visible
 	-- check coroutine running; if not, then it probably just proc'd
 	local visible = true
 	if managers.player then
@@ -2691,8 +2603,6 @@ function BuffHandlerFullyLoaded:upd_poll_value(...)
 				self:set_value(value)
 			end
 		end
-	else
-		visible = false
 	end
 	
 	if visible ~= self:visible() then
@@ -2725,11 +2635,10 @@ function BuffHandlerSixthSense:init(...)
 	self._user_data.interval_repeat = tweak_data.player.omniscience.interval_t
 	
 	-- tracks current interval
-	self._user_data._interval = self._user_data.interval_start
+	self:set_total_t(self._user_data.interval_start)
 	self._user_data._last_t = 0
-	
 end
-function BuffHandlerSixthSense:upd_poll_value(t,dt)
+function BuffHandlerSixthSense:upd_poll_value(t,dt) -- doesn't use chk visible
 	local pm = managers.player
 	local player = pm:local_player()
 	local mov_ext = alive(player) and player:movement()
@@ -2768,8 +2677,6 @@ function BuffHandlerSixthSense:upd_poll_value(t,dt)
 		if not self:visible() then
 			self:set_visible(true)
 			return self._manager.BUFF_STATES.CHANGE
-		else
-			return self._manager.BUFF_STATES.RESUME
 		end
 	else
 		local visible = self._buff_settings.always_show_persistent
@@ -2784,8 +2691,11 @@ function BuffHandlerSixthSense:upd_poll_value(t,dt)
 			return self._manager.BUFF_STATES.CHANGE
 		end
 		
-		return self._manager.BUFF_STATES.RESUME
 	end
+	
+	-- no stacks,
+	-- and don't check timer since we're handling all that here
+	return self._manager.BUFF_STATES.RESUME
 end
 
 local BuffHandlerSecondWind = new_handler("second_wind")
@@ -2827,21 +2737,6 @@ end
 
 
 local BuffHandlerBloodthirstBasic = new_handler("bloodthirst_basic")
-function BuffHandlerBloodthirstBasic:upd_poll_value(t,dt)
-	local value = self:value()
-	if self._buff_settings.always_show_persistent then
-		return self._manager.BUFF_STATES.RESUME
-	else
-		local visible = value > 0
-		if visible ~= self:visible() then
-			self:set_visible(visible)
-			return self._manager.BUFF_STATES.CHANGE
-		else
-			-- no timer
-			return self._manager.BUFF_STATES.RESUME
-		end
-	end
-end
 function BuffHandlerBloodthirstBasic:get_value_display_string(value)
 	if value then
 		return string.format("+%i%%",math.ceil((value - 1) * 100))
@@ -2903,21 +2798,6 @@ function BuffHandlerBerserkerBasic:upd_poll_value(t,dt)
 	end
 end
 --]]
-function BuffHandlerBerserkerBasic:upd_poll_value(t,dt)
-	local value = self:value()
-	if self._buff_settings.always_show_persistent then
-		return self._manager.BUFF_STATES.RESUME
-	else
-		local visible = value > 0
-		if visible ~= self:visible() then
-			self:set_visible(visible)
-			return self._manager.BUFF_STATES.CHANGE
-		else
-			-- no timer
-			return self._manager.BUFF_STATES.RESUME
-		end
-	end
-end
 function BuffHandlerBerserkerBasic:get_value_display_string(value)
 	if value then
 		return string.format("+%i%%",math.ceil(value * 100))
@@ -2925,21 +2805,6 @@ function BuffHandlerBerserkerBasic:get_value_display_string(value)
 end
 
 local BuffHandlerBerserkerAced = new_handler("berserker_aced")
-function BuffHandlerBerserkerAced:upd_poll_value(t,dt)
-	local value = self:value()
-	if self._buff_settings.always_show_persistent then
-		return self._manager.BUFF_STATES.RESUME
-	else
-		local visible = value > 0
-		if visible ~= self:visible() then
-			self:set_visible(visible)
-			return self._manager.BUFF_STATES.CHANGE
-		else
-			-- no timer
-			return self._manager.BUFF_STATES.RESUME
-		end
-	end
-end
 function BuffHandlerBerserkerAced:get_value_display_string(value)
 	if value then
 		return string.format("+%i%%",math.ceil(value * 100))
@@ -3065,7 +2930,7 @@ function BuffHandlerHistamine:recreate_gui(gui_index,...)
 	end
 	return gui_item
 end
-function BuffHandlerHistamine:upd_poll_value(t,dt)
+function BuffHandlerHistamine:upd_poll_value(t,dt) -- doesn't use chk visible
 	
 -- stacks are updated from TimerManager:game():time(), hopefully that's the same thing
 	local pm = managers.player
@@ -3110,8 +2975,6 @@ function BuffHandlerHistamine:upd_poll_value(t,dt)
 		end
 	end
 	
-	-- upd stack expiry
-	self:upd_stacks(t,dt)
 	
 	local next_allowed_doh_t = pm._next_allowed_doh_t
 	if next_allowed_doh_t and next_allowed_doh_t > t then
@@ -3120,16 +2983,14 @@ function BuffHandlerHistamine:upd_poll_value(t,dt)
 		self:set_progress(0)
 	end
 	
+	-- upd stack expiry
+	
 	if num_stacks ~= self:value() then
 		self:set_value(num_stacks)
-	
-		-- only update visibility on num stacks changed
-		if visible ~= self:visible() then
-			self:set_visible(visible)
-			return self._manager.BUFF_STATES.CHANGE
-		end
 	end
-	return self._manager.BUFF_STATES.RESUME
+	-- don't update timer since we have our own timer thing going on here
+	self:upd_stacks(t,dt)
+	return self:upd_chk_visible(t,dt)
 end
 function BuffHandlerHistamine:get_value_display_string(value)
 	if value then
@@ -3140,21 +3001,6 @@ end
 
 -- yakuza
 local BuffHandlerKoiIrezumi = new_handler("koi_irezumi")
-function BuffHandlerKoiIrezumi:upd_poll_value(t,dt)
-	local value = self:value()
-	if self._buff_settings.always_show_persistent then
-		return self._manager.BUFF_STATES.RESUME
-	else
-		local visible = value > 0
-		if visible ~= self:visible() then
-			self:set_visible(visible)
-			return self._manager.BUFF_STATES.CHANGE
-		else
-			-- no timer
-			return self._manager.BUFF_STATES.RESUME
-		end
-	end
-end
 function BuffHandlerKoiIrezumi:get_value_display_string(value)
 	if value then
 		return string.format("+%i%%",math.ceil(value * 100))
@@ -3162,21 +3008,6 @@ function BuffHandlerKoiIrezumi:get_value_display_string(value)
 end
 
 local BuffHandlerHebiIrezumi = new_handler("hebi_irezumi")
-function BuffHandlerHebiIrezumi:upd_poll_value(t,dt)
-	local value = self:value()
-	if self._buff_settings.always_show_persistent then
-		return self._manager.BUFF_STATES.RESUME
-	else
-		local visible = value > 0
-		if visible ~= self:visible() then
-			self:set_visible(visible)
-			return self._manager.BUFF_STATES.CHANGE
-		else
-			-- no timer
-			return self._manager.BUFF_STATES.RESUME
-		end
-	end
-end
 function BuffHandlerHebiIrezumi:get_value_display_string(value)
 	if value then
 		return string.format("+%i%%",math.ceil(value * 100))
@@ -3279,13 +3110,9 @@ function BuffHandlerHysteria:upd_poll_value(t,dt)
 		self:set_value(data.amount)
 	end
 	
-	local visible = self._buff_settings.always_show_persistent or self:value() > 0
-	if visible ~= self:visible() then
-		self:set_visible(visible)
-		return self._manager.BUFF_STATES.CHANGE
-	end
+	-- don't check timer or stacks
 	
-	return self._manager.BUFF_STATES.RESUME
+	return self:upd_chk_visible(t,dt)
 end
 function BuffHandlerHysteria:get_value_display_string(value)
 	if value then
@@ -3303,10 +3130,6 @@ end
 
 -- anarchist
 local BuffHandlerBlitzkriegBop = new_handler("blitzkrieg_bop")
-function BuffHandlerBlitzkriegBop:init(...)
-	BuffHandlerBlitzkriegBop.super.init(self,...)
-	--self:set_value(3)
-end
 function BuffHandlerBlitzkriegBop:upd_poll_value(t,dt)
 	local pm = managers.player
 	local player = pm and pm:local_player()
@@ -3322,14 +3145,16 @@ function BuffHandlerBlitzkriegBop:upd_poll_value(t,dt)
 	local data = dmg_ext._armor_grinding
 	if data and data ~= 0 then
 		local time_rem = math.max(0,data.target_tick - data.elapsed)
+		self:set_end_t(time_rem + t)
+		self:set_total_t(data.target_tick)
+		--[[
 		self:set_progress(time_rem / data.target_tick)
 		if self._buff_settings.timer_enabled then
 			local time_format_func = self._clbk_format_time
 			self:set_secondary_text(time_format_func(time_rem))
 		end
+		--]]
 	end
-	
-	return self._manager.BUFF_STATES.RESUME
 end
 function BuffHandlerBlitzkriegBop:get_value_display_string(value)
 	if value then
@@ -3352,6 +3177,7 @@ function BuffHandlerLustForLife:upd_poll_value(t,dt)
 		return
 	end
 	
+	
 	local visible = self._buff_settings.always_show_persistent
 	local data = dmg_ext._damage_to_armor
 	if data then
@@ -3360,19 +3186,10 @@ function BuffHandlerLustForLife:upd_poll_value(t,dt)
 		if elapsed <= total_t then
 			local time_rem = total_t - elapsed
 			self:set_progress(time_rem / total_t)
-			if self._buff_settings.timer_enabled then
-				local time_format_func = self._clbk_format_time
-				self:set_secondary_text(time_format_func(time_rem))
-			end
-			visible = true
+			self:set_end_t(t + time_rem)
+			self:set_total_t(total_t)
 		end
 	end
-	
-	if visible ~= self:visible() then
-		self:set_visible(visible)
-		return self._manager.BUFF_STATES.CHANGE
-	end
-	
 end
 function BuffHandlerLustForLife:get_value_display_string(value)
 	if value then
@@ -3387,11 +3204,11 @@ function BuffHandlerProspect:init(...)
 	BuffHandlerProspect.super.init(self,...)
 	self._user_data.max = tweak_data.upgrades.wild_trigger_time or 30
 end
-function BuffHandlerProspect:upd_poll_value(t,dt)
+function BuffHandlerProspect:upd_chk_visible(t,dt,...)
 	if self._num_stacks <= 0 then
 		return self._manager.BUFF_STATES.REMOVE
 	end
-	-- nothing further, your honor, continue the update
+	return BuffHandlerProspect.super.upd_chk_visible(self,t,dt,...)
 end
 function BuffHandlerProspect:get_value_display_string(value)
 	if value then
@@ -3447,9 +3264,8 @@ function BuffHandlerSicarioSmokeBomb:upd_poll_value(t,dt)
 				end
 			end
 		end
-		
-		
 	end
+	
 	if self._buff_settings.timer_enabled then
 		if time_rem then
 			local time_format_func = self._clbk_format_time
@@ -3475,39 +3291,7 @@ function BuffHandlerSicarioSmokeBomb:get_value_display_string(value)
 end
 
 local BuffHandlerTwitch = new_handler("twitch")
-function BuffHandlerTwitch:upd_poll_value(t,dt)
-	if self._end_t then
-		local time_format_func = self._clbk_format_time
-		if self._end_t <= t then
-			-- todo set color
-			self:set_progress(0)
-			if self._buff_settings.timer_enabled and time_format_func then
-				self:set_secondary_text("")
-			end
-			self._time_rem = 0
---			return self._manager.BUFF_STATES.REMOVE
-			self._end_t = nil
-		else
-			local time_rem = math.max(self._end_t - t,0)
-			self._time_rem = time_rem
-			local buff_setting = self._buff_settings
-			local flash_mode = buff_setting.timer_flashing_mode
-			local timer_flashing_threshold = buff_setting.timer_flashing_threshold or 0
-			if flash_mode == 2 or flash_mode == 1 and timer_flashing_threshold < time_rem then
-				if self._gui_item then
-					self._gui_item:set_primary_text_flash(timer_flashing_speed)
-				end
-			end
-			if self._total_t and self._buff_tweakdata.is_cooldown then
-				-- feed visual progress
-				self:set_progress(time_rem / self._total_t)
-			end
-			if self._buff_settings.timer_enabled and time_format_func then
-				self:set_secondary_text(time_format_func(time_rem))
-			end
-		end
-	end
-	
+function BuffHandlerTwitch:upd_chk_visible(t,dt)
 	local visible = self._end_t or self._value ~= 0
 	if visible ~= self:visible() then
 		self:set_visible(visible)
@@ -3516,6 +3300,7 @@ function BuffHandlerTwitch:upd_poll_value(t,dt)
 	
 	return self._manager.BUFF_STATES.RESUME
 end
+
 function BuffHandlerTwitch:get_value_display_string(value)
 	if value then
 		if value >= 0 then

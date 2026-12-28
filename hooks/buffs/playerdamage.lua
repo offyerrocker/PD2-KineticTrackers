@@ -32,7 +32,7 @@ Hooks:PostHook(PlayerDamage,"consume_armor_stored_health","kt_playerdamage_consu
 	managers.kinetictrackers:on_consume_stored_health(self,amount)
 end)
 
-Hooks:PreHook(PlayerDamage,"_check_bleed_out","kt_playerdamage_check_bleed_out",function(self, can_activate_berserker, ignore_movement_state, ignore_reduce_revive,...)
+Hooks:PostHook(PlayerDamage,"_check_bleed_out","kt_playerdamage_check_bleed_out",function(self, can_activate_berserker, ignore_movement_state, ignore_reduce_revive,...)
 	managers.kinetictrackers:on_check_bleed_out(self,can_activate_berserker, ignore_movement_state, ignore_reduce_revive, ...)
 end)
 

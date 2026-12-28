@@ -41,7 +41,8 @@ TODO
 	- reinforced armor cooldown should be rolled into the regular buff probably?
 		- eh but then i'd have to do it for inspire as well
 	- shockproof window
-
+	- merge fixed health regen and regular health regen
+		- custom option to show as separate values or add them together eg. "+69" or "+40+20" or "+40 * 1.5"
 
 - fix menu option ordering
 - different styles

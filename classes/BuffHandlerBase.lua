@@ -109,6 +109,8 @@ function BuffHandlerBase:update(t,dt,chk_poll)
 	state = state or self:upd_timer(t,dt)
 	state = state or self:upd_stacks(t,dt)
 	
+	state = state or self:upd_chk_visible(t,dt)
+	
 	return state or self._manager.BUFF_STATES.RESUME
 end
 
@@ -117,7 +119,9 @@ function BuffHandlerBase:upd_timer(t,dt)
 		local time_format_func = self._clbk_format_time
 		if self._end_t <= t then
 			-- indicate removal desired
-			self:set_progress(0)
+			if self._buff_tweakdata.should_show_progress and self._buff_tweakdata.use_timer_progress then
+				self:set_progress(0)
+			end
 			if self._buff_settings.timer_enabled and time_format_func then
 				self:set_secondary_text(time_format_func(0))
 			end
@@ -137,7 +141,7 @@ function BuffHandlerBase:upd_timer(t,dt)
 					self._gui_item:set_primary_text_flash(timer_flashing_speed)
 				end
 			end
-			if self._total_t and self._buff_tweakdata.should_show_progress then
+			if self._total_t and self._buff_tweakdata.should_show_progress and self._buff_tweakdata.use_timer_progress then
 				-- feed visual progress
 				self:set_progress(time_rem / self._total_t)
 			end
@@ -158,6 +162,27 @@ end
 function BuffHandlerBase:upd_poll_value(t,dt)
 	-- empty by default; should be overridden for special behaviors
 	return nil
+end
+
+-- check whether the value is "empty" and should be hidden
+function BuffHandlerBase:upd_chk_visible(t,dt)
+	if self._buff_settings.always_show_persistent then
+		return self._manager.BUFF_STATES.RESUME
+	else
+		if self._buff_tweakdata.show_value then
+			local value = self:value()
+			local visible = value > 0
+			if visible ~= self:visible() then
+				self:set_visible(visible)
+				return self._manager.BUFF_STATES.CHANGE
+			else
+				return self._manager.BUFF_STATES.RESUME
+			end
+		end
+--		if self._buff_tweakdata.show_timer then
+			-- todo option to hide when timer <= 0
+--		end
+	end
 end
 
 function BuffHandlerBase:is_value_at_threshold_maximum()
