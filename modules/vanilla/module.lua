@@ -2297,6 +2297,7 @@ local data = {
 				enabled = true
 			}
 		},
+-- tag team
 		tag_team_helper = { -- tagged by another player 
 			-- just a status; i don't want to bother guessing the duration when it's displayed anyway, and there's nothing else useful to display
 			menu_source = "spec_tagteam",
@@ -2336,6 +2337,40 @@ local data = {
 				enabled = true
 			}
 		},
+-- iou pocket ecm jammer tracker(s)
+		kluge = { --kluge (dodge on kill while feedback active)
+			menu_source = "spec_hacker",
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"pocket_ecm_kill_dodge"
+					}
+				}
+			},
+			show_timer = true,
+			show_value = true, -- dodge amount
+			source = "perk",
+			text_id = "menu_deck21_7",
+			icon_data = {
+				source = "perk",
+				tree = 21,
+				card = 7
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				value_enabled = false,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 30,
+					step = 1
+				}
+			}
+		},
+		
 	},
 	handlers = {}
 }
@@ -3419,12 +3454,22 @@ end
 
 -- tag team
 local BuffHandlerTagTeamOwner = new_handler("tag_team_owner")
+	-- the helper version has a lovely "end_tag_team" message synced from the tagteam owner so i don't need the poll value for that one
 function BuffHandlerTagTeamOwner:upd_poll_value(t,dt)
 	local pm = managers.player
 	if not pm._coroutine_mgr:is_running("tag_team") then
 		return self._manager.BUFF_STATES.REMOVE
 	end
 end
--- helper has a lovely "end_tag_team" message synced from the tagteam owner so i don't need the poll value for that one
+
+-- hacker
+local BuffHandlerKluge = new_handler("kluge")
+function BuffHandlerKluge:get_value_display_string(value)
+	if value then
+		return string.format("+%i%%",math.floor(value * 100))
+	end
+end
+
+
 
 return data
