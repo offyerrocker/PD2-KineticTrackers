@@ -2424,7 +2424,64 @@ local data = {
 				}
 			}
 		},
-		
+		leech_ampule = { -- throwable ability duration
+			menu_source = "spec_leech",
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"copr_ability"
+					}
+				}
+			},
+			show_timer = true,
+			show_value = false,
+			source = "perk",
+			text_id = "menu_deck22_1",
+			icon_data = {
+				source = "perk",
+				tree = 22,
+				card = 1
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 1,
+					min = 0,
+					max = 1,
+					step = 0.1
+				}
+			}
+		},
+		leech_grace = { -- temp invuln on 2 kills
+			menu_source = "spec_leech",
+			sources = nil,
+			show_timer = true,
+			show_value = false,
+			text_id = "menu_kitr_buff_leech_grace_title",
+			desc_id = "menu_kitr_buff_leech_grace_desc",
+			icon_data = {
+				source = "perk",
+				tree = 22,
+				card = 1
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			should_show_progress = true,
+			use_timer_progress = true,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 1,
+					min = 0,
+					max = 1,
+					step = 0.1
+				}
+			}
+		}
 	},
 	handlers = {}
 }

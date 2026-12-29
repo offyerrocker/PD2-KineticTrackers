@@ -44,6 +44,12 @@ Hooks:PostHook(PlayerDamage,"clear_delayed_damage","kt_playerdamage_clear_delaye
 	managers.kinetictrackers:on_clear_delayed_damage(self,...)
 end)
 
+Hooks:PostHook(PlayerDamage,"on_copr_killshot","kt_playerdamage_copr_killshot",function(self)
+	managers.kinetictrackers:on_copr_killshot(self)
+end)
+
+
+
 
 do return end
 

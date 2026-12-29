@@ -29,6 +29,8 @@
 	"menu_kitr_buff_winters_present_desc" : "Enemy damage resistance amount",
 	"menu_kitr_buff_inspire_aced_cooldown_desc" : "Cooldown timer for long distance revives",
 	"menu_kitr_buff_combat_medic_desc" : "Damage resistance during/after reviving",
+	"menu_kitr_buff_leech_grace_title" : "Leech Grace",
+	"menu_kitr_buff_leech_grace_desc" : "Temporary invulnerability after two kills",
 	
 	
 	"kitr_buff_hacker_pecm_jammer_title" : "Pocket ECM Jammer",

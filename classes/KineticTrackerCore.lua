@@ -6,7 +6,6 @@ TODO
 - minimal display mode
 -- buff-specific preview doesn't use the preview window?
 
-
 - compact mode
 	- hide name text and stack display, resize to be much smaller
 
@@ -28,6 +27,8 @@ TODO
 	- or an option to show stacks vs value, eg. desperado where the user may prefer to see stacks vs raw acc. mul (which is a little counterintuitive to think about)
 		- this means the value formatting needs to respect settings as well; handlers need to be updated for this
 - fix remaining buffs
+	- grace?
+		-- leech uses grace already
 	- damage absorption:
 		- raw hysteria stacks
 		- option to show only own absorption

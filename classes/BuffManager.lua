@@ -1096,7 +1096,17 @@ function BuffManager:on_check_bleed_out(dmg_ext, can_activate_berserker, ignore_
 		end
 	end
 end
-	
+
+function BuffManager:on_copr_killshot(dmg_ext)
+	-- annoyingly, the grace invuln duration isn't in upgradestweakdata or anywhere reference-able
+	if dmg_ext._next_allowed_dmg_t then
+		local next_t = Application:digest_value(dmg_ext._next_allowed_dmg_t, false)
+		if next_t and next_t > managers.player:player_timer():time() then
+			self:AddBuff("leech_grace",{end_t=next_t,total_t = 1})
+		end
+	end
+end
+
 function BuffManager:on_enter_custody(pm,player,already_dead)
 --[[
 	if player == pm:local_player() then
