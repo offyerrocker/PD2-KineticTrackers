@@ -136,10 +136,8 @@ function BuffManager:_AddBuff(id,params,skip_sort,peer_id)
 		self:Print("BuffManager:AddBuff(): Invalid buff!",id)
 		return
 	end
-	if buff_tweakdata.disabled then 
-		--don't keep track of hard-disabled buffs;
-		--unlike soft-disabled buffs, these have no possibility of being re-enabled in a session
-		
+	
+	if buff_tweakdata.disabled or not buff_settings.enabled then 
 --		self:Print("BuffManager:AddBuff(): buff is disabled!",id)
 		return
 	end
@@ -154,7 +152,7 @@ function BuffManager:_AddBuff(id,params,skip_sort,peer_id)
 	local handler_class = self._handlers[id] or self._buffhandler_baseclass
 	
 	-- default visible unless specified otherwise
-	local visible = buff_settings.enabled and params.visible ~= false
+	local visible = params.visible ~= false
 	
 	local c_x,c_y,toast_timer
 	if settings.toast_timer > 0 then

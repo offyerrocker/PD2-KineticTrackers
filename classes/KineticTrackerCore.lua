@@ -7,7 +7,6 @@ TODO
 
 
 
-
 -- buff-specific preview doesn't use the preview window?
 
 - compact mode
@@ -26,6 +25,7 @@ TODO
 - max value ("full" color threshold) is redundant in most cases, should be replaced with per-buff basis
 	- like, most of these buffs have a hard defined max value in tweakdata (desperado), or only one possible value (inspire basic)
 	- in cases where it *could* be slightly useful, like dodge chance, it would really vary by your loadout
+- sliders trigger a preview buff on every frame. yucky
 - custom menu options
 	- eg. for buffs that should logically be grouped together, eg. "disable x buff when y buff is active"
 	- or an option to show stacks vs value, eg. desperado where the user may prefer to see stacks vs raw acc. mul (which is a little counterintuitive to think about)
@@ -42,7 +42,6 @@ TODO
 	- leech pseudo-swansong
 	- make sure second wind from team isn't removing own second wind
 		- since they're on automatic timers, as long as there's no mod manually disabling it, it should be fine
-	- unseen strike "cooldown" (countdown timer after hit, before crit boost)
 	- transporter?
 	- overdog is identical on two perk decks AND has two perks on it which both have associated buffs. auuuuuu
 		- they need different icons.
