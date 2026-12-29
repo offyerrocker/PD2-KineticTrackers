@@ -581,7 +581,7 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 					})
 					
 					--insert flashing multiplechoice
-					do 
+					if buff_menu_options.timer_flashing_threshold then
 						local var_name = "timer_flashing_mode"
 						local option_id = menu_id .. "_timer_flashing_mode"
 						local callback_name = "callback_" .. option_id
@@ -606,69 +606,68 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 							value = buff_display_setting[var_name],
 							menu_id = parent_menu_id
 						})
-					end
-					
-					--insert flashing threshold (flash when timer is below x seconds)
-					do 
-						local var_name = "timer_flashing_threshold"
-						local buff_menu_option = buff_menu_options[var_name]
-						if buff_menu_option then
-							local option_id = menu_id .. "_timer_flashing_threshold"
-							local callback_name = "callback_" .. option_id
-							MenuCallbackHandler[callback_name] = function(self,item)
-								local item_value = tonumber(item:value())
-								KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
-								KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
+						
+						--insert flashing threshold (flash when timer is below x seconds)
+						do 
+							local var_name = "timer_flashing_threshold"
+							local buff_menu_option = buff_menu_options[var_name]
+							if buff_menu_option then
+								local option_id = menu_id .. "_timer_flashing_threshold"
+								local callback_name = "callback_" .. option_id
+								MenuCallbackHandler[callback_name] = function(self,item)
+									local item_value = tonumber(item:value())
+									KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
+									KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
+								end
+								
+								table.insert(submenu_option_items,1,{
+									type = "slider",
+									id = option_id,
+									title = "menu_kitr_buff_option_generic_multiplechoice_timer_flashing_threshold_title",
+									desc = "menu_kitr_buff_option_generic_multiplechoice_timer_flashing_threshold_desc",
+									callback = callback_name,
+									value = buff_display_setting[var_name],
+									min = buff_menu_option.min or 0,
+									max = buff_menu_option.max or 1,
+									step = buff_menu_option.step or 1,
+									show_value = true,
+									disabled = not buff_display_setting.use_timer_override,
+									menu_id = parent_menu_id
+								})
 							end
-							
-							table.insert(submenu_option_items,1,{
-								type = "slider",
-								id = option_id,
-								title = "menu_kitr_buff_option_generic_multiplechoice_timer_flashing_threshold_title",
-								desc = "menu_kitr_buff_option_generic_multiplechoice_timer_flashing_threshold_desc",
-								callback = callback_name,
-								value = buff_display_setting[var_name],
-								min = buff_menu_option.min or 0,
-								max = buff_menu_option.max or 1,
-								step = buff_menu_option.step or 1,
-								show_value = true,
-								disabled = not buff_display_setting.use_timer_override,
-								menu_id = parent_menu_id
-							})
 						end
-					end
-					
-					
-					--insert flashing speed (cycle at which flashing pulses)
-					do 
-						local var_name = "timer_flashing_speed"
-						local buff_menu_option = buff_menu_options[var_name]
-						if buff_menu_option then
-							if type(buff_menu_option) ~= "table" then
-								buff_menu_option = DEFAULT_TIMER_SLIDER_PARAMS
+						
+						--insert flashing speed (cycle at which flashing pulses)
+						do 
+							local var_name = "timer_flashing_speed"
+							local buff_menu_option = buff_menu_options[var_name]
+							if buff_menu_option then
+								if type(buff_menu_option) ~= "table" then
+									buff_menu_option = DEFAULT_TIMER_SLIDER_PARAMS
+								end
+								local option_id = menu_id .. "_timer_flashing_speed"
+								local callback_name = "callback_" .. option_id
+								MenuCallbackHandler[callback_name] = function(self,item)
+									local item_value = tonumber(item:value())
+									KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
+									KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
+								end
+								
+								table.insert(submenu_option_items,1,{
+									type = "slider",
+									id = option_id,
+									title = "menu_kitr_buff_option_generic_multiplechoice_timer_flashing_speed_title",
+									desc = "menu_kitr_buff_option_generic_multiplechoice_timer_flashing_speed_desc",
+									callback = callback_name,
+									value = buff_display_setting[var_name],
+									min = buff_menu_option.min or 0,
+									max = buff_menu_option.max or 1,
+									step = buff_menu_option.step or 1,
+									show_value = true,
+									disabled = not buff_display_setting.use_timer_override,
+									menu_id = parent_menu_id
+								})
 							end
-							local option_id = menu_id .. "_timer_flashing_speed"
-							local callback_name = "callback_" .. option_id
-							MenuCallbackHandler[callback_name] = function(self,item)
-								local item_value = tonumber(item:value())
-								KineticTrackerCore:ChangeBuffSetting(buff_name,var_name,item_value)
-								KineticTrackerCore:SaveBuffSettings(buff_data.module_id)
-							end
-							
-							table.insert(submenu_option_items,1,{
-								type = "slider",
-								id = option_id,
-								title = "menu_kitr_buff_option_generic_multiplechoice_timer_flashing_speed_title",
-								desc = "menu_kitr_buff_option_generic_multiplechoice_timer_flashing_speed_desc",
-								callback = callback_name,
-								value = buff_display_setting[var_name],
-								min = buff_menu_option.min or 0,
-								max = buff_menu_option.max or 1,
-								step = buff_menu_option.step or 1,
-								show_value = true,
-								disabled = not buff_display_setting.use_timer_override,
-								menu_id = parent_menu_id
-							})
 						end
 					end
 					
