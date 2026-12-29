@@ -2481,7 +2481,194 @@ local data = {
 					step = 0.1
 				}
 			}
+		},
+-- copycat
+		copycat_primary_reload_secondary = { -- kills with primary weapon reload secondary
+			menu_source = "spec_copycat",
+			sources = {
+				property = {
+					"primary_reload_secondary_kills"
+				}
+			},
+			show_timer = false,
+			show_value = true,
+			text_id = "menu_kitr_buff_copycat_primary_reload_secondary_title",
+			desc_id = "menu_kitr_buff_copycat_primary_reload_secondary_desc",
+			icon_data = {
+				source = "perk",
+				tree = 23,
+				card = 1
+			},
+			autoadd_req = {
+				upgrade = {
+					should_set_value = true,
+					category = "player",
+					upgrade = "primary_reload_secondary"
+				}
+			},
+			is_persistent = true,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true
+			}
+		},
+		copycat_secondary_reload_primary = { -- kills with secondary weapon reload primary
+			menu_source = "spec_copycat",
+			sources = {
+				property = {
+					"secondary_reload_primary_kills"
+				}
+			},
+			show_timer = false,
+			show_value = true,
+			text_id = "menu_kitr_buff_copycat_secondary_reload_primary_title",
+			desc_id = "menu_kitr_buff_copycat_secondary_reload_primary_desc",
+			icon_data = {
+				source = "perk",
+				tree = 23,
+				card = 1
+			},
+			autoadd_req = {
+				upgrade = {
+					should_set_value = true,
+					category = "player",
+					upgrade = "secondary_reload_primary"
+				}
+			},
+			is_persistent = true,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true
+			}
+		},
+		copycat_swap_speed_primary = { -- increased swap speed to primary
+			menu_source = "spec_copycat",
+			sources = {
+				temporary_property = { -- i'd prefer to route both temp properties to the same buff, but then i couldn't distinguish removing one from the other
+					"intant_swap_to_primary" --[sic]
+				}
+			},
+			show_timer = true,
+			show_value = false,
+			text_id = "menu_kitr_buff_copycat_instant_swap_primary_title",
+			desc_id = "menu_kitr_buff_copycat_instant_swap_primary_desc",
+			icon_data = {
+				source = "perk",
+				tree = 23,
+				card = 1
+			},
+			autoadd_req = {
+				upgrade = {
+					category = "player",
+					upgrade = "secondary_reload_primary"
+				}
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true
+			}
+		},
+		copycat_swap_speed_secondary = { -- increased swap speed to secondary
+			menu_source = "spec_copycat",
+			sources = {
+				temporary_property = {
+					"intant_swap_to_secondary"
+				}
+			},
+			show_timer = true,
+			show_value = false,
+			text_id = "menu_kitr_buff_copycat_instant_swap_secondary_title",
+			desc_id = "menu_kitr_buff_copycat_instant_swap_secondary_desc",
+			icon_data = {
+				source = "perk",
+				tree = 23,
+				card = 1
+			},
+			autoadd_req = {
+				upgrade = {
+					category = "player",
+					upgrade = "secondary_reload_primary"
+				}
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true
+			}
+		},
+		copycat_grace_invuln = { -- temp invuln on 50% healthgate
+			menu_source = "spec_copycat",
+			sources = {
+				temporary_upgrade = {
+					temporary = {
+						"mrwi_health_invulnerable"
+					}
+				}
+			},
+			show_timer = true,
+			show_value = false,
+			text_id = "menu_kitr_buff_copycat_grace_period_title",
+			desc_id = "menu_kitr_buff_copycat_grace_period_desc",
+			icon_data = {
+				source = "perk",
+				tree = 23,
+				card = 7
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			should_show_progress = true,
+			use_timer_progress = true,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 2,
+					min = 0,
+					max = 2,
+					step = 1
+				}
+			}
+		},
+		copycat_grace_cooldown = { -- temp invuln cooldown
+			menu_source = "spec_copycat",
+			sources = {
+				temporary_property = {
+					"mrwi_health_invulnerable"
+				}
+			},
+			show_timer = true,
+			show_value = false,
+			text_id = "menu_kitr_buff_copycat_grace_period_cooldown_title",
+			desc_id = "menu_kitr_buff_copycat_grace_period_cooldown_desc",
+			icon_data = {
+				source = "perk",
+				tree = 23,
+				card = 7
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = true,
+			should_show_progress = true,
+			use_cooldown_color = true,
+			use_timer_progress = true,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 1,
+					min = 0,
+					max = 15,
+					step = 1
+				}
+			}
 		}
+		
 	},
 	handlers = {}
 }

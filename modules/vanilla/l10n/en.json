@@ -31,6 +31,18 @@
 	"menu_kitr_buff_combat_medic_desc" : "Damage resistance during/after reviving",
 	"menu_kitr_buff_leech_grace_title" : "Leech Grace",
 	"menu_kitr_buff_leech_grace_desc" : "Temporary invulnerability after two kills",
+	"menu_kitr_buff_copycat_grace_period_title" : "Grace Period",
+	"menu_kitr_buff_copycat_grace_period_desc" : "Temporary invulnerability when below 50% health",
+	"menu_kitr_buff_copycat_grace_period_cooldown_title" : "Grace Period",
+	"menu_kitr_buff_copycat_grace_period_cooldown_desc" : "Cooldown for Grace Period invulnerability",
+	"menu_kitr_buff_copycat_primary_reload_secondary_title" : "Tactical Reload: Primary",
+	"menu_kitr_buff_copycat_primary_reload_secondary_desc" : "Tracks primary weapon kills required to reload secondary weapon",
+	"menu_kitr_buff_copycat_secondary_reload_primary_title" : "Tactical Reload: Secondary",
+	"menu_kitr_buff_copycat_secondary_reload_primary_desc" : "Tracks secondary weapon kills required to reload primary weapon",
+	"menu_kitr_buff_copycat_instant_swap_primary_title" : "Swap Speed (Primary)",
+	"menu_kitr_buff_copycat_instant_swap_primary_desc" : "Instant swap speed to primary weapon",
+	"menu_kitr_buff_copycat_instant_swap_secondary_title" : "Swap Speed (Secondary)",
+	"menu_kitr_buff_copycat_instant_swap_secondary_desc" : "Instant swap speed to secondary weapon",
 	
 	
 	"kitr_buff_hacker_pecm_jammer_title" : "Pocket ECM Jammer",
