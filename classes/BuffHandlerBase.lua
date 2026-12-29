@@ -145,7 +145,7 @@ function BuffHandlerBase:upd_timer(t,dt)
 				timer_flashing_threshold = user_settings.global_timer_flashing_threshold
 				timer_flashing_speed = user_settings.global_timer_flashing_speed
 			end
-			if flash_mode == 2 or flash_mode == 1 and timer_flashing_threshold < time_rem then
+			if flash_mode == 2 or (flash_mode == 1 and timer_flashing_threshold > time_rem) then
 				if self._gui_item then
 					self._gui_item:set_secondary_text_flash(timer_flashing_speed)
 				end
@@ -178,8 +178,8 @@ function BuffHandlerBase:upd_chk_visible(t,dt)
 	if self._buff_settings.always_show_persistent then
 		return self._manager.BUFF_STATES.RESUME
 	else
-		if self._buff_tweakdata.show_value then
-			local value = self:value()
+		local value = self:value()
+		if value and self._buff_tweakdata.show_value then
 			local visible = value > 0
 			if visible ~= self:visible() then
 				self:set_visible(visible)
