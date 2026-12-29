@@ -84,7 +84,7 @@ local data = {
 					always_show_persistent = false,
 					min = 0,
 					max = 100,
-					step = 0.1
+					step = 1
 				}
 			}
 		},
@@ -108,7 +108,7 @@ local data = {
 				enabled = true,
 				value_threshold_upper = {
 					default_value = 1,
-					min = -1,
+					min = 0,
 					max = 1,
 					step = 0.1
 				}
