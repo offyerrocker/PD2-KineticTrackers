@@ -42,6 +42,10 @@
 			"script_path" : "hooks/buffs/playerstandard.lua"
 		},
 		{
+			"hook_id" : "lib/units/beings/player/states/playertased",
+			"script_path" : "hooks/buffs/playertased.lua"
+		},
+		{
 			"hook_id" : "lib/managers/group_ai_states/groupaistatebesiege",
 			"script_path" : "hooks/buffs/groupaistatebesiege.lua"
 		}
@@ -58,10 +62,6 @@
 		}
 	],
 	"DISABLED_HOOKS" : [
-		{
-			"DISABLEDhook_id" : "lib/units/beings/player/states/playertased",
-			"script_path" : "hooks/buffs/playertased.lua"
-		},
 		{
 			"DISABLEDhook_id" : "lib/units/beings/player/playermovement",
 			"script_path" : "hooks/buffs/playermovement.lua"

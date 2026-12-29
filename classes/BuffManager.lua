@@ -971,12 +971,12 @@ function BuffManager:on_set_damage_absorption(absorption)
 	end
 end
 
-function BuffManager:on_set_dire_need(pm,a,b,c,...)
+function BuffManager:on_set_dire_need(pm)
 	local total_t = managers.player:upgrade_value("player", "armor_depleted_stagger_shot", 0)
 	self:AddBuff("dire_need",{end_t = Application:time() + total_t,total_t = total_t})
 end
 
-function BuffManager:on_reset_dire_need(pm,a,b,c,...)
+function BuffManager:on_reset_dire_need(pm)
 	self:RemoveBuff("dire_need")
 end
 

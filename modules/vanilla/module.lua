@@ -36,6 +36,58 @@ local data = {
 				}
 			}
 		},
+		tased_nonlethal = {
+			menu_source = "general",
+			sources = nil,
+			show_timer = true,
+			show_value = false,
+			text_id = "menu_kitr_buff_tased_nonlethal_title",
+			desc_id = "menu_kitr_buff_tased_nonlethal_desc",
+			icon_data = {
+				source = "hud_icon",
+				skill_id = "pd2_power"
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			use_cooldown_color = true,
+			no_timer_removal = true,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 15,
+					step = 1
+				}
+			}
+		},
+		tased_lethal = {
+			menu_source = "general",
+			sources = nil,
+			show_timer = true,
+			show_value = false,
+			text_id = "menu_kitr_buff_tased_yeslethal_title",
+			desc_id = "menu_kitr_buff_tased_yeslethal_desc",
+			icon_data = {
+				source = "hud_icon",
+				skill_id = "pd2_power"
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			use_cooldown_color = true,
+			no_timer_removal = true,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 15,
+					step = 1
+				}
+			}
+		},
 		winters_resistance = {
 			menu_source = "general",
 			sources = nil,
@@ -1020,6 +1072,30 @@ local data = {
 					default_value = 3,
 					min = 0,
 					max = 6,
+					step = 1
+				}
+			}
+		},		
+		shockproof_aced = { --time window to use shockproof aced countershock interaction
+			menu_source = "st_ghost",
+			sources = nil,
+			show_timer = true,
+			show_value = false,
+			text_id = "menu_insulation_beta",
+			icon_data = {
+				source = "skill",
+				skill_id = "scavenger",
+				tree = 4
+			},
+			is_aced = true,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 2,
+					min = 0,
+					max = 2,
 					step = 1
 				}
 			}

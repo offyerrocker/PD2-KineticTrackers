@@ -58,6 +58,10 @@
 	"kitr_buff_copycat_secondarykills_title" : "Tactical Reload (Secondary Kills)",
 	
 	"kitr_buff_tagteam_tagged" : "Tagged",
+	"menu_kitr_buff_tased_nonlethal_title" : "Electrocuted",
+	"menu_kitr_buff_tased_nonlethal_desc" : "Being nonlethally electrocuted (eg. by electrified vault)",
+	"menu_kitr_buff_tased_yeslethal_title" : "Tased",
+	"menu_kitr_buff_tased_yeslethal_desc" : "Being tased down",
 	
 	"menu_kitr_buff_option_generic_button_set_color_title" : "Customize Color...",
 	"menu_kitr_buff_option_generic_button_set_color_desc" : "Click to customize the buff color.",

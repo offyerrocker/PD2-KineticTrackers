@@ -12,6 +12,8 @@ TODO
 - compact mode
 	- hide name text and stack display, resize to be much smaller
 
+- create persistent buffs again on enable
+
 - let the gui base handle buff display name determination, since it's a style thing technically?
 - changing a setting doesn't actually seem to apply changes to extant buffs (tested with unseen strike and "show value" toggle)
 
@@ -34,7 +36,7 @@ TODO
 	- lock n load timer
 		- only applied when the reload starts, which is very cool. 
 		- needs coroutine guessing. blegh
-	- grace?
+	- damage grace?
 		-- leech uses grace already
 	- damage absorption:
 		- raw hysteria stacks
@@ -51,18 +53,18 @@ TODO
 	- shockproof window
 	- merge fixed health regen and regular health regen
 		- custom option to show as separate values or add them together eg. "+69" or "+40+20" or "+40 * 1.5"
+	- messiah needs custom options
+		- flash on ready to proc
+		- maybe it's fine? if not always show, then track charges but don't show unless ready to proc
+	- gambler medical supplies icon tiering
 
 - fix menu option ordering
 - different styles
 	- provide like at least two on launch. ideally maybe three if i can hack it
-- figure out how style addons will work
+	- figure out how style addons will work
 
 
 - need to test going back to stealth (alesso) adds omniscience buff again
-- messiah needs custom options
-	- flash on ready to proc
-	- maybe it's fine? if not always show, then track charges but don't show unless ready to proc
-- gambler medical supplies icon tiering
 
 -- modules:
 	- needs resto mod support
