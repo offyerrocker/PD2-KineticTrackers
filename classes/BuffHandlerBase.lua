@@ -135,21 +135,26 @@ function BuffHandlerBase:upd_timer(t,dt)
 			self._time_rem = time_rem
 			local buff_setting = self._buff_settings
 			local user_settings = self._user_settings
-			local flash_mode,timer_flashing_threshold,timer_flashing_speed
-			if buff_setting.use_timer_override then
-				flash_mode = buff_setting.timer_flashing_mode
-				timer_flashing_threshold = buff_setting.timer_flashing_threshold or 0
-				timer_flashing_speed = buff_setting.timer_flashing_speed
-			else
-				flash_mode = user_settings.global_timer_flashing_mode
-				timer_flashing_threshold = user_settings.global_timer_flashing_threshold
-				timer_flashing_speed = user_settings.global_timer_flashing_speed
-			end
-			if flash_mode == 2 or (flash_mode == 1 and timer_flashing_threshold > time_rem) then
-				if self._gui_item then
-					self._gui_item:set_secondary_text_flash(timer_flashing_speed)
+			
+			if buff_setting.timer_flashing_threshold then -- if it even should flash
+				local flash_mode,timer_flashing_threshold,timer_flashing_speed
+				if buff_setting.use_timer_override then
+					flash_mode = buff_setting.timer_flashing_mode
+					timer_flashing_threshold = buff_setting.timer_flashing_threshold or 0
+					timer_flashing_speed = buff_setting.timer_flashing_speed
+				else
+					flash_mode = user_settings.global_timer_flashing_mode
+					timer_flashing_threshold = user_settings.global_timer_flashing_threshold
+					timer_flashing_speed = user_settings.global_timer_flashing_speed
+				end
+				
+				if flash_mode == 2 or (flash_mode == 1 and timer_flashing_threshold > time_rem) then
+					if self._gui_item then
+						self._gui_item:set_secondary_text_flash(timer_flashing_speed)
+					end
 				end
 			end
+			
 			if self._total_t and self._buff_tweakdata.should_show_progress and self._buff_tweakdata.use_timer_progress then
 				-- feed visual progress
 				self:set_progress(time_rem / self._total_t)
