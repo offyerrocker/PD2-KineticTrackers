@@ -134,8 +134,17 @@ function BuffHandlerBase:upd_timer(t,dt)
 			local time_rem = math.max(self._end_t - t,0)
 			self._time_rem = time_rem
 			local buff_setting = self._buff_settings
-			local flash_mode = buff_setting.timer_flashing_mode
-			local timer_flashing_threshold = buff_setting.timer_flashing_threshold or 0
+			local user_settings = self._user_settings
+			local flash_mode,timer_flashing_threshold,timer_flashing_speed
+			if buff_settings.use_timer_override then
+				flash_mode = buff_setting.timer_flashing_mode
+				timer_flashing_threshold = buff_setting.timer_flashing_threshold or 0
+				timer_flashing_speed = buff_setting.timer_flashing_speed
+			else
+				flash_mode = user_settings.global_timer_flashing_mode
+				timer_flashing_threshold = user_settings.global_timer_flashing_threshold
+				timer_flashing_speed = user_settings.global_timer_flashing_speed
+			end
 			if flash_mode == 2 or flash_mode == 1 and timer_flashing_threshold < time_rem then
 				if self._gui_item then
 					self._gui_item:set_primary_text_flash(timer_flashing_speed)

@@ -854,13 +854,13 @@ Hooks:Add("MenuManagerPopulateCustomMenus", "MenuManagerPopulateCustomMenus_Kine
 		priority = 6
 	})
 	
-	MenuCallbackHandler.callback_kitr_global_timer_flashing_speed = generate_float_setting_clbk("timer_flashing_speed")
+	MenuCallbackHandler.callback_kitr_global_timer_flashing_speed = generate_float_setting_clbk("global_timer_flashing_speed")
 	MenuHelper:AddSlider({
 		id = "menu_kitr_global_timer_flashing_speed",
 		title = "menu_kitr_buff_option_generic_multiplechoice_timer_flashing_speed_title",
 		desc = "menu_kitr_buff_option_generic_multiplechoice_timer_flashing_speed_desc",
 		callback = "callback_kitr_global_timer_flashing_speed",
-		value = KineticTrackerCore.settings.timer_flashing_speed,
+		value = KineticTrackerCore.settings.global_timer_flashing_speed,
 		min = 0,
 		max = 5,
 		step = 1,

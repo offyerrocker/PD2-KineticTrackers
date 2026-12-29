@@ -3,6 +3,11 @@
 --[[
 TODO
 
+
+
+
+
+
 - minimal display mode
 -- buff-specific preview doesn't use the preview window?
 
@@ -28,6 +33,8 @@ TODO
 		- this means the value formatting needs to respect settings as well; handlers need to be updated for this
 - fix remaining buffs
 	- lock n load timer
+		- only applied when the reload starts, which is very cool. 
+		- needs coroutine guessing. blegh
 	- grace?
 		-- leech uses grace already
 	- damage absorption:
@@ -53,7 +60,6 @@ TODO
 
 
 - need to test going back to stealth (alesso) adds omniscience buff again
-	- also needs custom buff options so that i can replace the "persistent" flag; shouldn't *always* be added on spawn since groupaistate hook manages that
 - messiah needs custom options
 	- flash on ready to proc
 	- maybe it's fine? if not always show, then track charges but don't show unless ready to proc
@@ -222,7 +228,7 @@ KineticTrackerCore.default_settings = {
 	global_timer_flashing_mode = 1, -- flash when: 1: under threshold. 2: always. 3: never.
 	global_timer_flashing_threshold = 3, -- if timer is under this amount and flashing mode is 1, do flash
 	
-	timer_flashing_speed = 1, -- global setting only, no individual setting
+	global_timer_flashing_speed = 1,
 	palettes = table.deep_map_copy(KineticTrackerCore.default_palettes),
 	
 	
@@ -1206,9 +1212,6 @@ function KineticTrackerCore:GenerateBuffSettings(buff_tweakdata,module_id)
 				else
 					buff_setting.buff_color_timer_normal = default_settings.buff_color_timer_normal
 				end
-				
-			
-				buff_setting.use_timer_override = buff_data.menu_options.use_timer_override and true or false -- override global timer settings
 				set_default_value(buff_setting,buff_data,"timer_minutes_display")
 				set_default_value(buff_setting,buff_data,"timer_precision_places")
 				set_default_value(buff_setting,buff_data,"timer_precision_threshold")
