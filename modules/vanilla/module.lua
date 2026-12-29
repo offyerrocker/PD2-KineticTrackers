@@ -3027,6 +3027,13 @@ function BuffHandlerFullyLoaded:get_value_display_string(value)
 	end
 end
 
+-- technician buffs
+local BuffHandlerLocknLoad = new_handler("lock_n_load")
+function BuffHandlerLocknLoad:get_value_display_string(value)
+	if value then
+		return string.format("+%i%%",math.ceil((value-1) * 100))
+	end
+end
 
 -- ghost buffs
 local BuffHandlerSixthSense = new_handler("sixth_sense")
