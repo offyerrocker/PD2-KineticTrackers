@@ -136,7 +136,7 @@ function BuffHandlerBase:upd_timer(t,dt)
 			local buff_setting = self._buff_settings
 			local user_settings = self._user_settings
 			local flash_mode,timer_flashing_threshold,timer_flashing_speed
-			if buff_settings.use_timer_override then
+			if buff_setting.use_timer_override then
 				flash_mode = buff_setting.timer_flashing_mode
 				timer_flashing_threshold = buff_setting.timer_flashing_threshold or 0
 				timer_flashing_speed = buff_setting.timer_flashing_speed
