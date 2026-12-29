@@ -2296,7 +2296,46 @@ local data = {
 			menu_options = {
 				enabled = true
 			}
-		}
+		},
+		tag_team_helper = { -- tagged by another player 
+			-- just a status; i don't want to bother guessing the duration when it's displayed anyway, and there's nothing else useful to display
+			menu_source = "spec_tagteam",
+			sources = nil,
+			show_timer = false,
+			show_value = false,
+			text_id = "kitr_buff_tagteam_tagged",
+--			desc_id = "",
+			icon_data = {
+				source = "perk",
+				tree = 20,
+				card = 1
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true
+			}
+		},
+		tag_team_owner = { -- used tag team on another player
+			menu_source = "spec_tagteam",
+			sources = nil,
+			show_timer = false,
+			show_value = false,
+			text_id = "menu_deck20_1",
+--			desc_id = "",
+			icon_data = {
+				source = "perk",
+				tree = 20,
+				card = 1
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true
+			}
+		},
 	},
 	handlers = {}
 }
@@ -3377,5 +3416,15 @@ function BuffHandlerDelayedDamage:get_value_display_string(value)
 		return string.format("x%i",math.floor(value * 10))
 	end
 end
+
+-- tag team
+local BuffHandlerTagTeamOwner = new_handler("tag_team_owner")
+function BuffHandlerTagTeamOwner:upd_poll_value(t,dt)
+	local pm = managers.player
+	if not pm._coroutine_mgr:is_running("tag_team") then
+		return self._manager.BUFF_STATES.REMOVE
+	end
+end
+-- helper has a lovely "end_tag_team" message synced from the tagteam owner so i don't need the poll value for that one
 
 return data

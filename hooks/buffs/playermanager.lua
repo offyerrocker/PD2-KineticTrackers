@@ -190,6 +190,20 @@ Hooks:PostHook(PlayerManager,"_dodge_shot_gain","kt_pm_on_dodge_shot_gain",funct
 	managers.kinetictrackers:on_dodge_shot_gain(self,gain_value)
 end)
 
+Hooks:PostHook(PlayerManager,"_attempt_tag_team","kt_pm_on_attempt_tag_team",function(self)
+	if Hooks:GetReturn() then -- if successfully starteed tag team
+		managers.kinetictrackers:on_attempt_tag_team(self)
+	end
+end)
+
+Hooks:PostHook(PlayerManager,"sync_tag_team","kt_pm_on_sync_tag_team",function(self,tagged,owner,end_time)
+	managers.kinetictrackers:on_sync_tag_team(self,tagged,owner)
+end)
+
+Hooks:PostHook(PlayerManager,"end_tag_team","kt_pm_on_end_tag_team",function(self,tagged,owner)
+	managers.kinetictrackers:on_end_tag_team(self,tagged,owner)
+end)
+
 
 
 

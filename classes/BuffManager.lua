@@ -1017,6 +1017,30 @@ function BuffManager:on_dodge_shot_cooldown(pm,cooldown)
 	self:AddBuff("twitch",{end_t=Application:time() + cooldown,total_t=cooldown})
 end
 
+-- tag team
+function BuffManager:on_attempt_tag_team(pm)
+	self:AddBuff("tag_team_owner",{})
+end
+function BuffManager:on_sync_tag_team(pm,tagged,owner)
+	if tagged == pm:local_player() then
+--		local tagged_id = managers.network:session():peer_by_unit(tagged):id()
+		local owner_id = managers.network:session():peer_by_unit(owner):id()
+--		local coroutine_key = "tag_team_" .. tagged_id .. owner_id
+		
+		self:AddBuff("tag_team_helper",{peer_id=owner_id})
+	end
+end
+function BuffManager:on_end_tag_team(pm,tagged,owner)
+	-- the original function that this hooks to calls a listener holder event, theoretically i could listen to that instead... but i won't
+	-- no benefits to that over this method, so in this case, better to have everything tagteam related in one place imo
+	
+	if tagged == pm:local_player() then
+		local owner_id = managers.network:session():peer_by_unit(owner):id()
+		self:RemoveBuff("tag_team_helper",owner_id)
+	end
+end
+
+
 -- berserker basic/aced, and yakuza perks
 function BuffManager:chk_health_ratio(dmg_ext)
 	local pm = managers.player

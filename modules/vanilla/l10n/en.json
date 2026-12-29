@@ -43,7 +43,7 @@
 	"kitr_buff_copycat_primarykills_title" : "Tactical Reload (Primary Kills)",
 	"kitr_buff_copycat_secondarykills_title" : "Tactical Reload (Secondary Kills)",
 	
-	
+	"kitr_buff_tagteam_tagged" : "Tagged",
 	
 	"menu_kitr_buff_option_generic_button_set_color_title" : "Customize Color...",
 	"menu_kitr_buff_option_generic_button_set_color_desc" : "Click to customize the buff color.",
