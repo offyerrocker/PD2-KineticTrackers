@@ -237,6 +237,7 @@ KineticTrackerCore.default_settings = {
 
 KineticTrackerCore.settings = table.deep_map_copy(KineticTrackerCore.default_settings)
 -- individual settings for each and every buff; populated after KT determines which overhaul is installed (and therefore whether to load overhaul-specific buff behavior handlers)
+KineticTrackerCore.default_module_settings = {}
 KineticTrackerCore.buff_settings = {}
 KineticTrackerCore._languages = {
 	main = {},
@@ -1022,6 +1023,7 @@ function KineticTrackerCore:AddModule(module_data,module_path)
 		
 		-- generate default settings for the buffs defined in this module
 		local buff_settings = self:GenerateBuffSettings(module_data.buff_tweakdata,module_id)
+		self.default_module_settings[module_id] = table.deep_map_copy(buff_settings)
 		for buff_id,data in pairs(buff_settings) do 
 			if self.buff_settings[buff_id] and self.buff_settings[buff_id].module_id ~= module_id then
 				self:Print("Buff settings collision! Buff module: [",module_id,"] defines a settings for a buff that already exists, overwriting:",buff_id)
@@ -1232,10 +1234,14 @@ function KineticTrackerCore:GenerateBuffSettings(buff_tweakdata,module_id)
 	return buff_settings
 end
 
--- todo
-function KineticTrackerCore:ResetBuffSettings()
+function KineticTrackerCore:ResetBuffSettings(module_id)
+	local buff_settings = table.deep_map_copy(self.default_module_settings[module_id])
+	if buff_settings then
+		for buff_id,data in pairs(buff_settings) do 
+			self.buff_settings[buff_id] = data
+		end
+	end
 end
-
 
 
 -------------------------------------------------------------
@@ -1249,7 +1255,6 @@ function KineticTrackerCore:GetColorPickerPalettes()
 	end
 	return palettes
 end
-
 
 function KineticTrackerCore:SetColorPickerPalettes(palettes)
 	if not ColorPicker then return end
