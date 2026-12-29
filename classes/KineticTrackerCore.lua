@@ -39,9 +39,9 @@ TODO
 	- damage absorption:
 		- raw hysteria stacks
 		- option to show only own absorption
+	- leech pseudo-swansong
 	- make sure second wind from team isn't removing own second wind
-	- dire need
-		- can trigger without timer, needs to be able to remove timer if it procs again
+		- since they're on automatic timers, as long as there's no mod manually disabling it, it should be fine
 	- unseen strike "cooldown" (countdown timer after hit, before crit boost)
 	- transporter?
 	- overdog is identical on two perk decks AND has two perks on it which both have associated buffs. auuuuuu
@@ -193,14 +193,14 @@ KineticTrackerCore.default_palettes = {
 KineticTrackerCore.default_settings = {
 	logs_enabled = true,
 	
-	dialog_x = 0,
-	dialog_y = 0,
+	dialog_x = 300.0,
+	dialog_y = 320.0,
 	
 	-- main buff area 
-	buffs_x = 0, -- left coordinate position
-	buffs_y = 0, -- top coordinate position
-	buffs_w = 1280, -- width
-	buffs_h = 720, -- height
+	buffs_x = 400.0, -- left coordinate position
+	buffs_y = 300.0, -- top coordinate position
+	buffs_w = 1280.0, -- width
+	buffs_h = 720.0, -- height
 	buffs_orientation = 1, -- anchor index: int [1-12]
 	
 	-- visual style for individual buff gui items
@@ -209,9 +209,9 @@ KineticTrackerCore.default_settings = {
 	
 	-- "Toast" is the spawn position for a newly procc'd buff object,
 	-- presented so that the player can see a newly added buff before it's added to the ui soup that is the main buffs area
-	toast_x = 200, -- center x
-	toast_y = 200, -- center y
-	toast_timer = 1, -- amount of time for the toast to linger in its spawn position before joining the main buffs area
+	toast_x = 200.0, -- center x
+	toast_y = 200.0, -- center y
+	toast_timer = 1.0, -- amount of time for the toast to linger in its spawn position before joining the main buffs area
 --	toast_style = 1, -- 1: icon only, 2: icon and text
 	
 	
@@ -222,13 +222,13 @@ KineticTrackerCore.default_settings = {
 	
 	
 	-- fallback settings for buffs (can optionally be overridden by individual buff settings)
-	global_timer_minutes_display = 1,
-	global_timer_precision_places = 2,
-	global_timer_precision_threshold = 3, -- (lookup index) under this threshold, the timer will start showing decimal precision (if timer_precision_places is enabled). 1: never, 2: 3s, 3: 5s, 4: 10s, 5: always
+	global_timer_minutes_display = 2,
+	global_timer_precision_places = 1,
+	global_timer_precision_threshold = 1, -- (lookup index) under this threshold, the timer will start showing decimal precision (if timer_precision_places is enabled). 1: never, 2: 3s, 3: 5s, 4: 10s, 5: always
 	global_timer_flashing_mode = 1, -- flash when: 1: under threshold. 2: always. 3: never.
 	global_timer_flashing_threshold = 3, -- if timer is under this amount and flashing mode is 1, do flash
 	
-	global_timer_flashing_speed = 1,
+	global_timer_flashing_speed = 3.0,
 	palettes = table.deep_map_copy(KineticTrackerCore.default_palettes),
 	
 	
