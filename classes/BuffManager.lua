@@ -982,6 +982,14 @@ function BuffManager:on_reset_dire_need(pm,a,b,c,...)
 	self:RemoveBuff("dire_need")
 end
 
+function BuffManager:chk_unseen_strike(pm,attack_data)
+	if pm:has_inactivate_temporary_upgrade("temporary","unseen_strike") and pm._coroutine_mgr:is_running(PlayerAction.UnseenStrike) then
+		local data = pm:upgrade_value("player", "unseen_increased_crit_chance")
+		local countdown = data.min_time
+		self:AddBuff("unseen_strike",{user_data = { proc_end_t = Application:time() + countdown,proc_total_t = countdown }})
+	end
+end
+
 -- need to rethink how to measure biker stacks
 function BuffManager:on_chk_wild_kill_counter(pm,killed_unit,variant)
 	local trigger_cooldown = tweak_data.upgrades.wild_trigger_time or 30

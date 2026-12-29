@@ -48,7 +48,16 @@ Hooks:PostHook(PlayerManager,"check_skills","kt_pm_checkskills",function(self,..
 		self:unregister_message(Message.OnPlayerDamage, "kt_dodge_shot_gain_damage")
 	end
 	
+	-- Unseen Strike pre-proc timer
+	if self:has_category_upgrade("temporary", "unseen_strike") then
+		self:register_message(Message.OnPlayerDamage, "kt_chk_unseen_strike", function(attack_data)
+			managers.kinetictrackers:chk_unseen_strike(self,attack_data)
+		end)
+	else
+		self:unregister_message(Message.OnPlayerDamage, "kt_chk_unseen_strike")
+	end
 	
+	-- Dire Need
 	if self:has_category_upgrade("player","armor_depleted_stagger_shot") then
 		self:register_message(Message.SetWeaponStagger, "kt_set_dire_need", callback(managers.kinetictrackers,managers.kinetictrackers,"on_set_dire_need",self))
 		self:register_message(Message.ResetStagger, "kt_reset_dire_need", callback(managers.kinetictrackers,managers.kinetictrackers,"on_reset_dire_need",self))

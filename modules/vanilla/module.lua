@@ -1072,12 +1072,12 @@ local data = {
 				skill_id = "unseen_strike",
 				tree = 4
 			},
---			get_display_string = function(buff,value)
---				return string.format("%0.2f%%",value)
---			end,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
+			use_cooldown_color = false,
+			should_show_progress = true,
+			use_timer_progress = false,
 			menu_options = {
 				enabled = true,
 				timer_flashing_threshold = {
@@ -3112,10 +3112,24 @@ function BuffHandlerSecondWind:get_value_display_string(value)
 end
 
 local BuffHandlerUnseenStrike = new_handler("unseen_strike")
-function BuffHandlerUnseenStrike:get_value_display_string(value)
-	return string.format("+%i%%",math.ceil((value-1) * 100))
+function BuffHandlerUnseenStrike:upd_timer(t,dt,...)
+	if self._user_data.proc_end_t and self._user_data.proc_total_t then
+		local time_rem = math.max(0,self._user_data.proc_end_t-t)
+		self:set_progress(time_rem/self._user_data.proc_total_t)
+		if time_rem == 0 then
+			self._user_data.proc_end_t = nil
+			self._user_data.proc_total_t = nil
+		end
+	end
+	
+	return BuffHandlerUnseenStrike.super.upd_timer(self,t,dt,...)
 end
-
+function BuffHandlerUnseenStrike:get_value_display_string(value)
+	if value then
+		return string.format("+%i%%",math.ceil((value-1) * 100))
+	end
+	return ""
+end
 
 -- fugitive buffs
 local BuffHandlerDesperado = new_handler("desperado")
