@@ -2338,6 +2338,60 @@ local data = {
 			}
 		},
 -- iou pocket ecm jammer tracker(s)
+		pocket_ecm_jammer = { --pocket ecm throwable (jammer mode)
+			disabled = true, -- not implemented
+			menu_source = "spec_hacker",
+			sources = nil,
+			show_timer = true,
+			show_value = true,
+			text_id = "kitr_buff_hacker_pecm_jammer_title",
+			icon_data = {
+				source = "perk",
+				tree = 21,
+				card = 1
+			},
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 6,
+					step = 1
+				}
+			}
+		},
+		pocket_ecm_feedback = { --pocket ecm throwable (feedback mode)
+			disabled = true, -- not implemented
+			menu_source = "spec_hacker",
+			sources = nil,
+			show_timer = true,
+			show_value = true,
+			source = "perk",
+			text_id = "kitr_buff_hacker_pecm_feedback_title",
+			icon_data = {
+				source = "perk",
+				tree = 21,
+				card = 1
+			},
+--			get_display_string = function(buff,value)
+--				return string.format("x%i",value) -- number of ticks remaining
+--			end,
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			menu_options = {
+				enabled = true,
+				timer_flashing_threshold = {
+					default_value = 3,
+					min = 0,
+					max = 6,
+					step = 1
+				}
+			}
+		},
 		kluge = { --kluge (dodge on kill while feedback active)
 			menu_source = "spec_hacker",
 			sources = {
