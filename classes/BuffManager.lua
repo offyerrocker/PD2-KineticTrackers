@@ -973,6 +973,15 @@ function BuffManager:on_set_damage_absorption(absorption)
 	end
 end
 
+function BuffManager:on_set_dire_need(pm,a,b,c,...)
+	local total_t = managers.player:upgrade_value("player", "armor_depleted_stagger_shot", 0)
+	self:AddBuff("dire_need",{end_t = Application:time() + total_t,total_t = total_t})
+end
+
+function BuffManager:on_reset_dire_need(pm,a,b,c,...)
+	self:RemoveBuff("dire_need")
+end
+
 -- need to rethink how to measure biker stacks
 function BuffManager:on_chk_wild_kill_counter(pm,killed_unit,variant)
 	local trigger_cooldown = tweak_data.upgrades.wild_trigger_time or 30
@@ -1141,6 +1150,11 @@ function BuffManager:on_player_set_health(dmg_ext,health)
 	if dmg_ext._regen_on_the_side_timer and dmg_ext._regen_on_the_side_timer > 0 then
 		self:AddBuff("tooth_and_claw",{end_t=Application:time() + dmg_ext._regen_on_the_side_timer,total_t=dmg_ext._regen_on_the_side_timer})
 	end
+end
+
+-- or this i guess, doesn't matter
+function BuffManager:on_player_set_armor(dmg_ext,armor)
+	-- nothing
 end
 
 -- stoic: on incoming damage

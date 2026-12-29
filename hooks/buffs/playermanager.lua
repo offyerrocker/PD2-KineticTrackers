@@ -47,7 +47,15 @@ Hooks:PostHook(PlayerManager,"check_skills","kt_pm_checkskills",function(self,..
 	else
 		self:unregister_message(Message.OnPlayerDamage, "kt_dodge_shot_gain_damage")
 	end
-
+	
+	
+	if self:has_category_upgrade("player","armor_depleted_stagger_shot") then
+		self:register_message(Message.SetWeaponStagger, "kt_set_dire_need", callback(managers.kinetictrackers,managers.kinetictrackers,"on_set_dire_need",self))
+		self:register_message(Message.ResetStagger, "kt_reset_dire_need", callback(managers.kinetictrackers,managers.kinetictrackers,"on_reset_dire_need",self))
+	else
+		self:unregister_message(Message.SetWeaponStagger, "kt_set_dire_need")
+		self:unregister_message(Message.ResetStagger, "kt_reset_dire_need")
+	end
 	
 end)
 

@@ -999,8 +999,7 @@ local data = {
 				}
 			}
 		},
-		dire_chance = { --dire need (stagger chance when armor is broken); custom proc; needs coroutine guessing
-			disabled = true, -- not implemented
+		dire_need = { --dire need (stagger chance when armor is broken); custom proc; needs coroutine guessing
 			menu_source = "st_ghost",
 			sources = nil,
 			show_timer = true,
@@ -1011,12 +1010,10 @@ local data = {
 				skill_id = "dire_need",
 				tree = 4
 			},
-			get_display_string = function(buff,value)
-				return string.format("%0.2f",value)
-			end,
 			is_aced = false,
 			is_basic = false,
 			is_cooldown = false,
+			no_timer_removal = true, -- timer is a guess anyway, and removal events are provided
 			menu_options = {
 				enabled = true,
 				timer_flashing_threshold = {
@@ -3143,6 +3140,27 @@ function BuffHandlerMessiah:get_value_display_string(value)
 	end
 end
 --]]
+
+local BuffHandlerDireNeed = new_handler("dire_need")
+function BuffHandlerDireNeed:upd_poll_value(t,dt)
+	local pm = managers.player
+	local player = pm and pm:local_player()
+	if not alive(player) then
+		return
+	end
+	
+	local dmg_ext = player:character_damage()
+	if not dmg_ext then 
+		return
+	end
+	
+	if dmg_ext:is_regenerating_armor() then
+		-- effectively pause timer
+		self._end_t = t + self._time_rem
+		return self._manager.BUFF_STATES.RESUME
+	end
+	return self:upd_timer(t,dt)
+end
 
 
 local BuffHandlerBloodthirstBasic = new_handler("bloodthirst_basic")

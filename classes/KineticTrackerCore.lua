@@ -40,6 +40,7 @@ TODO
 	- damage absorption:
 		- raw hysteria stacks
 		- option to show only own absorption
+	- make sure second wind from team isn't removing own second wind
 	- dire need
 		- can trigger without timer, needs to be able to remove timer if it procs again
 	- unseen strike "cooldown" (countdown timer after hit, before crit boost)
@@ -69,7 +70,7 @@ TODO
 	- needs resto mod support
 	- needs tcd mod support
 	
-	KineticTrackerCore:ResetBuffSettings()
+	menu option for KineticTrackerCore:ResetBuffSettings()
 	
 	- module should have:
 		- default settings table
