@@ -8,7 +8,6 @@ TODO
 
 
 
-- minimal display mode
 -- buff-specific preview doesn't use the preview window?
 
 - compact mode

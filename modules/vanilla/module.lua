@@ -2692,7 +2692,7 @@ end
 local BuffHandlerDamageAbsorption = new_handler("damage_absorption")
 function BuffHandlerDamageAbsorption:get_value_display_string(value)
 	if value then
-		return string.format("%ix",math.ceil(value * 10))
+		return string.format("x%i",math.ceil(value * 10))
 	end
 end
 function BuffHandlerDamageAbsorption:upd_poll_value(t,dt)

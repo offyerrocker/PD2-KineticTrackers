@@ -147,7 +147,7 @@ function BuffHandlerBase:upd_timer(t,dt)
 			end
 			if flash_mode == 2 or flash_mode == 1 and timer_flashing_threshold < time_rem then
 				if self._gui_item then
-					self._gui_item:set_primary_text_flash(timer_flashing_speed)
+					self._gui_item:set_secondary_text_flash(timer_flashing_speed)
 				end
 			end
 			if self._total_t and self._buff_tweakdata.should_show_progress and self._buff_tweakdata.use_timer_progress then
