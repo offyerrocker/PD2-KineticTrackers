@@ -1063,12 +1063,12 @@ function BuffManager:chk_stored_health(dmg_ext)
 	end
 end
 
-function BuffManager:on_check_bleed_out(pm, can_activate_berserker, ignore_movement_state, ignore_reduce_revive)
+function BuffManager:on_check_bleed_out(dmg_ext, can_activate_berserker, ignore_movement_state, ignore_reduce_revive)
 	local t = Application:time()
-	if pm._uppers_elapsed then
-		local end_t = pm._uppers_elapsed + pm._UPPERS_COOLDOWN
+	if dmg_ext._uppers_elapsed then
+		local end_t = dmg_ext._uppers_elapsed + dmg_ext._UPPERS_COOLDOWN
 		if t < end_t then
-			self:AddBuff("uppers_aced",{end_t = end_t,total_t = pm._UPPERS_COOLDOWN})
+			self:AddBuff("uppers_aced",{end_t = end_t,total_t = dmg_ext._UPPERS_COOLDOWN})
 		end
 	end
 end
