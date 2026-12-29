@@ -36,6 +36,15 @@ Hooks:PostHook(PlayerDamage,"_check_bleed_out","kt_playerdamage_check_bleed_out"
 	managers.kinetictrackers:on_check_bleed_out(self,can_activate_berserker, ignore_movement_state, ignore_reduce_revive, ...)
 end)
 
+Hooks:PostHook(PlayerDamage,"delay_damage","kt_playerdamage_delay_damage",function(self, damage, seconds,...)
+	managers.kinetictrackers:on_delay_damage(self, damage, seconds,...)
+end)
+
+Hooks:PostHook(PlayerDamage,"clear_delayed_damage","kt_playerdamage_clear_delayed_damage",function(self,...)
+	managers.kinetictrackers:on_clear_delayed_damage(self,...)
+end)
+
+
 do return end
 
 

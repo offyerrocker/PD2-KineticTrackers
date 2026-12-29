@@ -1017,7 +1017,6 @@ function BuffManager:on_dodge_shot_cooldown(pm,cooldown)
 	self:AddBuff("twitch",{end_t=Application:time() + cooldown,total_t=cooldown})
 end
 
-
 -- berserker basic/aced, and yakuza perks
 function BuffManager:chk_health_ratio(dmg_ext)
 	local pm = managers.player
@@ -1109,6 +1108,45 @@ function BuffManager:on_player_set_health(dmg_ext,health)
 		self:AddBuff("tooth_and_claw",{end_t=Application:time() + dmg_ext._regen_on_the_side_timer,total_t=dmg_ext._regen_on_the_side_timer})
 	end
 end
+
+-- stoic: on incoming damage
+function BuffManager:on_delay_damage(dmg_ext, damage, seconds)
+	local delayed_damage = dmg_ext._delayed_damage
+	local chunks = delayed_damage and delayed_damage.chunks
+	if chunks then
+		local num_stacks = #chunks
+		if num_stacks > 0 then
+			-- guess autoshrug timer
+			local auto_shrug_delay = managers.player:has_category_upgrade("player", "damage_control_auto_shrug") and managers.player:upgrade_value("player", "damage_control_auto_shrug")
+			local user_data = auto_shrug_delay and {auto_shrug_delay = auto_shrug_delay,auto_shrug_t = Application:time() + auto_shrug_delay}
+			
+			local next_tick_t = delayed_damage.next_tick
+
+			local num_ticks = 0
+			local total_damage = 0
+			for _,chunk in pairs(chunks) do 
+				num_ticks = math.max(num_ticks,math.floor(chunk.remaining / chunk.tick))
+				total_damage = total_damage + chunk.remaining
+			end
+			local end_t = next_tick_t + (num_ticks-1) -- assume each tick takes 1 second; would love to attach this to an upgrade value but it's just. written as the magic number 1.
+
+			-- either show total damage, remaining ticks, or number of damage chunks
+			-- not sure what most people would prefer, but i'm going with total damage since auto shrug kind of obviates the utility of number of ticks, and number of damage chunks isn't actionable info
+			-- IMPORTANT NOTE: If you want to change which is displayed, make sure you update the upd_poll_value function in the module.lua script
+			-- or it'll just be overridden in the next frame anyway
+			
+			-- end_t does not assume that you have autoshrug, but the cooldown progress display will convey that info anyway
+			self:AddBuff("delayed_damage",{end_t=end_t,value=total_damage,user_data=user_data})
+			return
+		end
+	end
+	self:RemoveBuff("delayed_damage")
+end
+
+function BuffManager:on_clear_delayed_damage(dmg_ext)
+	self:RemoveBuff("delayed_damage")
+end
+
 
 function BuffManager:on_player_spawn(base,unit)
 	local whisper_mode = managers.groupai and managers.groupai:state():whisper_mode()

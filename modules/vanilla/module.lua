@@ -2267,6 +2267,36 @@ local data = {
 				enabled = true
 			}
 		},
+--stoic
+		delayed_damage = { --virtue (general delayed damage); also includes calm (card 5, auto-cooldown after 4s)
+			menu_source = "spec_stoic",
+			sources = nil,
+			show_timer = true,
+			show_value = true,
+			text_id = "menu_deck19_1",
+--			text_id = "menu_kitr_buff_delayed_damage_title",
+			desc_id = "menu_kitr_buff_delayed_damage_desc",
+			icon_data = {
+				source = "perk",
+				tree = 19,
+				card = 1
+			},
+--			autoadd_req = {
+--				upgrade = {
+--					category = "player",
+--					upgrade = "damage_control_passive"
+--				}
+--			},
+			is_persistent = false, -- triggered by actual playerdamage event, though i guess it wouldn't really hurt to set it to auto
+			is_aced = false,
+			is_basic = false,
+			is_cooldown = false,
+			should_show_progress = true,
+			use_timer_progress = false,
+			menu_options = {
+				enabled = true
+			}
+		}
 	},
 	handlers = {}
 }
@@ -3311,7 +3341,41 @@ function BuffHandlerTwitch:get_value_display_string(value)
 	end
 end
 
-
-
+-- stoic
+local BuffHandlerDelayedDamage = new_handler("delayed_damage")
+function BuffHandlerDelayedDamage:upd_poll_value(t,dt)
+	if self._user_data and self._user_data.auto_shrug_t then
+		self:set_progress((self._user_data.auto_shrug_t - t) / self._user_data.auto_shrug_delay)
+	end
+	
+	local pm = managers.player
+	local player = pm and pm:local_player()
+	if not alive(player) then
+		return
+	end
+	
+	local dmg_ext = player:character_damage()
+	if not dmg_ext then 
+		return
+	end
+	
+	local delayed_damage = dmg_ext._delayed_damage
+	local chunks = delayed_damage and delayed_damage.chunks
+	if chunks then
+		local num_stacks = #chunks
+		if num_stacks > 0 then
+			local total_damage = 0			
+			for _,chunk in pairs(chunks) do 
+				total_damage = total_damage + chunk.remaining
+			end
+			self:set_value(total_damage)
+		end
+	end
+end
+function BuffHandlerDelayedDamage:get_value_display_string(value)
+	if value then
+		return string.format("x%i",math.floor(value * 10))
+	end
+end
 
 return data
